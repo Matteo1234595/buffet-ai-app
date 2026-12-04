@@ -1,0 +1,253 @@
+# DATABASE_SCHEMA — Forge OS
+
+| Versione | 0.1 (bozza per approvazione) | Data | 2026-12-04 |
+|---|---|---|---|
+| DBMS | PostgreSQL 16 | Migrazioni | Alembic (versionate, reversibili, revisionate in PR) |
+
+---
+
+## 1. Convenzioni
+
+| Regola | Dettaglio |
+|---|---|
+| Chiavi primarie | `uuid` (UUIDv7, ordinabili nel tempo) generate dall'applicazione |
+| Tenant | Ogni tabella di dominio ha `tenant_id uuid NOT NULL` + FK a `tenant` + indice composito che inizia con `tenant_id` |
+| Importi | `numeric(20,2)` per valori contabili in euro; `numeric(28,10)` per indicatori e parametri; **mai** `float`/`double` |
+| Valuta | `currency char(3)` (ISO 4217), default `EUR` |
+| Tempo | `timestamptz` in UTC; periodi contabili con `date` (inizio/fine esercizio) |
+| Soft delete | Non usato per dati finanziari: i dati confermati sono **immutabili**; correzioni = nuova versione |
+| Naming | snake_case, tabelle al singolare |
+| JSONB | Solo per payload semi-strutturati (metadati, parametri scenario), con schema validato lato applicazione |
+
+## 2. Isolamento tenant (Row-Level Security)
+
+```sql
+-- Ruoli
+CREATE ROLE forge_owner NOLOGIN;            -- proprietario delle tabelle (migrazioni)
+CREATE ROLE forge_app LOGIN NOBYPASSRLS;    -- runtime applicazione
+CREATE ROLE forge_readonly_audit LOGIN NOBYPASSRLS;
+
+-- Pattern applicato a ogni tabella di dominio
+ALTER TABLE entity ENABLE ROW LEVEL SECURITY;
+ALTER TABLE entity FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation ON entity
+  USING      (tenant_id = current_setting('app.tenant_id', false)::uuid)
+  WITH CHECK (tenant_id = current_setting('app.tenant_id', false)::uuid);
+```
+
+Regole:
+1. L'applicazione apre una transazione per richiesta ed esegue `SET LOCAL app.tenant_id = $1` con il valore derivato dal JWT verificato.
+2. `current_setting('app.tenant_id', false)` **fallisce** se il parametro non è impostato → nessuna query "senza tenant" può restituire dati.
+3. Le tabelle globali (es. `formula_set`, `taxonomy_concept`) non hanno `tenant_id` e sono in sola lettura per `forge_app`.
+4. Job asincroni: il `tenant_id` è nel payload del job e viene impostato allo stesso modo prima di ogni operazione.
+5. Test CI obbligatori: per ogni tabella con `tenant_id`, verifica che (a) RLS sia abilitata e forzata, (b) un tenant B non legga/scriva righe del tenant A, (c) query senza `app.tenant_id` falliscano. Vedi TEST_PLAN §4.
+
+## 3. Diagramma entità-relazioni (sintesi)
+
+```
+tenant ─┬─< app_user_membership >── app_user
+        ├─< entity ─┬─< entity_membership >── app_user
+        │           ├─< source_document ─< extraction_run ─< extracted_item
+        │           ├─< fiscal_period ─< statement_snapshot ─< line_item_value
+        │           │                         │
+        │           │                         └─< metric_value ─< lineage_edge
+        │           ├─< scenario ─< scenario_run ─< projection_value
+        │           ├─< debt_instrument ─< debt_schedule_row
+        │           └─< report
+        ├─< conversation ─< conversation_message
+        ├─< ai_interaction ─< ai_tool_call
+        ├─< approval_request
+        ├─< usage_ledger
+        ├─< audit_event
+        └─< job
+Globali: formula_set ─< formula_definition;  canonical_account;  taxonomy_concept ─< taxonomy_mapping
+```
+
+## 4. Tabelle — Piattaforma (Forge Core)
+
+### `tenant`
+| Colonna | Tipo | Note |
+|---|---|---|
+| id | uuid PK | |
+| name | text | |
+| plan | text | `starter`/`professional`/`advisor`/`enterprise` |
+| status | text | `active`/`suspended`/`closing` |
+| data_region | text | `eu` |
+| ai_monthly_budget_eur | numeric(12,2) | Limite di spesa AI |
+| created_at | timestamptz | |
+
+### `app_user`
+| Colonna | Tipo | Note |
+|---|---|---|
+| id | uuid PK | |
+| idp_subject | text UNIQUE | `sub` dell'IdP — nessuna password nel DB |
+| email | citext | Dato personale (GDPR) |
+| display_name | text | |
+| created_at | timestamptz | |
+
+### `app_user_membership`
+`(tenant_id, user_id, role, status, invited_by, created_at)` — PK `(tenant_id, user_id)`; `role ∈ {owner, admin, analyst, viewer, external_auditor}`; `expires_at` per auditor esterni.
+
+### `entity_membership`
+`(tenant_id, entity_id, user_id, access_level)` — scoping per azienda analizzata.
+
+### `audit_event` (append-only, hash chain)
+| Colonna | Tipo | Note |
+|---|---|---|
+| id | bigint identity | Ordinamento per tenant |
+| tenant_id | uuid | |
+| occurred_at | timestamptz | |
+| actor_type | text | `user`/`system`/`ai_agent` |
+| actor_id | text | user id o nome agente@versione |
+| action | text | es. `document.confirm`, `metric.compute`, `authz.denied` |
+| target_type / target_id | text / uuid | |
+| request_id / trace_id | text | Correlazione |
+| ip_hash | text | IP pseudonimizzato (HMAC) |
+| payload | jsonb | Diff o parametri, **senza** contenuti documentali integrali |
+| prev_hash | bytea | Hash dell'evento precedente dello stesso tenant |
+| hash | bytea | SHA-256(prev_hash ‖ canonical_json(evento)) |
+
+Protezioni: `forge_app` ha solo `INSERT` e `SELECT`; trigger che rifiuta `UPDATE`/`DELETE`; job giornaliero di verifica catena + export su storage WORM.
+
+### `job`
+`(id, tenant_id, kind, payload jsonb, status, attempts, run_after, locked_by, locked_at, idempotency_key, last_error, created_at)` — consumo con `SELECT … FOR UPDATE SKIP LOCKED`; `UNIQUE (tenant_id, idempotency_key)`.
+
+### `approval_request`
+`(id, tenant_id, requested_by_actor, action_type, action_payload jsonb, status ∈ {pending, approved, rejected, expired}, decided_by, decided_at, expires_at)` — ogni azione di livello `act` di un agente passa da qui.
+
+## 5. Tabelle — Intelligenza artificiale e costi
+
+### `ai_interaction`
+| Colonna | Tipo | Note |
+|---|---|---|
+| id | uuid PK | |
+| tenant_id | uuid | |
+| user_id | uuid NULL | NULL per job di sistema |
+| agent_name / agent_version | text | es. `cfo_assistant` / `1.3.0` |
+| purpose | text | `pdf_extraction`, `excel_mapping`, `assistant_answer`, `report_narrative` |
+| provider / model | text | es. `anthropic` / `claude-opus-5-5` |
+| prompt_template_id / version | text | Prompt versionati nel repo |
+| request_hash | bytea | Hash del payload inviato (il payload integrale **non** è conservato di default) |
+| input_tokens / output_tokens | int | |
+| cache_read_tokens / cache_write_tokens | int | |
+| cost_eur | numeric(12,6) | Calcolato da tabella prezzi versionata |
+| stop_reason | text | `end_turn`, `max_tokens`, `refusal`, … |
+| grounding_check | text | `passed`/`failed`/`n_a` |
+| latency_ms | int | |
+| provider_request_id | text | Per supporto/incident |
+| created_at | timestamptz | |
+
+### `ai_tool_call`
+`(id, tenant_id, interaction_id, seq, tool_name, tool_level ∈ {read, propose, act}, input jsonb, output_ref jsonb, fact_ids uuid[], status, duration_ms)` — consente di ricostruire **quali fatti** l'AI ha visto e citato.
+
+### `usage_ledger`
+`(id, tenant_id, period_month date, category ∈ {ai, storage, documents}, quantity numeric, unit, cost_eur, source_interaction_id)` — base per budget, alert, fatturazione a consumo e margine per tenant.
+
+### `model_price` (globale, versionata)
+`(provider, model, valid_from, input_per_mtok_usd, output_per_mtok_usd, cache_read_per_mtok_usd, cache_write_5m_multiplier, fx_rate_source)`.
+
+### `conversation` / `conversation_message`
+Messaggi utente e assistente; `conversation_message.citations jsonb` contiene i `fact_id` citati. Retention configurabile per tenant.
+
+## 6. Tabelle — Dominio finanziario (Forge AI CFO)
+
+### `entity` (azienda analizzata)
+| Colonna | Tipo | Note |
+|---|---|---|
+| id, tenant_id | uuid | |
+| legal_name | text | |
+| tax_code | text | Codice fiscale / P.IVA (cifrato a livello applicativo se richiesto dal cliente) |
+| legal_form | text | srl, spa, … |
+| ateco_code | text | |
+| fiscal_year_end | text | es. `12-31` |
+| statement_scheme | text | `ordinario`/`abbreviato`/`micro` (ultimo rilevato) |
+
+### `source_document`
+`(id, tenant_id, entity_id, kind ∈ {xbrl, xlsx, pdf}, filename, storage_key, sha256, size_bytes, page_count, uploaded_by, uploaded_at, malware_scan_status, status ∈ {uploaded, extracting, extracted, validated_auto, needs_review, confirmed, rejected})`.
+
+### `extraction_run`
+`(id, tenant_id, document_id, method ∈ {xbrl_parser, excel_template, excel_ai_mapping, pdf_ai}, parser_version, ai_interaction_id NULL, started_at, finished_at, outcome)`.
+
+### `extracted_item`
+| Colonna | Tipo | Note |
+|---|---|---|
+| id, tenant_id, run_id | uuid | |
+| canonical_code | text | Codice del piano canonico (es. `SP.A.II.1`, `CE.B.7`) |
+| fiscal_year | int | Esercizio a cui si riferisce (N o N-1) |
+| value | numeric(20,2) | |
+| source_ref | jsonb | `{page, bbox?}` per PDF, `{sheet, cell}` per Excel, `{concept, context_ref}` per XBRL |
+| raw_label | text | Etichetta originale |
+| confidence | numeric(5,4) NULL | Solo estrazione AI |
+| user_override | numeric(20,2) NULL | Correzione manuale (con audit) |
+
+### `fiscal_period`
+`(id, tenant_id, entity_id, fiscal_year int, start_date, end_date, months int)`.
+
+### `statement_snapshot` (immutabile)
+`(id, tenant_id, entity_id, fiscal_period_id, version int, scheme, source_document_id, confirmed_by, confirmed_at, content_hash)` — creato alla conferma utente; mai modificato. Una correzione genera `version+1`.
+
+### `line_item_value`
+`(snapshot_id, tenant_id, canonical_code, value numeric(20,2), extracted_item_id)` — PK `(snapshot_id, canonical_code)`.
+
+### `canonical_account` (globale)
+`(code, parent_code, label_it, label_en, statement ∈ {SP_attivo, SP_passivo, CE}, nature ∈ {debit, credit}, scheme_availability text[], sort_order)` — albero dello schema civilistico (artt. 2424–2425 c.c.) con indicazione delle voci disponibili in abbreviato/micro.
+
+### `taxonomy_concept` / `taxonomy_mapping` (globali)
+Concetti della tassonomia XBRL PCI (per versione) e mapping verso `canonical_account`.
+
+### `formula_set` / `formula_definition` (globali, versionate)
+`formula_set(id, version semver, released_at, changelog)`; `formula_definition(formula_set_id, metric_code, expression_ref, description_it, inputs text[], unit ∈ {eur, ratio, pct, days})`. L'espressione è **codice nel repository** (riferimento al simbolo + hash del sorgente), non una stringa eseguibile nel DB.
+
+### `metric_value`
+| Colonna | Tipo | Note |
+|---|---|---|
+| id (fact_id) | uuid | Identificatore citabile dall'AI |
+| tenant_id, entity_id | uuid | |
+| snapshot_id | uuid NULL | Per valori storici |
+| scenario_run_id | uuid NULL | Per valori prospettici |
+| metric_code | text | es. `PFN`, `EBITDA`, `DSCR_12M` |
+| variant | text | es. `pfn_bank_practice`, `pfn_incl_shareholder_loans` |
+| period_label | text | es. `FY2025`, `2026-03` |
+| value | numeric(28,10) NULL | NULL se non calcolabile |
+| status | text | `ok`/`not_computable`/`warning` |
+| status_reason | text | es. "Debiti verso banche non disponibili in bilancio abbreviato" |
+| formula_set_version | text | |
+| computed_at | timestamptz | |
+
+### `lineage_edge`
+`(tenant_id, child_fact_id, parent_type ∈ {metric_value, line_item_value, projection_value, assumption}, parent_ref, weight numeric NULL)` — grafo di provenienza navigabile fino a `extracted_item.source_ref`.
+
+### `scenario` / `scenario_run` / `projection_value`
+- `scenario(id, tenant_id, entity_id, name, kind ∈ {base, pessimistic, optimistic, stress, custom}, base_snapshot_id, assumptions jsonb, created_by, status ∈ {draft, approved})`
+- `scenario_run(id, tenant_id, scenario_id, formula_set_version, assumptions_hash, horizon_months, ran_at)`
+- `projection_value(scenario_run_id, tenant_id, line_code, period date, value numeric(20,2))`
+
+### `debt_instrument` / `debt_schedule_row`
+Finanziamenti con piano di ammortamento (`type ∈ {french, italian, bullet, custom}`, tasso fisso/variabile, spread, preammortamento) e righe `(due_date, principal, interest, residual)` — input essenziale del DSCR.
+
+### `report`
+`(id, tenant_id, entity_id, kind, format ∈ {pdf, xlsx}, storage_key, sha256, formula_set_version, includes_ai_narrative bool, generated_by, generated_at)`.
+
+## 7. Indici e prestazioni
+
+- Indice `(tenant_id, …)` su ogni tabella di dominio; le policy RLS sono progettate per sfruttarlo.
+- `metric_value (tenant_id, entity_id, metric_code, period_label)`.
+- `audit_event (tenant_id, id)`; partizionamento per mese oltre 50M righe [I].
+- `ai_interaction (tenant_id, created_at)` per reporting costi.
+
+## 8. Retention e cancellazione
+
+| Dato | Retention [I, da validare con legale] | Cancellazione |
+|---|---|---|
+| Documenti originali e snapshot confermati | Durata contratto + 10 anni (o minore su richiesta cliente) | Crypto-shredding: distruzione chiave KMS del tenant |
+| Audit log | 10 anni | Non cancellabile durante retention |
+| Conversazioni AI | 24 mesi, configurabile | Cancellazione su richiesta utente |
+| Payload integrali verso LLM | Non conservati (solo hash); opt-in per debug con TTL 30 gg | Automatica |
+| Dati personali utenti | Durata account + 12 mesi | Diritto alla cancellazione GDPR, salvo obblighi |
+
+## 9. Migrazioni
+
+- Alembic, una migrazione per PR, sempre con `downgrade` testato.
+- Migrazioni distruttive (drop column/table) in due fasi (deprecazione → rimozione) e solo con approvazione.
+- Ogni nuova tabella con `tenant_id` deve includere le policy RLS **nella stessa migrazione** (check automatico in CI).
