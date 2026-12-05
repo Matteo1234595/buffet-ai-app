@@ -68,7 +68,8 @@ def create_entity(conn: Connection, ctx: TenantContext, fields: dict[str, Any]) 
                 "tenant_id": ctx.tenant_id,
                 "created_by": ctx.user_id,
                 **{k: fields.get(k) for k in _EDITABLE if k != "fiscal_year_end"},
-                "fiscal_year_end": fields.get("fiscal_year_end") or "12-31",
+                # KeyError if absent: the API schema requires it and no default exists.
+                "fiscal_year_end": fields["fiscal_year_end"],
             },
         )
         .mappings()

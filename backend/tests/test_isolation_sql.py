@@ -93,7 +93,8 @@ def test_iso03_tenant_b_cannot_read_tenant_a(
         "INSERT INTO app_user (id, idp_subject) VALUES (%s, %s)", (user, f"FORGE-TEST-{user}")
     )
     admin.execute(
-        "INSERT INTO entity (id, tenant_id, legal_name, created_by) VALUES (%s, %s, %s, %s)",
+        "INSERT INTO entity (id, tenant_id, legal_name, fiscal_year_end, created_by) "
+        "VALUES (%s, %s, %s, '12-31', %s)",
         (uuid.uuid4(), a, "FORGE-TEST Segreta S.p.A.", user),
     )
     with tenant_transaction(engine, b) as conn:
@@ -118,14 +119,15 @@ def test_iso04_tenant_b_cannot_write_rows_of_tenant_a(
     ):
         conn.execute(
             text(
-                "INSERT INTO entity (id, tenant_id, legal_name, created_by) "
-                "VALUES (:id, :t, 'FORGE-TEST X', :u)"
+                "INSERT INTO entity (id, tenant_id, legal_name, fiscal_year_end, created_by) "
+                "VALUES (:id, :t, 'FORGE-TEST X', '12-31', :u)"
             ),
             {"id": uuid.uuid4(), "t": a, "u": user},
         )
     entity_a = uuid.uuid4()
     admin.execute(
-        "INSERT INTO entity (id, tenant_id, legal_name, created_by) VALUES (%s, %s, %s, %s)",
+        "INSERT INTO entity (id, tenant_id, legal_name, fiscal_year_end, created_by) "
+        "VALUES (%s, %s, %s, '12-31', %s)",
         (entity_a, a, "FORGE-TEST Originale", user),
     )
     with tenant_transaction(engine, b) as conn:

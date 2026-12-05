@@ -93,7 +93,10 @@ def test_viewer_cannot_create_and_denial_is_audited(admin: Any, new_actor: Any) 
     tenant = owner.create_tenant()
     add_member(admin, tenant, viewer.user_id(), "viewer")
     resp = viewer.request(
-        "POST", "/api/v1/entities", tenant=tenant, json={"legal_name": "FORGE-TEST no"}
+        "POST",
+        "/api/v1/entities",
+        tenant=tenant,
+        json={"legal_name": "FORGE-TEST no", "fiscal_year_end": "12-31"},
     )
     assert resp.status_code == 403
     assert viewer.request("GET", "/api/v1/audit-events", tenant=tenant).status_code == 403
@@ -165,3 +168,17 @@ def test_me_lists_memberships(new_actor: Any) -> None:
     info = actor.request("GET", "/api/v1/tenant").json()
     assert info["id"] == tenant
     assert info["data_region"] == "eu"
+
+
+def test_fiscal_year_end_is_mandatory_without_default(new_actor: Any, admin: Any) -> None:
+    owner = new_actor()
+    owner.create_tenant()
+    resp = owner.request("POST", "/api/v1/entities", json={"legal_name": "FORGE-TEST senza FY"})
+    assert resp.status_code == 422
+    assert ["body", "fiscal_year_end"] in [e["loc"] for e in resp.json()["errors"]]
+    # No silent default left in the database either.
+    default = admin.execute(
+        "SELECT column_default FROM information_schema.columns "
+        "WHERE table_name = 'entity' AND column_name = 'fiscal_year_end'"
+    ).fetchone()
+    assert default == (None,)

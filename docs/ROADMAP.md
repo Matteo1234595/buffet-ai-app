@@ -47,14 +47,14 @@ M8                                  ████████████
 - CI: lint (ruff), type check (mypy strict), test (pytest), secret scan, dependency audit, import-linter, test di isolamento.
 - Docker Compose per sviluppo locale con dati sintetici.
 
-**Exit criteria (verificabili)**
-- [ ] Test di isolamento tenant verdi per **ogni** tabella con `tenant_id` (TEST_PLAN §4).
-- [ ] Query senza `app.tenant_id` impostato falliscono (test).
-- [ ] Audit hash chain verificabile da script; tentativo di UPDATE/DELETE su `audit_event` fallisce (test).
-- [ ] Copertura ≥ 80% sul codice `platform`.
-- [ ] CI blocca un commit contenente un segreto di test (test del controllo).
-- [ ] Security review indipendente completata su authz/RLS con checklist SECURITY §10.
-- [ ] Ogni dipendenza introdotta ha scheda di verifica approvata.
+**Exit criteria (verificabili)** — ✅ M1 chiusa il 2026-12-05 nel perimetro di sviluppo locale collaudato (verifiche di produzione aperte: IdP reale, ancoraggio WORM dell'audit, infrastruttura cloud)
+- [x] Test di isolamento tenant verdi per **ogni** tabella con `tenant_id` (TEST_PLAN §4).
+- [x] Query senza `app.tenant_id` impostato falliscono (test).
+- [x] Audit hash chain verificabile da script; tentativo di UPDATE/DELETE su `audit_event` fallisce (test).
+- [x] Copertura ≥ 80% sul codice `platform`.
+- [x] CI blocca un commit contenente un segreto di test (test del controllo).
+- [x] Security review indipendente completata su authz/RLS con checklist SECURITY §10.
+- [x] Ogni dipendenza introdotta ha scheda di verifica approvata.
 
 ### M2 — Financial Engine Core
 **Deliverable**

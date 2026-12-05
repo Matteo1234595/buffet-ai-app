@@ -190,8 +190,14 @@ class Actor:
         self.tenant_id = str(resp.json()["id"])
         return self.tenant_id
 
-    def create_entity(self, legal_name: str = "FORGE-TEST Alfa S.r.l.") -> str:
-        resp = self.request("POST", "/api/v1/entities", json={"legal_name": legal_name})
+    def create_entity(
+        self, legal_name: str = "FORGE-TEST Alfa S.r.l.", fiscal_year_end: str = "12-31"
+    ) -> str:
+        resp = self.request(
+            "POST",
+            "/api/v1/entities",
+            json={"legal_name": legal_name, "fiscal_year_end": fiscal_year_end},
+        )
         assert resp.status_code == 201, resp.text
         return str(resp.json()["id"])
 

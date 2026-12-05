@@ -45,7 +45,9 @@ class EntityCreate(StrictModel):
     tax_code: str | None = Field(default=None, min_length=1, max_length=32)
     legal_form: str | None = Field(default=None, min_length=1, max_length=50)
     ateco_code: str | None = Field(default=None, pattern=ATECO_PATTERN)
-    fiscal_year_end: str | None = Field(default=None, pattern=FY_END_PATTERN)
+    # Mandatory, no default: the fiscal year end drives every period computation, so it
+    # is never assumed (CLAUDE.md §2.2). Format MM-DD.
+    fiscal_year_end: str = Field(pattern=FY_END_PATTERN)
 
 
 class EntityUpdate(StrictModel):

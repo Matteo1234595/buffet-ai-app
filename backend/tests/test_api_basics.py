@@ -50,7 +50,9 @@ def test_validation_errors_do_not_echo_values(new_actor: Any) -> None:
     owner = new_actor()
     owner.create_tenant()
     secret_value = "FORGE-TEST-SENSITIVE-" + "9" * 400
-    resp = owner.request("POST", "/api/v1/entities", json={"legal_name": secret_value})
+    resp = owner.request(
+        "POST", "/api/v1/entities", json={"legal_name": secret_value, "fiscal_year_end": "12-31"}
+    )
     assert resp.status_code == 422
     body = resp.json()
     assert resp.headers["content-type"].startswith("application/problem+json")

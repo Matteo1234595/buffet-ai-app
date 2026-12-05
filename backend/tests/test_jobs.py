@@ -91,7 +91,8 @@ def test_iso06_job_runs_only_in_its_tenant(
         "INSERT INTO app_user (id, idp_subject) VALUES (%s, %s)", (user, f"FORGE-TEST-{user}")
     )
     admin.execute(
-        "INSERT INTO entity (id, tenant_id, legal_name, created_by) VALUES (%s, %s, %s, %s)",
+        "INSERT INTO entity (id, tenant_id, legal_name, fiscal_year_end, created_by) "
+        "VALUES (%s, %s, %s, '12-31', %s)",
         (uuid.uuid4(), b, "FORGE-TEST di B", user),
     )
     kind = _kind()
