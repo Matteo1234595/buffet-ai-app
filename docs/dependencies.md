@@ -6,7 +6,7 @@
 **Stato approvazione:**
 - Dipendenze Python dirette di M1: approvate dal fondatore in blocco il 2026-12-05 ("Approvo in blocco").
 - Voci ⚠ (psycopg LGPL-3.0, cryptography, cffi): approvate il 2026-12-05 ("approvo dipendenze").
-- Dipendenze npm del frontend (§6): **in attesa di approvazione**.
+- Dipendenze npm del frontend (§6): approvate il 2026-12-05 ("procedi e mostrami anche anteprima", in risposta alla richiesta di approvazione del §6.3), inclusa la presa d'atto del §6.2.
 
 Legenda: [F] fatto verificato in sessione · [I] ipotesi o valutazione · [V] da verificare.
 
@@ -71,7 +71,7 @@ Tra le transitive di sviluppo c'è `certifi` (MPL-2.0, via httpx/pip-audit).
 | 4 | Manutenzione e adozione: progetti con ampia adozione [I], date dell'ultimo rilascio non verificate in sessione [V] | Prossima revisione |
 | 5 | Avviso Starlette: `TestClient` basato su httpx è deprecato in favore di un nuovo client; per ora è solo informativo | Rivalutare a M2 |
 
-## 6. Frontend (M1) — schede npm, **in attesa di approvazione**
+## 6. Frontend (M1) — schede npm, approvate il 2026-12-05
 
 Verifiche eseguite il 2026-12-05 [F]:
 - Metadati letti dal registry npm (versione, licenza, data di rilascio, maintainer).
@@ -99,5 +99,5 @@ Verifiche eseguite il 2026-12-05 [F]:
 
 Il resto delle transitive è MIT (37), Apache-2.0 (21), ISC (2) e BSD-3-Clause (1).
 
-### 6.3 Decisione richiesta
-Approvare le dipendenze del §6.1 e la presa d'atto del §6.2. Senza approvazione il frontend resta non avviato. In alternativa, una UI minimale senza dipendenze (HTML e JS serviti da FastAPI) è possibile ma da buttare in M6: la sconsiglio.
+### 6.3 Esito
+Approvate il 2026-12-05. Installazione con `npm ci --ignore-scripts` dal lockfile (`frontend/package-lock.json`, `save-exact`): `npm audit` riporta 0 vulnerabilità. sharp non viene mai usato (`images.unoptimized`).

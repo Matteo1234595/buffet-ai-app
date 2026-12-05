@@ -62,3 +62,25 @@ jobs:
         run: .venv/bin/coverage run -m pytest && .venv/bin/coverage report
       - name: Tenant isolation gate (explicit)
         run: .venv/bin/pytest -m isolation -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned dependencies (lockfile, no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Dependency audit
+        run: npm audit --audit-level=low
+      - name: Type check
+        run: npm run typecheck
+      - name: Production build (OIDC mode; dev login is refused in production builds)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_FORGE_AUTH_MODE: oidc

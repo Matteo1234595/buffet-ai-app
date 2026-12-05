@@ -239,6 +239,15 @@ Ogni transazione esegue `set_config('app.tenant_id', $1, true)`, con semantica `
 
 **Verifica token.** Il backend valida firma, `iss`, `aud`, `exp`, `iat` e `sub`, con 30 s di tolleranza. Sono ammessi solo algoritmi asimmetrici (RS256/ES256): `HS*` e `none` sono rifiutati. In produzione le chiavi arrivano da JWKS via https; una chiave statica da file è ammessa solo con `FORGE_ENV` development o test.
 
+## 7.1 Frontend (implementato in M1)
+- **Next.js 16 / React 19**, tutte le pagine sono client component. Il browser parla solo con l'origine del frontend e le chiamate `/api/v1/*` vengono inoltrate al backend (`rewrites`): l'API non ha bisogno di aprire il CORS.
+- **Login.**
+  - Produzione: OIDC Authorization Code + PKCE con `oidc-client-ts`. Non è ancora verificato contro un IdP reale (D-08).
+  - Sviluppo locale: token di sviluppo incollato, attivo solo con `NEXT_PUBLIC_FORGE_AUTH_MODE=dev` e **rifiutato nelle build di produzione**; un banner lo dichiara.
+- **Token.** Tenuti solo in `sessionStorage`, mai in `localStorage` o in cookie.
+- **Nessuna logica di calcolo né di autorizzazione lato client.** I controlli in UI, per esempio nascondere il form a chi non ha il permesso, sono solo ergonomia: decide sempre l'API.
+- **Header.** `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`. La CSP con nonce è rinviata a M7 (richiede middleware).
+
 ## 8. Infrastruttura (ipotesi D-07: AWS eu-south-1)
 
 | Componente | Servizio [I] | Note |

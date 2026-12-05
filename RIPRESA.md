@@ -7,11 +7,11 @@
 | Campo | Valore |
 |---|---|
 | Data ultimo aggiornamento | 2026-12-05 |
-| Milestone corrente | **M1 — Platform Skeleton**: backend completato e revisionato (security review indipendente con correzioni applicate). **Non chiusa**: manca il frontend (in attesa dell'approvazione npm) e la presa d'atto dei rischi residui |
+| Milestone corrente | **M1 — Platform Skeleton**: tutti i deliverable completati in locale (backend, frontend, CI, security review). **In attesa della chiusura formale** da parte del fondatore |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
-| Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `scripts/`, CI GitHub Actions |
+| Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `frontend/` (Next.js), `scripts/`, CI GitHub Actions |
 | Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
-| Dipendenze installate | Solo Python, pinnate in `backend/pyproject.toml`; schede in `docs/dependencies.md` |
+| Dipendenze installate | Python (`backend/pyproject.toml`) e npm (`frontend/package-lock.json`), tutte pinnate e approvate; schede in `docs/dependencies.md` |
 | Risorse cloud create | Nessuna |
 | Spese sostenute | Nessuna |
 
@@ -24,8 +24,8 @@
 | Copertura ≥ 80% su `platform` | ✅ | 95% su platform, 96% globale (92 test) |
 | La CI blocca un commit con un segreto di test | ✅ (locale) | `tests/test_secret_scan.py` + step "Secret scan" nel workflow. Workflow non ancora eseguito su GitHub: verificare al primo push |
 | Security review indipendente su authz/RLS (SECURITY §10) | ✅ con rischi residui | `docs/security-reviews/M1-2026-12-05.md`: 20 problemi trovati, 14 corretti (incluso l'unico di gravità alta, F-01), 6 in backlog motivato. Migrazione `0002` |
-| Ogni dipendenza ha scheda approvata | ✅ Python · ⏳ npm | Python: tutte approvate (2026-12-05). npm: schede pronte in `docs/dependencies.md` §6, in attesa di approvazione |
-| Frontend minimale (login, selezione tenant, lista entity) | ❌ rimandato | In attesa delle schede npm (next, react, client OIDC) |
+| Ogni dipendenza ha scheda approvata | ✅ | Python e npm approvate il 2026-12-05 |
+| Frontend minimale (login, selezione tenant, lista entity) | ✅ | `frontend/`; E2E Playwright verdi in locale (`frontend/e2e/flows.spec.ts`). Login OIDC implementato ma non verificato con un IdP reale (D-08) |
 
 ## Cosa è stato fatto (sessione 2026-12-05)
 1. Registrata l'approvazione di M0 e l'avvio di M1. Prototipo spostato in `legacy/`.
@@ -63,22 +63,30 @@
    - scanner dei segreti esteso all'intero repository e con nuovi pattern;
    - log di sicurezza `forge.security`.
 
+## Sessione 2026-12-05 (terza parte)
+1. Il fondatore ha scritto "procedi e mostrami anche anteprima": registrato come approvazione delle dipendenze npm e presa d'atto dei rischi residui della review.
+2. Frontend Next.js:
+   - login di sviluppo, attivo solo in locale e dichiarato da un banner;
+   - login OIDC con PKCE;
+   - selezione e creazione dell'organizzazione;
+   - elenco e creazione delle aziende, con chiusura esercizio obbligatoria e nessun default silenzioso.
+3. E2E Playwright verdi; screenshot di anteprima consegnati (rigenerabili con `FORGE_SCREENSHOT_DIR=… make e2e`).
+4. Job CI `frontend`: npm ci, audit, type check, build.
+
 ## Decisioni prese in M1 (da confermare dal fondatore)
 - **ADR-013**: il tenant attivo arriva dall'header `X-Forge-Tenant`, verificato lato server sulla membership. Il token identifica l'utente, non il tenant.
 - **ADR-014**: le operazioni cross-tenant passano solo da 3 funzioni SECURITY DEFINER; nessun ruolo applicativo ha BYPASSRLS.
 - Scoping per entity applicato a livello applicativo. La RLS per entity sarà rivalutata in M2/M3.
 
 ## Decisioni pendenti
-- **Presa d'atto dei rischi residui della review** (`docs/security-reviews/M1-2026-12-05.md`):
-  - integrità forte dell'audit con ancoraggio esterno, proposto come prerequisito della beta;
-  - limite strutturale della RLS basata su GUC in caso di SQL injection.
-- **Approvazione delle dipendenze npm del frontend**: `docs/dependencies.md` §6 (next 16.5.0, react 19.3.1, oidc-client-ts 3.5.0, typescript 6.0.3, @playwright/test 1.63.0, @types/*), con presa d'atto di sharp/libvips (LGPL, opzionale) e caniuse-lite (CC-BY-4.0).
+- **Chiusura formale di M1** e approvazione per avviare **M2 — Financial Engine**.
+- **Default `fiscal_year_end = '12-31'` nel DB:** l'UI ora richiede il campo esplicitamente, ma l'API accetta ancora l'omissione. Proposta: renderlo obbligatorio anche nell'API prima di M2, perché influisce sui periodi d'analisi.
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07/D-08 cloud e IdP, con spesa).
 
 ## Prossimi passi
 1. ~~Security review indipendente di M1~~ fatta; backlog F-12/F-13/F-17/F-18 da pianificare (M2 e M7).
 2. Verificare il primo run della CI su GitHub e correggere eventuali differenze d'ambiente.
-3. Presentare le schede npm, poi il frontend minimale (login OIDC dev, selezione tenant, lista entity), poi test E2E-05.
+3. ~~Frontend minimale~~ fatto. Aggiungere gli E2E alla CI (servizio Postgres, API e Next dev).
 4. Mantenere `docs/traceability.csv` (creata il 2026-12-05) a ogni chiusura di milestone.
 5. Chiusura M1 con approvazione del fondatore, poi avvio di M2 (Financial Engine).
 
@@ -98,5 +106,6 @@
 | 2026-12-05 | D-10 archiviazione prototipo | approvata (default) | Spostato in `legacy/` |
 | 2026-12-05 | Presa d'atto psycopg (LGPL), cryptography, cffi | approvata | "approvo dipendenze e procedi" |
 | 2026-12-05 | Security review indipendente M1 | autorizzata | Implicita in "procedi" |
-| — | Dipendenze npm frontend (§6 dependencies.md) | in attesa | |
-| — | Chiusura M1 | in attesa | Dopo security review e frontend |
+| 2026-12-05 | Dipendenze npm frontend (§6 dependencies.md) | approvate | "procedi e mostrami anche anteprima" |
+| 2026-12-05 | Rischi residui della security review M1 | presa d'atto | Stessa risposta; ancoraggio dell'audit come prerequisito della beta |
+| — | Chiusura M1 | in attesa | Tutti i deliverable completati il 2026-12-05 |

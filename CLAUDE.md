@@ -63,6 +63,10 @@ make lint          # ruff + format check + mypy strict + import-linter
 make sast          # bandit
 make secret-scan   # scanner segreti (scripts/secret_scan.py)
 make audit         # pip-audit
+make web-install   # dipendenze frontend dal lockfile (npm ci --ignore-scripts)
+make web-dev       # frontend su 127.0.0.1:3000 con login di sviluppo
+make web-build     # type check + build di produzione del frontend
+make e2e           # Playwright E2E sullo stack locale avviato (make dev + make web-dev)
 make check         # tutto ciò che esegue la CI (.github/workflows/ci.yml)
 ```
 

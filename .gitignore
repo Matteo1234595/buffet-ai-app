@@ -25,3 +25,6 @@ coverage.xml
 .DS_Store
 .idea/
 .vscode/
+
+# Local preview screenshots (synthetic data, regenerated on demand)
+preview/

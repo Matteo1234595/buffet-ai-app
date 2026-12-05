@@ -10,7 +10,7 @@ BIN := $(VENV)/bin
 export
 
 .PHONY: help venv install db-up db-down db-bootstrap migrate dev token test isolation \
-        coverage lint format secret-scan audit sast check
+        coverage lint format secret-scan audit sast check web-install web-dev web-build e2e
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -65,4 +65,16 @@ audit: ## Dependency vulnerability audit
 sast: ## Static security analysis
 	cd $(BACKEND) && .venv/bin/bandit -q -c pyproject.toml -r src
 
-check: lint sast secret-scan audit coverage ## Everything CI runs
+web-install: ## Install pinned frontend dependencies (lockfile, no install scripts)
+	cd frontend && npm ci --ignore-scripts
+
+web-dev: ## Run the frontend on 127.0.0.1:3000 with the local dev login
+	cd frontend && NEXT_PUBLIC_FORGE_AUTH_MODE=dev npm run dev
+
+web-build: ## Type check + production build of the frontend
+	cd frontend && npm run typecheck && NEXT_PUBLIC_FORGE_AUTH_MODE=oidc npm run build
+
+e2e: ## Playwright E2E against the running local stack (make dev + make web-dev)
+	cd frontend && npm run e2e
+
+check: lint sast secret-scan audit coverage web-build ## Everything CI runs
