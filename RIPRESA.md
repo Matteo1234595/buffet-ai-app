@@ -23,8 +23,8 @@
 | Audit hash chain verificabile; UPDATE/DELETE/TRUNCATE falliscono | ✅ | `test_audit.py`, `test_audit_chain_unit.py` (hypothesis), endpoint `/audit-events/verify` |
 | Copertura ≥ 80% su `platform` | ✅ | 95% su platform, 96% globale (74 test) |
 | La CI blocca un commit con un segreto di test | ✅ (locale) | `tests/test_secret_scan.py` + step "Secret scan" nel workflow. Workflow non ancora eseguito su GitHub: verificare al primo push |
-| Security review indipendente su authz/RLS (SECURITY §10) | ❌ **da fare** | Va eseguita da un agente o una persona distinti dall'autore |
-| Ogni dipendenza ha scheda approvata | ⚠ parziale | Dirette approvate in blocco. Serve presa d'atto per psycopg (LGPL-3.0), cryptography e cffi (transitive) |
+| Security review indipendente su authz/RLS (SECURITY §10) | ⏳ in corso | Avviata il 2026-12-05 con un agente distinto dall'autore, in sola lettura |
+| Ogni dipendenza ha scheda approvata | ✅ Python · ⏳ npm | Python: tutte approvate (2026-12-05). npm: schede pronte in `docs/dependencies.md` §6, in attesa di approvazione |
 | Frontend minimale (login, selezione tenant, lista entity) | ❌ rimandato | In attesa delle schede npm (next, react, client OIDC) |
 
 ## Cosa è stato fatto (sessione 2026-12-05)
@@ -56,16 +56,14 @@
 - Scoping per entity applicato a livello applicativo. La RLS per entity sarà rivalutata in M2/M3.
 
 ## Decisioni pendenti
-- **Presa d'atto delle dipendenze ⚠**: psycopg (LGPL-3.0), cryptography e cffi (transitive). Vedi `docs/dependencies.md` §2.1 e §4.
-- **Security review indipendente** di M1: autorizzare l'esecuzione tramite subagent dedicato (skill `security-review`) e/o revisore umano.
-- **Schede npm per il frontend**: da presentare.
+- **Approvazione delle dipendenze npm del frontend**: `docs/dependencies.md` §6 (next 16.5.0, react 19.3.1, oidc-client-ts 3.5.0, typescript 6.0.3, @playwright/test 1.63.0, @types/*), con presa d'atto di sharp/libvips (LGPL, opzionale) e caniuse-lite (CC-BY-4.0).
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07/D-08 cloud e IdP, con spesa).
 
 ## Prossimi passi
 1. Security review indipendente di M1 (authz, RLS, funzioni definer, token), con esito registrato qui.
 2. Verificare il primo run della CI su GitHub e correggere eventuali differenze d'ambiente.
 3. Presentare le schede npm, poi il frontend minimale (login OIDC dev, selezione tenant, lista entity), poi test E2E-05.
-4. Creare `docs/traceability.csv` (TEST_PLAN §8).
+4. Mantenere `docs/traceability.csv` (creata il 2026-12-05) a ogni chiusura di milestone.
 5. Chiusura M1 con approvazione del fondatore, poi avvio di M2 (Financial Engine).
 
 ## Come riprendere
@@ -82,5 +80,7 @@
 | 2026-12-05 | Avvio M1 — Platform Skeleton | approvato | "Sì, avvia M1"; sviluppo solo locale, nessuna spesa né risorsa cloud |
 | 2026-12-05 | Dipendenze Python dirette di M1 | approvate in blocco | fastapi, uvicorn, pydantic, sqlalchemy, alembic, psycopg, pyjwt, pytest, hypothesis, httpx, coverage, ruff, mypy, import-linter, bandit, pip-audit |
 | 2026-12-05 | D-10 archiviazione prototipo | approvata (default) | Spostato in `legacy/` |
-| — | Presa d'atto psycopg (LGPL), cryptography, cffi | in attesa | |
+| 2026-12-05 | Presa d'atto psycopg (LGPL), cryptography, cffi | approvata | "approvo dipendenze e procedi" |
+| 2026-12-05 | Security review indipendente M1 | autorizzata | Implicita in "procedi" |
+| — | Dipendenze npm frontend (§6 dependencies.md) | in attesa | |
 | — | Chiusura M1 | in attesa | Dopo security review e frontend |

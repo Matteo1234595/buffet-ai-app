@@ -1,0 +1,16 @@
+requirement_id,description,milestone,status,tests,notes
+FR-ACC-01,Creazione tenant con utente owner,M1,covered,"backend/tests/test_entities.py::test_owner_creates_lists_reads_updates; backend/tests/test_entities.py::test_me_lists_memberships",POST /api/v1/tenants con evento tenant.create
+FR-ACC-02,Invito utenti con ruoli,M1,partial,"backend/tests/test_auth.py::test_expired_membership_is_ignored",Ruoli e membership implementati; manca l'endpoint di invito (richiede email: azione esterna da autorizzare)
+FR-ACC-03,Più entity per tenant,M1,covered,"backend/tests/test_entities.py::test_owner_creates_lists_reads_updates; backend/tests/test_entities.py::test_pagination",
+FR-ACC-04,Permessi per singola entity,M1,covered,"backend/tests/test_isolation_api.py::test_iso09_analyst_sees_only_assigned_entities; backend/tests/test_entities.py::test_access_management; backend/tests/test_entities.py::test_analyst_creator_gets_write_access; backend/tests/test_entities.py::test_external_auditor_reads_all_but_cannot_write",Scoping applicativo (ARCHITECTURE §7)
+FR-ACC-05,MFA obbligatoria per Owner/Admin,M1,covered,"backend/tests/test_auth.py::test_owner_without_mfa_is_refused; backend/tests/test_auth.py::test_viewer_without_mfa_is_allowed; backend/tests/test_config.py::test_mfa_cannot_be_disabled_in_production",Basata sul claim amr dell'IdP
+FR-ACC-06,SSO SAML/OIDC Enterprise,post-v1,not_started,,OIDC di base presente; SAML fuori perimetro M1
+NFR-04,Isolamento tenant (zero accessi cross-tenant),M1,covered,"backend/tests/test_isolation_sql.py (ISO-01/02/03/04/10); backend/tests/test_isolation_api.py (ISO-05/09); backend/tests/test_jobs.py::test_iso06_job_runs_only_in_its_tenant",ISO-07 (M6) e ISO-08 (storage M3) non ancora applicabili
+NFR-10,Sicurezza (cifratura in transito e a riposo),M7,partial,"backend/tests/test_api_basics.py::test_security_headers_and_request_id; backend/tests/test_auth.py::test_symmetric_and_none_algorithms_rejected",TLS e cifratura a riposo dipendono dall'infrastruttura (M7)
+NFR-11,Residenza dati UE,M7,partial,,Colonna tenant.data_region vincolata a 'eu'; residenza effettiva dipende da D-07
+NFR-12,Auditabilità,M1,partial,"backend/tests/test_audit.py; backend/tests/test_audit_chain_unit.py; backend/tests/test_entities.py::test_viewer_cannot_create_and_denial_is_audited",Hash chain e immutabilità in M1; retention ≥ 10 anni ed export WORM in M7
+NFR-16,Osservabilità,M1,partial,"backend/tests/test_logging.py; backend/tests/test_api_basics.py::test_security_headers_and_request_id",Log JSON e request id; OpenTelemetry in M7
+NFR-17,Manutenibilità (copertura),M1,covered,coverage gate in CI (fail_under 80),95% platform / 96% globale al 2026-12-05
+SEC-SECRETS,CI blocca segreti (TEST_PLAN §5),M1,covered,backend/tests/test_secret_scan.py,
+SEC-LOGS,Nessun dato C4 nei log ed errori (TEST_PLAN §5),M1,covered,"backend/tests/test_logging.py::test_exception_message_is_not_logged; backend/tests/test_api_basics.py::test_validation_errors_do_not_echo_values",
+SEC-MIGR,Migrazioni reversibili (DATABASE_SCHEMA §9),M1,covered,backend/tests/test_migrations.py::test_upgrade_downgrade_upgrade,
