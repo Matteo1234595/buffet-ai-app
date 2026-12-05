@@ -76,6 +76,7 @@ exclude_dirs = ["tests", ".venv"]
 
 [tool.importlinter]
 root_package = "forge"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Layers: api above platform"
@@ -87,3 +88,12 @@ name = "Platform does not depend on devtools"
 type = "forbidden"
 source_modules = ["forge.platform", "forge.api"]
 forbidden_modules = ["forge.devtools"]
+
+[[tool.importlinter.contracts]]
+name = "Financial engine is pure: no platform, api, devtools or I/O libraries"
+type = "forbidden"
+source_modules = ["forge.finance.engine"]
+forbidden_modules = [
+    "forge.platform", "forge.api", "forge.devtools", "sqlalchemy", "psycopg", "fastapi",
+    "httpx", "jwt", "os", "socket", "subprocess", "pathlib", "io", "time", "random",
+]
