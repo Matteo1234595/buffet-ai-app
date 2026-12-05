@@ -22,10 +22,11 @@
 ## 2. Isolamento tenant (Row-Level Security)
 
 ```sql
--- Ruoli
-CREATE ROLE forge_owner NOLOGIN;            -- proprietario delle tabelle (migrazioni)
-CREATE ROLE forge_app LOGIN NOBYPASSRLS;    -- runtime applicazione
-CREATE ROLE forge_readonly_audit LOGIN NOBYPASSRLS;
+-- Ruoli (implementati in M1: backend/src/forge/devtools/db_bootstrap.py)
+CREATE ROLE forge_owner LOGIN NOBYPASSRLS;   -- proprietario delle tabelle, esegue le migrazioni
+CREATE ROLE forge_app LOGIN NOBYPASSRLS;     -- runtime applicazione: solo DML concesso tabella per tabella
+CREATE ROLE forge_definer NOLOGIN BYPASSRLS; -- possiede SOLO le funzioni SECURITY DEFINER (vedi §2.1)
+-- forge_readonly_audit: previsto per l'export di audit (M7), non ancora creato
 
 -- Pattern applicato a ogni tabella di dominio
 ALTER TABLE entity ENABLE ROW LEVEL SECURITY;
@@ -37,11 +38,23 @@ CREATE POLICY tenant_isolation ON entity
 ```
 
 Regole:
-1. L'applicazione apre una transazione per richiesta ed esegue `SET LOCAL app.tenant_id = $1` con il valore derivato dal JWT verificato.
+1. L'applicazione apre una transazione per richiesta ed esegue `set_config('app.tenant_id', $1, true)` (equivalente a `SET LOCAL`) con il tenant del contesto autenticato: header `X-Forge-Tenant` accettato solo dopo verifica server-side della membership (ARCHITECTURE §7, ADR-013).
 2. `current_setting('app.tenant_id', false)` **fallisce** se il parametro non è impostato → nessuna query "senza tenant" può restituire dati.
 3. Le tabelle globali (es. `formula_set`, `taxonomy_concept`) non hanno `tenant_id` e sono in sola lettura per `forge_app`.
 4. Job asincroni: il `tenant_id` è nel payload del job e viene impostato allo stesso modo prima di ogni operazione.
 5. Test CI obbligatori: per ogni tabella con `tenant_id`, verifica che (a) RLS sia abilitata e forzata, (b) un tenant B non legga/scriva righe del tenant A, (c) query senza `app.tenant_id` falliscano. Vedi TEST_PLAN §4.
+6. Anche la tabella `tenant` ha RLS forzata (`id = app.tenant_id`). `app_user` non ha `tenant_id`: la policy `self_or_same_tenant` (solo SELECT) mostra l'utente stesso e gli utenti con membership nel tenant corrente. INSERT e UPDATE passano esclusivamente da `forge_upsert_user`.
+
+### 2.1 Funzioni SECURITY DEFINER (M1)
+Possedute da `forge_definer`, `SET search_path = public, pg_temp`, `EXECUTE` revocato a `PUBLIC` e concesso solo a `forge_app`.
+
+| Funzione | Scopo | Perché serve attraversare la RLS |
+|---|---|---|
+| `forge_upsert_user(p_new_id, p_subject, p_email, p_name) → uuid` | Provisioning e aggiornamento dell'utente al login; aggiorna `last_seen_at` | Al login non esiste ancora un tenant attivo |
+| `forge_user_memberships(p_user_id) → (tenant_id, tenant_name, role)` | Membership attive e non scadute, solo su tenant `active` | Serve a scegliere e verificare il tenant attivo |
+| `forge_claim_job(p_worker, p_kinds[]) → (id, tenant_id, kind, payload, attempts)` | Claim atomico con `FOR UPDATE SKIP LOCKED` | Il worker serve tutti i tenant; il job viene poi elaborato in `tenant_transaction` del suo tenant (ISO-06) |
+
+Grant di `forge_app` per tabella: `tenant` SIU · `app_user` S · `app_user_membership` SIUD · `entity` SIU · `entity_membership` SIUD · `audit_event` **SI** · `job` SIU.
 
 ## 3. Diagramma entità-relazioni (sintesi)
 
@@ -95,23 +108,23 @@ Globali: formula_set ─< formula_definition;  canonical_account;  taxonomy_conc
 ### `audit_event` (append-only, hash chain)
 | Colonna | Tipo | Note |
 |---|---|---|
-| id | bigint identity | Ordinamento per tenant |
+| id | bigint identity | Chiave tecnica |
 | tenant_id | uuid | |
+| seq | bigint | Progressivo per tenant, `UNIQUE (tenant_id, seq)`; ordine della catena |
 | occurred_at | timestamptz | |
 | actor_type | text | `user`/`system`/`ai_agent` |
 | actor_id | text | user id o nome agente@versione |
 | action | text | es. `document.confirm`, `metric.compute`, `authz.denied` |
 | target_type / target_id | text / uuid | |
-| request_id / trace_id | text | Correlazione |
-| ip_hash | text | IP pseudonimizzato (HMAC) |
+| request_id | text | Correlazione (`trace_id` e `ip_hash` previsti, non ancora implementati in M1) |
 | payload | jsonb | Diff o parametri, **senza** contenuti documentali integrali |
 | prev_hash | bytea | Hash dell'evento precedente dello stesso tenant |
 | hash | bytea | SHA-256(prev_hash ‖ canonical_json(evento)) |
 
-Protezioni: `forge_app` ha solo `INSERT` e `SELECT`; trigger che rifiuta `UPDATE`/`DELETE`; job giornaliero di verifica catena + export su storage WORM.
+Protezioni (M1): `forge_app` ha solo `INSERT` e `SELECT`; il trigger `forge_reject_audit_mutation` rifiuta `UPDATE`/`DELETE` (per riga) e `TRUNCATE` (per statement), anche al proprietario. Le scritture sono serializzate per tenant con `pg_advisory_xact_lock(hashtextextended('audit:'||tenant_id, 0))`. Il primo evento ha `prev_hash` = 32 byte a zero. La forma canonica è JSON con chiavi ordinate, `occurred_at` in UTC con microsecondi, payload limitato a valori JSON con round-trip esatto (niente float, interi entro ±2^53, profondità ≤ 8). La verifica è esposta da `GET /api/v1/audit-events/verify` e da `platform.audit.service.verify_chain`. **Da fare (M7):** job giornaliero di verifica ed export su storage WORM.
 
 ### `job`
-`(id, tenant_id, kind, payload jsonb, status, attempts, run_after, locked_by, locked_at, idempotency_key, last_error, created_at)` — consumo con `SELECT … FOR UPDATE SKIP LOCKED`; `UNIQUE (tenant_id, idempotency_key)`.
+`(id, tenant_id, kind, payload jsonb, status, attempts, max_attempts, run_after, locked_by, locked_at, idempotency_key, last_error, created_at, updated_at)`. Il consumo avviene con `forge_claim_job` (`FOR UPDATE SKIP LOCKED`), con il vincolo `UNIQUE (tenant_id, idempotency_key)`. `kind` deve rispettare `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`. Retry con backoff `min(300 s, 2^attempts)`; oltre `max_attempts` il job va in `failed`. `last_error` contiene **solo** il nome della classe dell'eccezione, mai il messaggio, per non esporre dati C4.
 
 ### `approval_request`
 `(id, tenant_id, requested_by_actor, action_type, action_payload jsonb, status ∈ {pending, approved, rejected, expired}, decided_by, decided_at, expires_at)` — ogni azione di livello `act` di un agente passa da qui.

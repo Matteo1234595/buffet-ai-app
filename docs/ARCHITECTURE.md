@@ -220,9 +220,20 @@ GET    /api/v1/usage                             consumi AI per tenant
 | Viewer | Sola lettura sulle entity assegnate |
 | External Auditor | Sola lettura + audit log, a tempo |
 
-Scoping per entity: tabella `entity_membership`; l'enforcement avviene nel servizio `authz` e, a livello DB, tramite RLS sul tenant (la RLS per entity è valutata in fase M1 per costo/beneficio).
+Scoping per entity: tabella `entity_membership` (`read`/`write`). **Decisione M1:** l'enforcement per entity avviene a livello applicativo (`platform.entities.service.access_level`, deny-by-default, test ISO-09). A livello DB resta la RLS sul tenant: un errore applicativo può al più esporre entity dello **stesso** tenant, mai di altri tenant. Una RLS per entity verrà rivalutata quando ci saranno dati finanziari (M2/M3), dato il costo sulle query di aggregazione.
 
-**Contesto tenant.** Il `tenant_id` è derivato **solo** dal token verificato, mai da parametri della richiesta. Ogni transazione DB esegue `SET LOCAL app.tenant_id = '<uuid>'`; le policy RLS filtrano su quel valore. Il ruolo DB dell'applicazione non è owner delle tabelle e non ha `BYPASSRLS`.
+Permessi implementati in M1 (`platform/authz/roles.py`): Owner e Admin hanno tutti i permessi; Analyst ha `tenant.read` ed `entity.create` (accede in scrittura alle entity che crea); Viewer ha `tenant.read`; External Auditor ha `tenant.read`, `entity.read_all` e `audit.read`. Ogni diniego produce un evento `authz.denied`.
+
+**Contesto tenant (implementato in M1, ADR-013).** Il token verificato identifica l'**utente** (`sub`), non il tenant: un utente può appartenere a più tenant (es. un commercialista con più studi o clienti). Il client indica il tenant attivo con l'header `X-Forge-Tenant`. Il server lo accetta **solo** dopo aver verificato lato server una membership attiva e non scaduta, tramite la funzione `forge_user_memberships` (SECURITY DEFINER). Tenant inesistente, malformato o di cui l'utente non è membro producono tutti **404**, così non si rivela l'esistenza della risorsa. Il `tenant_id` usato dalle query proviene quindi sempre dal contesto autenticato e verificato, mai da un parametro accettato senza controllo.
+
+Ogni transazione esegue `set_config('app.tenant_id', $1, true)`, con semantica `SET LOCAL`, e le policy RLS filtrano su quel valore. Il ruolo DB applicativo `forge_app` non possiede le tabelle e non ha `BYPASSRLS`. Le sole operazioni che devono attraversare i tenant sono incapsulate in tre funzioni SECURITY DEFINER con `search_path` fisso, eseguibili solo da `forge_app`:
+- `forge_upsert_user`: provisioning dell'utente al login;
+- `forge_user_memberships`: elenco delle membership dell'utente autenticato;
+- `forge_claim_job`: claim dei job con `SKIP LOCKED`. Il job viene poi elaborato dentro la transazione del **suo** tenant.
+
+**MFA.** Per Owner e Admin il claim `amr` deve contenere un valore MFA (`FORGE_MFA_AMR_VALUES`), altrimenti la risposta è 403. In produzione il controllo non è disattivabile (guardia di configurazione).
+
+**Verifica token.** Il backend valida firma, `iss`, `aud`, `exp`, `iat` e `sub`, con 30 s di tolleranza. Sono ammessi solo algoritmi asimmetrici (RS256/ES256): `HS*` e `none` sono rifiutati. In produzione le chiavi arrivano da JWKS via https; una chiave statica da file è ammessa solo con `FORGE_ENV` development o test.
 
 ## 8. Infrastruttura (ipotesi D-07: AWS eu-south-1)
 
@@ -264,6 +275,8 @@ Ambiente di sviluppo locale: Docker Compose con Postgres 16; **solo dati sinteti
 | 010 | Cloud UE | Multi-cloud | + semplicità; − lock-in (mitigato da container + Terraform) |
 | 011 | IdP esterno | Auth fatta in casa | + sicurezza; − costo per MAU |
 | 012 | Audit hash-chain in Postgres | Servizio di ledger esterno (QLDB-like) | + semplicità; − immutabilità "forte" (mitigata da export periodico su storage WORM) |
+| 013 | Tenant attivo via header `X-Forge-Tenant` verificato con la membership lato server (M1) | `tenant_id` come claim del token (richiede un token per tenant e accoppia l'IdP al modello dati) | + multi-tenant per utente, IdP indipendente; − serve una lookup di membership per richiesta (economica, indicizzata) |
+| 014 | Funzioni SECURITY DEFINER per le sole operazioni cross-tenant (M1) | Ruolo applicativo con `BYPASSRLS`; seconda connessione privilegiata | + superficie minima e auditabile (3 funzioni); − logica in SQL da mantenere con test dedicati |
 
 ## 11. Dipendenze da verificare prima dell'adozione
 

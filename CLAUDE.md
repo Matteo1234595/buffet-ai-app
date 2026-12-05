@@ -49,13 +49,21 @@ Compilare nella PR:
 | Superficie (dipendenze transitive, codice nativo, accesso rete) | |
 | Approvazione fondatore | sì/no |
 
-## 6. Comandi (da definire in M1)
+## 6. Comandi (dalla radice del repo; vedi `Makefile`, `make help`)
 ```
-# placeholder — verranno documentati alla creazione dello scaffold
-make dev        # avvio ambiente locale (docker compose)
-make test       # suite completa
-make lint       # ruff + mypy + import-linter
-make isolation  # test di isolamento tenant
+make install       # venv + dipendenze pinnate (backend[dev])
+make db-up         # Postgres 16 locale (docker compose; POSTGRES_PASSWORD da .env)
+make db-bootstrap  # ruoli forge_owner/forge_app/forge_definer + database
+make migrate       # alembic upgrade head (come forge_owner)
+make dev           # API su 127.0.0.1:8000
+make token SUBJECT=FORGE-TEST-alice MFA=1   # JWT di sviluppo (chiavi in backend/.dev-keys, gitignored)
+make test          # suite completa (richiede superuser Postgres: FORGE_TEST_ADMIN_DATABASE_URL)
+make isolation     # solo test di isolamento tenant (gate bloccante)
+make lint          # ruff + format check + mypy strict + import-linter
+make sast          # bandit
+make secret-scan   # scanner segreti (scripts/secret_scan.py)
+make audit         # pip-audit
+make check         # tutto ciò che esegue la CI (.github/workflows/ci.yml)
 ```
 
 ## 7. Fine sessione

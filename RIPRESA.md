@@ -6,43 +6,81 @@
 
 | Campo | Valore |
 |---|---|
-| Data ultimo aggiornamento | 2026-12-04 |
-| Milestone corrente | **M0 — Fondamenta documentali**: completata, **in attesa di approvazione** |
+| Data ultimo aggiornamento | 2026-12-05 |
+| Milestone corrente | **M1 — Platform Skeleton**: backend completato in locale. **Non chiusa**: mancano la security review indipendente, il frontend e alcune prese d'atto (vedi sotto) |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
-| Codice applicativo Forge OS | Nessuno (per scelta: si attende approvazione) |
-| Codice preesistente | `app.py` (prototipo Streamlit "Buffett AI", non parte di Forge OS; proposta: spostare in `legacy/` — D-10) |
-| Dipendenze installate | Nessuna |
+| Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `scripts/`, CI GitHub Actions |
+| Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
+| Dipendenze installate | Solo Python, pinnate in `backend/pyproject.toml`; schede in `docs/dependencies.md` |
 | Risorse cloud create | Nessuna |
 | Spese sostenute | Nessuna |
 
-## Cosa è stato fatto (sessione 2026-12-04)
-1. Analisi del repository esistente e dell'ambiente Claude Code (skill, plugin, subagent, connettori, toolchain).
-2. Ricerca documentata su concorrenza (Italia e internazionale), normativa (AI Act/Digital Omnibus), prezzi API Claude.
-3. Redazione dei 12 documenti della Milestone 0:
-   - `MASTER_PLAN.md`, `CLAUDE.md`, `RIPRESA.md` (radice)
-   - `docs/PRODUCT_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_SCHEMA.md`, `docs/SECURITY.md`, `docs/FINANCIAL_ENGINE.md`, `docs/BUSINESS_MODEL.md`, `docs/ROADMAP.md`, `docs/SKILLS_MAP.md`, `docs/TEST_PLAN.md`
+## Exit criteria M1 (ROADMAP §2)
+| Criterio | Stato | Evidenza |
+|---|---|---|
+| Test di isolamento verdi per ogni tabella con `tenant_id` | ✅ | `tests/test_isolation_sql.py` (ISO-01…04, 10), `test_isolation_api.py` (ISO-05 generato dall'OpenAPI, ISO-09), `test_jobs.py` (ISO-06) |
+| Query senza `app.tenant_id` falliscono | ✅ | ISO-02 |
+| Audit hash chain verificabile; UPDATE/DELETE/TRUNCATE falliscono | ✅ | `test_audit.py`, `test_audit_chain_unit.py` (hypothesis), endpoint `/audit-events/verify` |
+| Copertura ≥ 80% su `platform` | ✅ | 95% su platform, 96% globale (74 test) |
+| La CI blocca un commit con un segreto di test | ✅ (locale) | `tests/test_secret_scan.py` + step "Secret scan" nel workflow. Workflow non ancora eseguito su GitHub: verificare al primo push |
+| Security review indipendente su authz/RLS (SECURITY §10) | ❌ **da fare** | Va eseguita da un agente o una persona distinti dall'autore |
+| Ogni dipendenza ha scheda approvata | ⚠ parziale | Dirette approvate in blocco. Serve presa d'atto per psycopg (LGPL-3.0), cryptography e cffi (transitive) |
+| Frontend minimale (login, selezione tenant, lista entity) | ❌ rimandato | In attesa delle schede npm (next, react, client OIDC) |
 
-## Decisioni pendenti (bloccanti per M1)
-Vedi `MASTER_PLAN.md` §8. Le più urgenti:
-- **D-02** segmento primario (commercialisti vs PMI dirette)
-- **D-03** budget a 12 mesi
-- **D-04** obbligo di inferenza AI in UE (impatta provider e costi)
-- **D-05** composizione del team
-- **D-07 / D-08** cloud provider e Identity Provider
-- **D-10** archiviazione del prototipo `app.py`
+## Cosa è stato fatto (sessione 2026-12-05)
+1. Registrata l'approvazione di M0 e l'avvio di M1. Prototipo spostato in `legacy/`.
+2. Backend `forge` (Python 3.12+, mypy strict):
+   - `platform/identity`: verifica JWT con JWKS in produzione o chiave statica solo in dev/test; HS* e `none` rifiutati; provisioning utenti.
+   - `platform/authz`: ruoli, matrice dei permessi, `TenantContext`; MFA obbligatoria per owner/admin tramite `amr`.
+   - `platform/audit`: hash chain per tenant, verifica, payload canonici.
+   - `platform/jobs`: coda Postgres con claim definer, elaborazione nel tenant del job, retry e backoff.
+   - `platform/entities`: CRUD e scoping per entity.
+   - `platform/observability`: request id e log JSON con allow-list. I log non contengono mai messaggi di eccezione.
+   - `api`: rotte v1, errori RFC 9457, security header, CORS opzionale.
+3. Migrazione `0001`:
+   - ruoli `forge_owner`/`forge_app`/`forge_definer`;
+   - RLS ENABLED+FORCED su tutte le tabelle tenant;
+   - 3 funzioni SECURITY DEFINER;
+   - trigger anti-mutazione sull'audit;
+   - downgrade testato.
+4. Tooling:
+   - `Makefile`, `docker-compose.yml`, `.env.example` (senza valori), `.gitignore`;
+   - `scripts/secret_scan.py`;
+   - generatore di token di sviluppo;
+   - workflow CI.
+5. Documentazione: ARCHITECTURE §7 e ADR-013/014, DATABASE_SCHEMA §2/§2.1 e tabelle audit/job, CLAUDE.md §6, `docs/dependencies.md`, README.
 
-## Prossimi passi (dopo approvazione)
-1. Registrare qui l'approvazione e le risposte alle decisioni D-01…D-12.
-2. Avviare **M1 — Platform Skeleton** (`docs/ROADMAP.md` §2): scaffold monorepo, CI, schema core con RLS, test di isolamento, audit hash-chain.
-3. Per ogni dipendenza di M1 compilare la scheda di verifica (`CLAUDE.md` §5) e chiedere approvazione in blocco.
+## Decisioni prese in M1 (da confermare dal fondatore)
+- **ADR-013**: il tenant attivo arriva dall'header `X-Forge-Tenant`, verificato lato server sulla membership. Il token identifica l'utente, non il tenant.
+- **ADR-014**: le operazioni cross-tenant passano solo da 3 funzioni SECURITY DEFINER; nessun ruolo applicativo ha BYPASSRLS.
+- Scoping per entity applicato a livello applicativo. La RLS per entity sarà rivalutata in M2/M3.
+
+## Decisioni pendenti
+- **Presa d'atto delle dipendenze ⚠**: psycopg (LGPL-3.0), cryptography e cffi (transitive). Vedi `docs/dependencies.md` §2.1 e §4.
+- **Security review indipendente** di M1: autorizzare l'esecuzione tramite subagent dedicato (skill `security-review`) e/o revisore umano.
+- **Schede npm per il frontend**: da presentare.
+- D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07/D-08 cloud e IdP, con spesa).
+
+## Prossimi passi
+1. Security review indipendente di M1 (authz, RLS, funzioni definer, token), con esito registrato qui.
+2. Verificare il primo run della CI su GitHub e correggere eventuali differenze d'ambiente.
+3. Presentare le schede npm, poi il frontend minimale (login OIDC dev, selezione tenant, lista entity), poi test E2E-05.
+4. Creare `docs/traceability.csv` (TEST_PLAN §8).
+5. Chiusura M1 con approvazione del fondatore, poi avvio di M2 (Financial Engine).
 
 ## Come riprendere
 1. `git checkout claude/forge-os-architecture-10fv8d && git pull`
 2. Leggere `RIPRESA.md` → `CLAUDE.md` → `MASTER_PLAN.md` → documento della milestone corrente.
-3. Verificare in "Decisioni pendenti" se ci sono risposte nuove del fondatore.
-4. Non iniziare implementazione se la milestone non risulta approvata in questo file.
+3. Ambiente: `make install`. Per i test serve un Postgres 16 con superuser raggiungibile via `FORGE_TEST_ADMIN_DATABASE_URL`, default `postgresql:///postgres` via socket locale. Poi `make check`.
+4. Verificare in "Decisioni pendenti" se ci sono risposte nuove del fondatore.
+5. Non iniziare una nuova milestone se non risulta approvata in questo file.
 
 ## Registro approvazioni
 | Data | Oggetto | Decisione | Note |
 |---|---|---|---|
-| — | M0 — pacchetto documentale | in attesa | |
+| 2026-12-05 | M0 — pacchetto documentale | approvata | Risposta "procedi" |
+| 2026-12-05 | Avvio M1 — Platform Skeleton | approvato | "Sì, avvia M1"; sviluppo solo locale, nessuna spesa né risorsa cloud |
+| 2026-12-05 | Dipendenze Python dirette di M1 | approvate in blocco | fastapi, uvicorn, pydantic, sqlalchemy, alembic, psycopg, pyjwt, pytest, hypothesis, httpx, coverage, ruff, mypy, import-linter, bandit, pip-audit |
+| 2026-12-05 | D-10 archiviazione prototipo | approvata (default) | Spostato in `legacy/` |
+| — | Presa d'atto psycopg (LGPL), cryptography, cffi | in attesa | |
+| — | Chiusura M1 | in attesa | Dopo security review e frontend |

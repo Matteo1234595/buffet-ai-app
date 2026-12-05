@@ -1,0 +1,63 @@
+"""Configuration guards: unsafe settings are refused at startup."""
+
+from __future__ import annotations
+
+import pytest
+
+from forge.config import ConfigError, Environment, Settings
+
+
+def _settings(**overrides: object) -> Settings:
+    base: dict[str, object] = {
+        "environment": Environment.PRODUCTION,
+        "database_url": "postgresql+psycopg://u@h/db",
+        "oidc_issuer": "https://idp.example/",
+        "oidc_audience": "forge",
+        "oidc_jwks_url": "https://idp.example/jwks",
+        "oidc_static_public_key_file": None,
+    }
+    base.update(overrides)
+    return Settings(**base)  # type: ignore[arg-type]
+
+
+def test_production_defaults_are_valid() -> None:
+    assert _settings().require_mfa_for_admin is True
+
+
+def test_static_key_refused_outside_dev_and_test() -> None:
+    for env in (Environment.STAGING, Environment.PRODUCTION):
+        with pytest.raises(ConfigError, match="Static"):
+            _settings(environment=env, oidc_static_public_key_file="/k.pem")
+
+
+def test_mfa_cannot_be_disabled_in_production() -> None:
+    with pytest.raises(ConfigError, match="MFA"):
+        _settings(require_mfa_for_admin=False)
+
+
+def test_key_source_required() -> None:
+    with pytest.raises(ConfigError):
+        _settings(oidc_jwks_url=None)
+
+
+def test_from_env_requires_variables(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("FORGE_DATABASE_URL", "FORGE_OIDC_ISSUER", "FORGE_OIDC_AUDIENCE"):
+        monkeypatch.delenv(name, raising=False)
+    with pytest.raises(ConfigError, match="FORGE_DATABASE_URL"):
+        Settings.from_env()
+
+
+def test_from_env_parses(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FORGE_ENV", "staging")
+    monkeypatch.setenv("FORGE_DATABASE_URL", "postgresql+psycopg://u@h/db")
+    monkeypatch.setenv("FORGE_OIDC_ISSUER", "https://idp.example/")
+    monkeypatch.setenv("FORGE_OIDC_AUDIENCE", "forge")
+    monkeypatch.setenv("FORGE_OIDC_JWKS_URL", "https://idp.example/jwks")
+    monkeypatch.setenv("FORGE_MFA_AMR_VALUES", "mfa, hwk")
+    monkeypatch.setenv("FORGE_REQUIRE_MFA_FOR_ADMIN", "yes")
+    s = Settings.from_env()
+    assert s.environment is Environment.STAGING
+    assert s.mfa_amr_values == ("mfa", "hwk")
+    monkeypatch.setenv("FORGE_ENV", "prod")
+    with pytest.raises(ConfigError):
+        Settings.from_env()

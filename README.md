@@ -2,13 +2,35 @@
 
 Piattaforma SaaS B2B multi-tenant, AI-native, per l'analisi e la pianificazione finanziaria d'impresa. Primo modulo: **Forge AI CFO**.
 
-**Stato:** Milestone 0 (fondamenta documentali) in attesa di approvazione. Nessun codice applicativo Forge OS è ancora presente.
+**Stato:** Milestone 1, *Platform Skeleton*: backend implementato e testato in locale. Mancano la security review indipendente e il frontend, rimandato in attesa dell'approvazione delle dipendenze npm. Dettagli in [RIPRESA.md](RIPRESA.md).
+
+Nessuna funzionalità finanziaria è ancora presente: il Financial Engine arriva in M2.
+
+## Cosa c'è oggi (M1)
+| Area | Contenuto |
+|---|---|
+| `backend/src/forge/platform` | identity (OIDC/JWT, provisioning utenti), authz (RBAC + scoping per entity), audit (log append-only con hash chain), jobs (coda Postgres `SKIP LOCKED`), entities, observability (log JSON con allow-list) |
+| `backend/src/forge/api` | FastAPI: `/healthz`, `/readyz`, `/api/v1/me`, `/tenants`, `/tenant`, `/entities`, `/audit-events`; errori RFC 9457 |
+| `backend/migrations` | Schema core con Row-Level Security **forzata** su ogni tabella tenant |
+| `backend/tests` | Test di isolamento tenant (SQL e API), auth/MFA, audit, jobs, migrazioni up/down |
+| `scripts/secret_scan.py` | Scanner di segreti usato in CI |
+| `.github/workflows/ci.yml` | Lint, mypy strict, import-linter, bandit, pip-audit, secret scan, test con gate di copertura |
+
+## Avvio locale (solo dati sintetici)
+```bash
+cp .env.example .env      # compilare i valori localmente: .env non va mai committato
+make install
+make db-up db-bootstrap migrate
+make dev                  # API su http://127.0.0.1:8000/docs
+make token SUBJECT=FORGE-TEST-alice MFA=1
+make check                # tutti i gate della CI
+```
 
 ## Documentazione
-- [MASTER_PLAN.md](MASTER_PLAN.md) — visione, decisioni, rischi, decisioni aperte
-- [RIPRESA.md](RIPRESA.md) — stato di avanzamento e ripresa del lavoro
-- [CLAUDE.md](CLAUDE.md) — regole operative per lo sviluppo con Claude Code
-- [docs/](docs/) — PRODUCT_SPEC, ARCHITECTURE, DATABASE_SCHEMA, SECURITY, FINANCIAL_ENGINE, BUSINESS_MODEL, ROADMAP, SKILLS_MAP, TEST_PLAN
+- [MASTER_PLAN.md](MASTER_PLAN.md): visione, decisioni, rischi, decisioni aperte
+- [RIPRESA.md](RIPRESA.md): stato di avanzamento e istruzioni per riprendere il lavoro
+- [CLAUDE.md](CLAUDE.md): regole operative per lo sviluppo con Claude Code
+- [docs/](docs/): PRODUCT_SPEC, ARCHITECTURE, DATABASE_SCHEMA, SECURITY, FINANCIAL_ENGINE, BUSINESS_MODEL, ROADMAP, SKILLS_MAP, TEST_PLAN, [dependencies](docs/dependencies.md)
 
 ## Codice preesistente
-`app.py` è un prototipo Streamlit precedente ("Buffett AI"), non parte di Forge OS. Ne è proposta l'archiviazione (vedi MASTER_PLAN §8, D-10).
+`legacy/` contiene il prototipo Streamlit precedente ("Buffett AI"), archiviato (D-10). Non fa parte di Forge OS.
