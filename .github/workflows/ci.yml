@@ -84,3 +84,77 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_FORGE_AUTH_MODE: oidc
+
+  e2e:
+    # Full local stack on the runner: Postgres service, API in development mode with the
+    # dev signing key generated on the runner, Next dev server with the dev login.
+    # Synthetic FORGE-TEST data only; nothing leaves the runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-ephemeral  # secret-scan: allow
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    env:
+      FORGE_ADMIN_DATABASE_URL: postgresql://postgres:ci-ephemeral@localhost:5432/postgres  # secret-scan: allow
+      FORGE_OWNER_PASSWORD: ci-ephemeral-owner  # secret-scan: allow
+      FORGE_APP_PASSWORD: ci-ephemeral-app  # secret-scan: allow
+      FORGE_WORKER_PASSWORD: ci-ephemeral-worker  # secret-scan: allow
+      FORGE_MIGRATIONS_DATABASE_URL: postgresql+psycopg://forge_owner:ci-ephemeral-owner@localhost:5432/forge_e2e  # secret-scan: allow
+      FORGE_DATABASE_URL: postgresql+psycopg://forge_app:ci-ephemeral-app@localhost:5432/forge_e2e  # secret-scan: allow
+      FORGE_ENV: development
+      FORGE_OIDC_ISSUER: https://idp.forge-dev.invalid/
+      FORGE_OIDC_AUDIENCE: forge-api-dev
+      FORGE_OIDC_STATIC_PUBLIC_KEY_FILE: .dev-keys/public.pem
+      NEXT_PUBLIC_FORGE_AUTH_MODE: dev
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install backend (pinned)
+        working-directory: backend
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -e ".[dev]"
+      - name: Bootstrap roles, database and migrations
+        working-directory: backend
+        run: |
+          .venv/bin/python -m forge.devtools.db_bootstrap forge_e2e
+          .venv/bin/alembic upgrade head
+      - name: Generate the dev signing key on the runner
+        working-directory: backend
+        run: .venv/bin/python -m forge.devtools.dev_token --subject FORGE-TEST-ci-warmup > /dev/null
+      - name: Install frontend (lockfile, no install scripts) and the Playwright browser
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Start API and web
+        run: |
+          (cd backend && nohup .venv/bin/uvicorn --factory forge.api.app:main \
+            --host 127.0.0.1 --port 8000 > ../api.log 2>&1 &)
+          (cd frontend && nohup npm run dev > ../web.log 2>&1 &)
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8000/healthz > /dev/null \
+              && curl -fsS http://127.0.0.1:3000/login > /dev/null && exit 0
+            sleep 2
+          done
+          echo "stack did not start"; tail -50 api.log web.log; exit 1
+      - name: Playwright E2E
+        working-directory: frontend
+        run: npm run e2e
+      - name: Stack logs on failure
+        if: failure()
+        run: tail -100 api.log web.log
