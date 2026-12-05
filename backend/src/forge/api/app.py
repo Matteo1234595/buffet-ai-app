@@ -36,6 +36,7 @@ def build_verifier(settings: Settings) -> TokenVerifier:
             settings.oidc_issuer,
             settings.oidc_audience,
             settings.oidc_algorithms,
+            max_lifetime_seconds=settings.oidc_max_token_lifetime_seconds,
         )
     if settings.oidc_static_public_key_file is None:  # pragma: no cover - Settings guarantees it
         raise ConfigError("No OIDC key source configured")
@@ -44,6 +45,7 @@ def build_verifier(settings: Settings) -> TokenVerifier:
         settings.oidc_issuer,
         settings.oidc_audience,
         settings.oidc_algorithms,
+        max_lifetime_seconds=settings.oidc_max_token_lifetime_seconds,
     )
 
 

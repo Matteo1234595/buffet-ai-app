@@ -42,13 +42,26 @@ def _claims_from(payload: dict[str, Any]) -> VerifiedClaims:
     )
 
 
+DEFAULT_MAX_TOKEN_LIFETIME_SECONDS = 3600
+
+
 class _BaseVerifier:
-    def __init__(self, issuer: str, audience: str, algorithms: tuple[str, ...]) -> None:
+    def __init__(
+        self,
+        issuer: str,
+        audience: str,
+        algorithms: tuple[str, ...],
+        *,
+        max_lifetime_seconds: int = DEFAULT_MAX_TOKEN_LIFETIME_SECONDS,
+    ) -> None:
         if any(alg.upper().startswith("HS") or alg.lower() == "none" for alg in algorithms):
             raise ValueError("Only asymmetric signature algorithms are accepted")
+        if max_lifetime_seconds <= 0:
+            raise ValueError("The maximum token lifetime must be positive")
         self._issuer = issuer
         self._audience = audience
         self._algorithms = list(algorithms)
+        self._max_lifetime = max_lifetime_seconds
 
     def _decode(self, token: str, key: Any) -> VerifiedClaims:
         try:
@@ -63,6 +76,9 @@ class _BaseVerifier:
             )
         except jwt.PyJWTError as exc:
             raise InvalidTokenError(type(exc).__name__) from exc
+        # F-17: refuse long-lived access tokens even if the IdP is misconfigured.
+        if int(payload["exp"]) - int(payload["iat"]) > self._max_lifetime:
+            raise InvalidTokenError("TokenLifetimeExceeded")
         return _claims_from(payload)
 
 
@@ -70,9 +86,15 @@ class JwksTokenVerifier(_BaseVerifier):
     """Production verifier: signing keys fetched (and cached) from the IdP JWKS endpoint."""
 
     def __init__(
-        self, jwks_url: str, issuer: str, audience: str, algorithms: tuple[str, ...]
+        self,
+        jwks_url: str,
+        issuer: str,
+        audience: str,
+        algorithms: tuple[str, ...],
+        *,
+        max_lifetime_seconds: int = DEFAULT_MAX_TOKEN_LIFETIME_SECONDS,
     ) -> None:
-        super().__init__(issuer, audience, algorithms)
+        super().__init__(issuer, audience, algorithms, max_lifetime_seconds=max_lifetime_seconds)
         if not jwks_url.startswith("https://"):
             raise ValueError("The JWKS URL must use HTTPS")
         self._client = PyJWKClient(jwks_url, cache_keys=True, lifespan=3600)
@@ -89,16 +111,34 @@ class StaticKeyTokenVerifier(_BaseVerifier):
     """Development/test verifier with a fixed public key (refused in staging/production)."""
 
     def __init__(
-        self, public_key_pem: str, issuer: str, audience: str, algorithms: tuple[str, ...]
+        self,
+        public_key_pem: str,
+        issuer: str,
+        audience: str,
+        algorithms: tuple[str, ...],
+        *,
+        max_lifetime_seconds: int = DEFAULT_MAX_TOKEN_LIFETIME_SECONDS,
     ) -> None:
-        super().__init__(issuer, audience, algorithms)
+        super().__init__(issuer, audience, algorithms, max_lifetime_seconds=max_lifetime_seconds)
         self._key = public_key_pem
 
     @classmethod
     def from_file(
-        cls, path: str, issuer: str, audience: str, algorithms: tuple[str, ...]
+        cls,
+        path: str,
+        issuer: str,
+        audience: str,
+        algorithms: tuple[str, ...],
+        *,
+        max_lifetime_seconds: int = DEFAULT_MAX_TOKEN_LIFETIME_SECONDS,
     ) -> StaticKeyTokenVerifier:
-        return cls(Path(path).read_text(encoding="utf-8"), issuer, audience, algorithms)
+        return cls(
+            Path(path).read_text(encoding="utf-8"),
+            issuer,
+            audience,
+            algorithms,
+            max_lifetime_seconds=max_lifetime_seconds,
+        )
 
     def verify(self, token: str) -> VerifiedClaims:
         return self._decode(token, self._key)

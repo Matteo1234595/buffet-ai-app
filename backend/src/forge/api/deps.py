@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Annotated
+from typing import Annotated, NoReturn
 from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException, Request
@@ -104,7 +104,9 @@ def _security_event(event: str, principal: Principal, tenant_id: UUID | None = N
     security_log.warning("security event", extra=extra)
 
 
-def deny(engine: Engine, ctx: TenantContext, permission: str, target: str | None = None) -> None:
+def deny(
+    engine: Engine, ctx: TenantContext, permission: str, target: str | None = None
+) -> NoReturn:
     """Record an authorization denial in the audit log, then raise 403."""
     with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
         record_event(

@@ -85,15 +85,18 @@ def update_entity(
         raise HTTPException(status_code=400, detail="La ragione sociale non può essere vuota")
     if "fiscal_year_end" in changes and changes["fiscal_year_end"] is None:
         raise HTTPException(status_code=400, detail="La data di chiusura esercizio è obbligatoria")
+    entity = None
     with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
         level = service.access_level(conn, ctx, entity_id)
         if level is None:
             raise HTTPException(status_code=404)
-        if level != "write":
-            conn.rollback()
-            deny(engine, ctx, "entity.write", str(entity_id))
-        entity = service.update_entity(conn, entity_id, changes)
-        _audit(conn, ctx, "entity.update", entity_id, {"fields": sorted(changes)})
+        if level == "write":
+            entity = service.update_entity(conn, entity_id, changes)
+            _audit(conn, ctx, "entity.update", entity_id, {"fields": sorted(changes)})
+    if entity is None:
+        # F-18: the denial is recorded after the first transaction has been released,
+        # so a request never holds two pooled connections at once.
+        deny(engine, ctx, "entity.write", str(entity_id))
     return _out(entity, "write")
 
 

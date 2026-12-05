@@ -71,6 +71,14 @@ def test_from_env_parses(monkeypatch: pytest.MonkeyPatch) -> None:
     s = Settings.from_env()
     assert s.environment is Environment.STAGING
     assert s.mfa_amr_values == ("mfa", "hwk")
+    assert s.oidc_max_token_lifetime_seconds == 3600
+    monkeypatch.setenv("FORGE_OIDC_MAX_TOKEN_LIFETIME", "900")
+    assert Settings.from_env().oidc_max_token_lifetime_seconds == 900
+    for bad in ("0", "abc"):
+        monkeypatch.setenv("FORGE_OIDC_MAX_TOKEN_LIFETIME", bad)
+        with pytest.raises(ConfigError):
+            Settings.from_env()
+    monkeypatch.delenv("FORGE_OIDC_MAX_TOKEN_LIFETIME")
     monkeypatch.setenv("FORGE_ENV", "prod")
     with pytest.raises(ConfigError):
         Settings.from_env()

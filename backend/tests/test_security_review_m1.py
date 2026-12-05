@@ -9,13 +9,14 @@ from datetime import UTC, datetime
 from typing import Any
 
 import pytest
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, event, text
 from sqlalchemy.exc import DBAPIError
 
 from forge.platform.audit.chain import GENESIS_HASH
 from forge.platform.db import system_transaction, tenant_transaction, user_transaction
+from forge.platform.identity.tokens import StaticKeyTokenVerifier
 from forge.platform.observability.logging import JsonFormatter, configure_logging
-from tests.conftest import add_member
+from tests.conftest import add_member, make_token
 
 pytestmark = pytest.mark.isolation
 
@@ -157,3 +158,53 @@ def test_f14_security_events_logged(new_actor: Any, caplog: pytest.LogCaptureFix
         assert prober.request("GET", "/api/v1/tenant", tenant=tenant).status_code == 404
     events = [getattr(r, "event", None) for r in caplog.records]
     assert "security.tenant_not_member" in events
+
+
+# --- F-17: long-lived access tokens are refused -----------------------------------------
+
+
+def test_f17_token_lifetime_above_maximum_is_rejected(
+    client: Any, signing_key: Any, new_actor: Any
+) -> None:
+    ok = make_token(signing_key, "FORGE-TEST-f17-ok", expires_in=3600)
+    too_long = make_token(signing_key, "FORGE-TEST-f17-long", expires_in=3601)
+    assert client.get("/api/v1/me", headers={"Authorization": f"Bearer {ok}"}).status_code == 200
+    resp = client.get("/api/v1/me", headers={"Authorization": f"Bearer {too_long}"})
+    assert resp.status_code == 401
+
+
+def test_f17_max_lifetime_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="positive"):
+        StaticKeyTokenVerifier("unused", "https://i/", "a", ("RS256",), max_lifetime_seconds=0)
+
+
+# --- F-18: a denied update holds a single pooled connection ------------------------------
+
+
+def test_f18_denied_update_does_not_hold_two_connections(
+    admin: Any, new_actor: Any, engine: Any
+) -> None:
+    owner, analyst = new_actor(), new_actor()
+    tenant = owner.create_tenant()
+    eid = owner.create_entity()
+    add_member(admin, tenant, analyst.user_id(), "analyst")
+    owner.request(
+        "PUT", f"/api/v1/entities/{eid}/access/{analyst.user_id()}", json={"access_level": "read"}
+    )
+    peak = 0
+
+    def on_checkout(*_: Any) -> None:
+        nonlocal peak
+        peak = max(peak, engine.pool.checkedout())
+
+    event.listen(engine, "checkout", on_checkout)
+    try:
+        resp = analyst.request(
+            "PATCH", f"/api/v1/entities/{eid}", tenant=tenant, json={"legal_name": "FORGE-TEST no"}
+        )
+    finally:
+        event.remove(engine, "checkout", on_checkout)
+    assert resp.status_code == 403
+    assert peak == 1
+    actions = [e["action"] for e in owner.request("GET", "/api/v1/audit-events").json()["items"]]
+    assert "authz.denied" in actions

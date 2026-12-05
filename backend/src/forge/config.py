@@ -33,6 +33,19 @@ def _optional(name: str) -> str | None:
     return value or None
 
 
+def _positive_int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ConfigError(f"{name} must be an integer") from exc
+    if value <= 0:
+        raise ConfigError(f"{name} must be positive")
+    return value
+
+
 def _csv(name: str, default: str) -> tuple[str, ...]:
     raw = os.environ.get(name, default)
     return tuple(part.strip() for part in raw.split(",") if part.strip())
@@ -54,6 +67,7 @@ class Settings:
     oidc_jwks_url: str | None
     oidc_static_public_key_file: str | None
     oidc_algorithms: tuple[str, ...] = ("RS256", "ES256")
+    oidc_max_token_lifetime_seconds: int = 3600
     require_mfa_for_admin: bool = True
     mfa_amr_values: tuple[str, ...] = ("mfa",)
     cors_allowed_origins: tuple[str, ...] = field(default_factory=tuple)
@@ -86,6 +100,7 @@ class Settings:
             oidc_jwks_url=_optional("FORGE_OIDC_JWKS_URL"),
             oidc_static_public_key_file=_optional("FORGE_OIDC_STATIC_PUBLIC_KEY_FILE"),
             oidc_algorithms=_csv("FORGE_OIDC_ALGORITHMS", "RS256,ES256"),
+            oidc_max_token_lifetime_seconds=_positive_int("FORGE_OIDC_MAX_TOKEN_LIFETIME", 3600),
             require_mfa_for_admin=_bool("FORGE_REQUIRE_MFA_FOR_ADMIN", True),
             # RFC 8176: only "mfa" asserts multiple factors; hwk/swk/otp can be single (F-09).
             mfa_amr_values=_csv("FORGE_MFA_AMR_VALUES", "mfa"),
