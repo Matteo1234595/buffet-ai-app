@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Fail if tracked files contain likely secrets (CLAUDE.md §2.4).
 
-Dependency-free on purpose. Scans files tracked by git (or the paths given as
-arguments). A line can be allow-listed with the marker ``secret-scan: allow`` only
+Dependency-free on purpose. Scans every file tracked (or untracked but not ignored) in
+the whole repository, wherever it is launched from (review F-06), or the paths given as
+arguments. A line can be allow-listed with the marker ``secret-scan: allow`` only
 for documented, non-secret examples.
 """
 
@@ -14,7 +15,15 @@ import sys
 from pathlib import Path
 
 PATTERNS: dict[str, re.Pattern[str]] = {
-    "private_key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----"),
+    "private_key": re.compile(
+        r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED |PGP )?PRIVATE KEY(?: BLOCK)?-----"
+    ),
+    "jwt": re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
+    # .env / shell style: UPPER_CASE name, bare token-like value up to end of line.
+    "env_secret_assignment": re.compile(
+        r"^\s*(?:export\s+)?[A-Z0-9_]*(?:PASSWORD|PASSWD|SECRET|TOKEN|API_KEY|APIKEY)"
+        r"[A-Z0-9_]*\s*[=:]\s*[A-Za-z0-9+/_.~!@%^&*-]{8,}\s*(?:#.*)?$"
+    ),
     "aws_access_key": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     "anthropic_key": re.compile(r"\bsk-ant-[A-Za-z0-9_\-]{20,}"),
     "openai_key": re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9]{32,}"),
@@ -31,10 +40,18 @@ SKIP_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".pdf", ".ico", ".lock", ".wof
 
 
 def tracked_files() -> list[Path]:
+    root = subprocess.run(  # noqa: S603
+        ["git", "rev-parse", "--show-toplevel"],  # noqa: S607
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
     out = subprocess.run(  # noqa: S603
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], check=True, capture_output=True  # noqa: S607
+        ["git", "-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],  # noqa: S607
+        check=True,
+        capture_output=True,
     ).stdout
-    return [Path(p) for p in out.decode().split("\0") if p]
+    return [Path(root) / p for p in out.decode().split("\0") if p]
 
 
 def scan_text(text: str) -> list[tuple[int, str]]:

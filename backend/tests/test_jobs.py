@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 from sqlalchemy import Connection, Engine, text
+from sqlalchemy.exc import DBAPIError
 
 from forge.platform.db import tenant_transaction
 from forge.platform.jobs.queue import ClaimedJob, claim, enqueue, run_once
@@ -27,7 +28,7 @@ def _status(admin: Any, job_id: uuid.UUID) -> tuple[str, int]:
     return str(row[0]), int(row[1])
 
 
-def test_enqueue_is_idempotent(admin: Any, engine: Engine) -> None:
+def test_enqueue_is_idempotent(admin: Any, engine: Engine, worker_engine: Engine) -> None:
     tid = _tenant(admin)
     kind = _kind()
     with tenant_transaction(engine, tid) as conn:
@@ -37,7 +38,7 @@ def test_enqueue_is_idempotent(admin: Any, engine: Engine) -> None:
     assert first == second != other
 
 
-def test_claim_and_succeed(admin: Any, engine: Engine) -> None:
+def test_claim_and_succeed(admin: Any, engine: Engine, worker_engine: Engine) -> None:
     tid = _tenant(admin)
     kind = _kind()
     with tenant_transaction(engine, tid) as conn:
@@ -47,13 +48,13 @@ def test_claim_and_succeed(admin: Any, engine: Engine) -> None:
     def handler(conn: Connection, job: ClaimedJob) -> None:
         seen.append(job)
 
-    assert run_once(engine, "w1", {kind: handler}) is True
+    assert run_once(worker_engine, "w1", {kind: handler}) is True
     assert seen[0].payload == {"n": 7} and seen[0].tenant_id == tid
     assert _status(admin, job_id) == ("succeeded", 1)
-    assert run_once(engine, "w1", {kind: handler}) is False
+    assert run_once(worker_engine, "w1", {kind: handler}) is False
 
 
-def test_failure_retries_then_fails(admin: Any, engine: Engine) -> None:
+def test_failure_retries_then_fails(admin: Any, engine: Engine, worker_engine: Engine) -> None:
     tid = _tenant(admin)
     kind = _kind()
     with tenant_transaction(engine, tid) as conn:
@@ -62,26 +63,28 @@ def test_failure_retries_then_fails(admin: Any, engine: Engine) -> None:
     def boom(conn: Connection, job: ClaimedJob) -> None:
         raise RuntimeError("synthetic failure with FORGE-TEST data")
 
-    assert run_once(engine, "w1", {kind: boom})
+    assert run_once(worker_engine, "w1", {kind: boom})
     assert _status(admin, job_id) == ("queued", 1)
     admin.execute("UPDATE job SET run_after = now() WHERE id = %s", (job_id,))
-    assert run_once(engine, "w1", {kind: boom})
+    assert run_once(worker_engine, "w1", {kind: boom})
     assert _status(admin, job_id) == ("failed", 2)
     error = admin.execute("SELECT last_error FROM job WHERE id = %s", (job_id,)).fetchone()
     assert error == ("RuntimeError",)  # exception message (possible data) is not stored
 
 
-def test_job_not_ready_is_not_claimed(admin: Any, engine: Engine) -> None:
+def test_job_not_ready_is_not_claimed(admin: Any, engine: Engine, worker_engine: Engine) -> None:
     tid = _tenant(admin)
     kind = _kind()
     with tenant_transaction(engine, tid) as conn:
         job_id = enqueue(conn, tenant_id=tid, kind=kind)
     admin.execute("UPDATE job SET run_after = now() + interval '1 hour' WHERE id = %s", (job_id,))
-    assert claim(engine, "w1", [kind]) is None
+    assert claim(worker_engine, "w1", [kind]) is None
 
 
 @pytest.mark.isolation
-def test_iso06_job_runs_only_in_its_tenant(admin: Any, engine: Engine) -> None:
+def test_iso06_job_runs_only_in_its_tenant(
+    admin: Any, engine: Engine, worker_engine: Engine
+) -> None:
     a, b = _tenant(admin), _tenant(admin)
     user = uuid.uuid4()
     admin.execute(
@@ -100,5 +103,14 @@ def test_iso06_job_runs_only_in_its_tenant(admin: Any, engine: Engine) -> None:
         observed["entities"] = conn.execute(text("SELECT count(*) FROM entity")).scalar_one()
         observed["tenants"] = list(conn.execute(text("SELECT id FROM tenant")).scalars())
 
-    assert run_once(engine, "w1", {kind: handler})
+    assert run_once(worker_engine, "w1", {kind: handler})
     assert observed == {"entities": 0, "tenants": [a]}
+
+
+def test_api_role_cannot_claim_jobs(admin: Any, engine: Engine) -> None:
+    """Review F-04: only forge_worker may claim jobs across tenants."""
+    tid, kind = _tenant(admin), _kind()
+    with tenant_transaction(engine, tid) as conn:
+        enqueue(conn, tenant_id=tid, kind=kind, payload={}, idempotency_key="k")
+    with pytest.raises(DBAPIError, match="permission denied"):
+        claim(engine, "api", [kind])

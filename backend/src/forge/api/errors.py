@@ -15,6 +15,25 @@ from forge.platform.observability.context import get_request_id
 logger = logging.getLogger(__name__)
 PROBLEM_JSON = "application/problem+json"
 
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+}
+
+
+def response_headers() -> dict[str, str]:
+    """Headers set on every response, including 500s raised outside the middleware."""
+    headers = dict(SECURITY_HEADERS)
+    request_id = get_request_id()
+    if request_id:
+        headers["X-Request-ID"] = request_id
+    return headers
+
+
 _TITLES = {
     400: "Richiesta non valida",
     401: "Autenticazione richiesta",
@@ -36,7 +55,9 @@ def problem(status: int, detail: str | None = None, **extra: Any) -> JSONRespons
     if detail:
         body["detail"] = detail
     body.update(extra)
-    headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
+    headers = response_headers()
+    if status == 401:
+        headers["WWW-Authenticate"] = "Bearer"
     return JSONResponse(body, status_code=status, media_type=PROBLEM_JSON, headers=headers)
 
 

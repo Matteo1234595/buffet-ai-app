@@ -42,6 +42,7 @@ class DbInfo:
     admin_url: str
     owner_url: str
     app_url: str
+    worker_url: str
 
 
 @pytest.fixture(scope="session")
@@ -50,13 +51,14 @@ def test_db() -> Iterator[DbInfo]:
     host = os.environ.get("FORGE_TEST_DB_HOST", "localhost")
     port = os.environ.get("FORGE_TEST_DB_PORT", "5432")
     name = f"forge_test_{secrets.token_hex(4)}"
-    owner_pw, app_pw = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
-    bootstrap(admin_base, name, owner_pw, app_pw)
+    owner_pw, app_pw, worker_pw = (secrets.token_urlsafe(24) for _ in range(3))
+    bootstrap(admin_base, name, owner_pw, app_pw, worker_pw)
     db = DbInfo(
         name=name,
         admin_url=psycopg.conninfo.make_conninfo(admin_base, dbname=name),
         owner_url=f"postgresql+psycopg://forge_owner:{owner_pw}@{host}:{port}/{name}",
         app_url=f"postgresql+psycopg://forge_app:{app_pw}@{host}:{port}/{name}",
+        worker_url=f"postgresql+psycopg://forge_worker:{worker_pw}@{host}:{port}/{name}",
     )
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND_DIR / "migrations"))
@@ -71,6 +73,13 @@ def test_db() -> Iterator[DbInfo]:
 @pytest.fixture(scope="session")
 def engine(test_db: DbInfo) -> Iterator[Engine]:
     eng = make_engine(test_db.app_url)
+    yield eng
+    eng.dispose()
+
+
+@pytest.fixture(scope="session")
+def worker_engine(test_db: DbInfo) -> Iterator[Engine]:
+    eng = make_engine(test_db.worker_url)
     yield eng
     eng.dispose()
 

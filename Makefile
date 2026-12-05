@@ -27,8 +27,9 @@ db-up: ## Start local Postgres (docker compose)
 db-down: ## Stop local Postgres
 	docker compose down
 
-db-bootstrap: ## Create roles and database (needs FORGE_ADMIN_DATABASE_URL, *_PASSWORD)
-	$(PY) -m forge.devtools.db_bootstrap
+DB ?= forge_dev
+db-bootstrap: ## Create roles and database DB=forge_dev (needs FORGE_ADMIN_DATABASE_URL, *_PASSWORD)
+	$(PY) -m forge.devtools.db_bootstrap $(DB)
 
 migrate: ## Apply migrations as forge_owner (needs FORGE_MIGRATIONS_DATABASE_URL)
 	cd $(BACKEND) && .venv/bin/alembic upgrade head

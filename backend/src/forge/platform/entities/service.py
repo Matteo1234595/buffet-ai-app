@@ -14,7 +14,7 @@ from uuid import UUID
 from sqlalchemy import Connection, text
 
 from forge.platform.authz.context import TenantContext
-from forge.platform.authz.roles import Permission
+from forge.platform.authz.roles import ENTITY_ACCESS_CEILING, Permission, Role
 from forge.platform.ids import uuid7
 
 AccessLevel = Literal["read", "write"]
@@ -93,7 +93,7 @@ def access_level(conn: Connection, ctx: TenantContext, entity_id: UUID) -> Acces
         {"e": entity_id, "u": ctx.user_id},
     ).scalar_one_or_none()
     if level in ("read", "write"):
-        return "write" if level == "write" else "read"
+        return cap_level(ctx.role, "write" if level == "write" else "read")
     if ctx.can(Permission.ENTITY_READ_ALL):
         return "read"
     return None
@@ -154,14 +154,21 @@ def update_entity(conn: Connection, entity_id: UUID, changes: dict[str, Any]) ->
     return _to_entity(row)
 
 
-def is_member(conn: Connection, user_id: UUID) -> bool:
-    return (
-        conn.execute(
-            text("SELECT 1 FROM app_user_membership WHERE user_id = :u AND status = 'active'"),
-            {"u": user_id},
-        ).scalar_one_or_none()
-        is not None
-    )
+def cap_level(role: Role, level: AccessLevel) -> AccessLevel:
+    """Apply the role ceiling to a granted level (review F-01)."""
+    return "read" if ENTITY_ACCESS_CEILING[role] == "read" else level
+
+
+def member_role(conn: Connection, user_id: UUID) -> Role | None:
+    """Role of an active, non-expired member of the current tenant (review F-10)."""
+    role = conn.execute(
+        text(
+            "SELECT role FROM app_user_membership WHERE user_id = :u AND status = 'active' "
+            "AND (expires_at IS NULL OR expires_at > now())"
+        ),
+        {"u": user_id},
+    ).scalar_one_or_none()
+    return Role(role) if role is not None else None
 
 
 def set_access(

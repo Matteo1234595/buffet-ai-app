@@ -103,8 +103,14 @@ def set_entity_access(
 ) -> Response:
     require(engine, ctx, Permission.ENTITY_MANAGE_ACCESS)
     with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
-        if service.get_entity(conn, entity_id) is None or not service.is_member(conn, user_id):
+        target_role = service.member_role(conn, user_id)
+        if service.get_entity(conn, entity_id) is None or target_role is None:
             raise HTTPException(status_code=404)
+        if service.cap_level(target_role, body.access_level) != body.access_level:
+            raise HTTPException(
+                status_code=400,
+                detail="Livello di accesso non consentito per il ruolo dell'utente",
+            )
         service.set_access(conn, ctx, entity_id, user_id, body.access_level)
         _audit(
             conn,

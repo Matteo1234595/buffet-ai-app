@@ -19,7 +19,7 @@ def test_upgrade_downgrade_upgrade() -> None:
     port = os.environ.get("FORGE_TEST_DB_PORT", "5432")
     name = f"forge_mig_{secrets.token_hex(4)}"
     owner_pw = secrets.token_urlsafe(24)
-    bootstrap(admin, name, owner_pw, secrets.token_urlsafe(24))
+    bootstrap(admin, name, owner_pw, secrets.token_urlsafe(24), secrets.token_urlsafe(24))
     try:
         cfg = Config(str(BACKEND_DIR / "alembic.ini"))
         cfg.set_main_option("script_location", str(BACKEND_DIR / "migrations"))

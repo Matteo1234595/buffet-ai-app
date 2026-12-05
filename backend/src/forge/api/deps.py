@@ -13,11 +13,14 @@ from forge.config import Settings
 from forge.platform.audit.service import record_event
 from forge.platform.authz.context import Principal, TenantContext
 from forge.platform.authz.roles import ROLES_REQUIRING_MFA, Permission
-from forge.platform.db import system_transaction, tenant_transaction
+from forge.platform.db import system_transaction, tenant_transaction, user_transaction
 from forge.platform.identity.service import resolve_membership, upsert_user
 from forge.platform.identity.tokens import InvalidTokenError, TokenVerifier
 
 logger = logging.getLogger(__name__)
+# Security events outside the per-tenant audit chain (review F-14): probes on tenants the
+# user does not belong to, MFA refusals, invalid tokens. Pseudonymous ids only.
+security_log = logging.getLogger("forge.security")
 
 
 def get_engine(request: Request) -> Engine:
@@ -49,6 +52,7 @@ def get_principal(
     try:
         claims = verifier.verify(token)
     except InvalidTokenError as exc:
+        security_log.warning("token rejected", extra={"event": "security.token_rejected"})
         raise HTTPException(status_code=401, detail="Token non valido") from exc
     with system_transaction(engine) as conn:
         user_id = upsert_user(conn, claims)
@@ -71,16 +75,19 @@ def get_tenant_context(
     try:
         tenant_id = UUID(x_forge_tenant)
     except ValueError as exc:
+        _security_event("security.tenant_header_invalid", principal)
         raise HTTPException(status_code=404) from exc
-    with system_transaction(engine) as conn:
-        membership = resolve_membership(conn, principal.user_id, tenant_id)
+    with user_transaction(engine, principal.user_id) as conn:
+        membership = resolve_membership(conn, tenant_id)
     if membership is None:
+        _security_event("security.tenant_not_member", principal, tenant_id)
         raise HTTPException(status_code=404)
     if (
         settings.require_mfa_for_admin
         and membership.role in ROLES_REQUIRING_MFA
         and not set(principal.amr) & set(settings.mfa_amr_values)
     ):
+        _security_event("security.mfa_required", principal, tenant_id)
         raise HTTPException(
             status_code=403, detail="Autenticazione a più fattori richiesta per questo ruolo"
         )
@@ -88,6 +95,13 @@ def get_tenant_context(
 
 
 TenantDep = Annotated[TenantContext, Depends(get_tenant_context)]
+
+
+def _security_event(event: str, principal: Principal, tenant_id: UUID | None = None) -> None:
+    extra = {"event": event, "user_id": str(principal.user_id)}
+    if tenant_id is not None:
+        extra["tenant_id"] = str(tenant_id)
+    security_log.warning("security event", extra=extra)
 
 
 def deny(engine: Engine, ctx: TenantContext, permission: str, target: str | None = None) -> None:

@@ -7,7 +7,7 @@
 | Campo | Valore |
 |---|---|
 | Data ultimo aggiornamento | 2026-12-05 |
-| Milestone corrente | **M1 — Platform Skeleton**: backend completato in locale. **Non chiusa**: mancano la security review indipendente, il frontend e alcune prese d'atto (vedi sotto) |
+| Milestone corrente | **M1 — Platform Skeleton**: backend completato e revisionato (security review indipendente con correzioni applicate). **Non chiusa**: manca il frontend (in attesa dell'approvazione npm) e la presa d'atto dei rischi residui |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
 | Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `scripts/`, CI GitHub Actions |
 | Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
@@ -21,9 +21,9 @@
 | Test di isolamento verdi per ogni tabella con `tenant_id` | ✅ | `tests/test_isolation_sql.py` (ISO-01…04, 10), `test_isolation_api.py` (ISO-05 generato dall'OpenAPI, ISO-09), `test_jobs.py` (ISO-06) |
 | Query senza `app.tenant_id` falliscono | ✅ | ISO-02 |
 | Audit hash chain verificabile; UPDATE/DELETE/TRUNCATE falliscono | ✅ | `test_audit.py`, `test_audit_chain_unit.py` (hypothesis), endpoint `/audit-events/verify` |
-| Copertura ≥ 80% su `platform` | ✅ | 95% su platform, 96% globale (74 test) |
+| Copertura ≥ 80% su `platform` | ✅ | 95% su platform, 96% globale (92 test) |
 | La CI blocca un commit con un segreto di test | ✅ (locale) | `tests/test_secret_scan.py` + step "Secret scan" nel workflow. Workflow non ancora eseguito su GitHub: verificare al primo push |
-| Security review indipendente su authz/RLS (SECURITY §10) | ⏳ in corso | Avviata il 2026-12-05 con un agente distinto dall'autore, in sola lettura |
+| Security review indipendente su authz/RLS (SECURITY §10) | ✅ con rischi residui | `docs/security-reviews/M1-2026-12-05.md`: 20 problemi trovati, 14 corretti (incluso l'unico di gravità alta, F-01), 6 in backlog motivato. Migrazione `0002` |
 | Ogni dipendenza ha scheda approvata | ✅ Python · ⏳ npm | Python: tutte approvate (2026-12-05). npm: schede pronte in `docs/dependencies.md` §6, in attesa di approvazione |
 | Frontend minimale (login, selezione tenant, lista entity) | ❌ rimandato | In attesa delle schede npm (next, react, client OIDC) |
 
@@ -50,17 +50,33 @@
    - workflow CI.
 5. Documentazione: ARCHITECTURE §7 e ADR-013/014, DATABASE_SCHEMA §2/§2.1 e tabelle audit/job, CLAUDE.md §6, `docs/dependencies.md`, README.
 
+## Sessione 2026-12-05 (seconda parte)
+1. Il fondatore ha approvato psycopg, cryptography e cffi.
+2. Schede npm del frontend preparate (`docs/dependencies.md` §6).
+3. Creata `docs/traceability.csv`.
+4. Security review indipendente (agente distinto, in sola lettura). Il verdetto era "approvare con correzioni"; correzioni applicate:
+   - migrazione `0002_security_hardening`: trigger di concatenamento dell'audit, membership legate ad `app.user_id`, nuovo ruolo `forge_worker` per il claim dei job, EXECUTE revocato a PUBLIC di default;
+   - tetto per ruolo sull'accesso alle entity;
+   - `FORGE_ENV` obbligatoria e MFA di default solo con `mfa`;
+   - redazione dei log di uvicorn;
+   - header di sicurezza anche sui 500, HSTS, docs OpenAPI solo in development;
+   - scanner dei segreti esteso all'intero repository e con nuovi pattern;
+   - log di sicurezza `forge.security`.
+
 ## Decisioni prese in M1 (da confermare dal fondatore)
 - **ADR-013**: il tenant attivo arriva dall'header `X-Forge-Tenant`, verificato lato server sulla membership. Il token identifica l'utente, non il tenant.
 - **ADR-014**: le operazioni cross-tenant passano solo da 3 funzioni SECURITY DEFINER; nessun ruolo applicativo ha BYPASSRLS.
 - Scoping per entity applicato a livello applicativo. La RLS per entity sarà rivalutata in M2/M3.
 
 ## Decisioni pendenti
+- **Presa d'atto dei rischi residui della review** (`docs/security-reviews/M1-2026-12-05.md`):
+  - integrità forte dell'audit con ancoraggio esterno, proposto come prerequisito della beta;
+  - limite strutturale della RLS basata su GUC in caso di SQL injection.
 - **Approvazione delle dipendenze npm del frontend**: `docs/dependencies.md` §6 (next 16.5.0, react 19.3.1, oidc-client-ts 3.5.0, typescript 6.0.3, @playwright/test 1.63.0, @types/*), con presa d'atto di sharp/libvips (LGPL, opzionale) e caniuse-lite (CC-BY-4.0).
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07/D-08 cloud e IdP, con spesa).
 
 ## Prossimi passi
-1. Security review indipendente di M1 (authz, RLS, funzioni definer, token), con esito registrato qui.
+1. ~~Security review indipendente di M1~~ fatta; backlog F-12/F-13/F-17/F-18 da pianificare (M2 e M7).
 2. Verificare il primo run della CI su GitHub e correggere eventuali differenze d'ambiente.
 3. Presentare le schede npm, poi il frontend minimale (login OIDC dev, selezione tenant, lista entity), poi test E2E-05.
 4. Mantenere `docs/traceability.csv` (creata il 2026-12-05) a ogni chiusura di milestone.

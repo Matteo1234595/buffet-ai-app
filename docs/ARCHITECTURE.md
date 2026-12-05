@@ -224,14 +224,18 @@ Scoping per entity: tabella `entity_membership` (`read`/`write`). **Decisione M1
 
 Permessi implementati in M1 (`platform/authz/roles.py`): Owner e Admin hanno tutti i permessi; Analyst ha `tenant.read` ed `entity.create` (accede in scrittura alle entity che crea); Viewer ha `tenant.read`; External Auditor ha `tenant.read`, `entity.read_all` e `audit.read`. Ogni diniego produce un evento `authz.denied`.
 
-**Contesto tenant (implementato in M1, ADR-013).** Il token verificato identifica l'**utente** (`sub`), non il tenant: un utente può appartenere a più tenant (es. un commercialista con più studi o clienti). Il client indica il tenant attivo con l'header `X-Forge-Tenant`. Il server lo accetta **solo** dopo aver verificato lato server una membership attiva e non scaduta, tramite la funzione `forge_user_memberships` (SECURITY DEFINER). Tenant inesistente, malformato o di cui l'utente non è membro producono tutti **404**, così non si rivela l'esistenza della risorsa. Il `tenant_id` usato dalle query proviene quindi sempre dal contesto autenticato e verificato, mai da un parametro accettato senza controllo.
+**Contesto tenant (implementato in M1, ADR-013).** Il token verificato identifica l'**utente** (`sub`), non il tenant: un utente può appartenere a più tenant (es. un commercialista con più studi o clienti). Il client indica il tenant attivo con l'header `X-Forge-Tenant`. Il server lo accetta **solo** dopo aver verificato lato server una membership attiva e non scaduta, tramite la funzione `forge_current_user_memberships()` (SECURITY DEFINER, legata ad `app.user_id`). Tenant inesistente, malformato o di cui l'utente non è membro producono tutti **404**, così non si rivela l'esistenza della risorsa. Il `tenant_id` usato dalle query proviene quindi sempre dal contesto autenticato e verificato, mai da un parametro accettato senza controllo.
 
-Ogni transazione esegue `set_config('app.tenant_id', $1, true)`, con semantica `SET LOCAL`, e le policy RLS filtrano su quel valore. Il ruolo DB applicativo `forge_app` non possiede le tabelle e non ha `BYPASSRLS`. Le sole operazioni che devono attraversare i tenant sono incapsulate in tre funzioni SECURITY DEFINER con `search_path` fisso, eseguibili solo da `forge_app`:
-- `forge_upsert_user`: provisioning dell'utente al login;
-- `forge_user_memberships`: elenco delle membership dell'utente autenticato;
-- `forge_claim_job`: claim dei job con `SKIP LOCKED`. Il job viene poi elaborato dentro la transazione del **suo** tenant.
+Ogni transazione esegue `set_config('app.tenant_id', $1, true)`, con semantica `SET LOCAL`, e le policy RLS filtrano su quel valore. Il ruolo DB applicativo `forge_app` non possiede le tabelle e non ha `BYPASSRLS`. Le sole operazioni che devono attraversare i tenant sono incapsulate in tre funzioni SECURITY DEFINER con `search_path` fisso:
+- `forge_upsert_user` (eseguibile da `forge_app`): provisioning dell'utente al login;
+- `forge_current_user_memberships()` (eseguibile da `forge_app`): elenco delle membership dell'utente legato alla transazione (`app.user_id`), mai di un altro utente;
+- `forge_claim_job` (eseguibile **solo** dal ruolo `forge_worker`, mai dall'API): claim dei job con `SKIP LOCKED`. Il job viene poi elaborato dentro la transazione del **suo** tenant.
 
-**MFA.** Per Owner e Admin il claim `amr` deve contenere un valore MFA (`FORGE_MFA_AMR_VALUES`), altrimenti la risposta è 403. In produzione il controllo non è disattivabile (guardia di configurazione).
+**Limite strutturale (review M1, F-04):** la RLS si basa su GUC impostati dall'applicazione. Una SQL injection nel processo API potrebbe impostarli liberamente. Per questo tutto l'SQL è parametrizzato (bandit in CI) e ogni identificatore SQL dinamico proviene da costanti di modulo.
+
+**Tetto per ruolo sull'accesso alle entity (review M1, F-01):** viewer ed external auditor hanno al massimo `read`, qualunque sia il grant in `entity_membership`. Il tetto si applica a ogni lettura, quindi anche dopo un declassamento.
+
+**MFA.** Per Owner e Admin il claim `amr` deve contenere un valore MFA (`FORGE_MFA_AMR_VALUES`, default `mfa`), altrimenti la risposta è 403. Dinieghi MFA, token rifiutati e tentativi su tenant non propri vengono registrati sul logger `forge.security`. In produzione il controllo non è disattivabile (guardia di configurazione).
 
 **Verifica token.** Il backend valida firma, `iss`, `aud`, `exp`, `iat` e `sub`, con 30 s di tolleranza. Sono ammessi solo algoritmi asimmetrici (RS256/ES256): `HS*` e `none` sono rifiutati. In produzione le chiavi arrivano da JWKS via https; una chiave statica da file è ammessa solo con `FORGE_ENV` development o test.
 

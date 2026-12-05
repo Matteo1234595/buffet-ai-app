@@ -16,7 +16,18 @@ from typing import Any
 from forge.platform.observability.context import get_request_id
 
 ALLOWED_EXTRA = frozenset(
-    {"method", "path", "status", "duration_ms", "tenant_id", "event", "job_id", "job_kind"}
+    {
+        "method",
+        "path",
+        "status",
+        "duration_ms",
+        "tenant_id",
+        "user_id",
+        "event",
+        "job_id",
+        "job_kind",
+        "client_request_id",
+    }
 )
 
 
@@ -41,8 +52,22 @@ class JsonFormatter(logging.Formatter):
 
 
 def configure_logging(level: int = logging.INFO) -> None:
+    """Route every logger, uvicorn's included, through the redacting JSON formatter.
+
+    Uvicorn installs its own handlers before calling the app factory; its error logger
+    would otherwise print unhandled exception messages verbatim (review F-07). Its access
+    log is silenced: ``forge.access`` already logs method, path and status only.
+    """
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level)
+    for name in ("uvicorn", "uvicorn.error", "uvicorn.asgi"):
+        uv = logging.getLogger(name)
+        uv.handlers[:] = []
+        uv.propagate = True
+    access = logging.getLogger("uvicorn.access")
+    access.handlers[:] = []
+    access.propagate = False
+    access.disabled = True

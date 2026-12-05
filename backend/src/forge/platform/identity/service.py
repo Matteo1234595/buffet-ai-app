@@ -31,10 +31,11 @@ def upsert_user(conn: Connection, claims: VerifiedClaims) -> UUID:
     return UUID(str(user_id))
 
 
-def list_memberships(conn: Connection, user_id: UUID) -> list[Membership]:
+def list_memberships(conn: Connection) -> list[Membership]:
+    """Memberships of the user bound to the transaction (``app.user_id``, see
+    ``db.user_transaction``). The database function ignores any other user."""
     rows = conn.execute(
-        text("SELECT tenant_id, tenant_name, role FROM forge_user_memberships(:uid)"),
-        {"uid": user_id},
+        text("SELECT tenant_id, tenant_name, role FROM forge_current_user_memberships()")
     ).mappings()
     return [
         Membership(
@@ -46,8 +47,8 @@ def list_memberships(conn: Connection, user_id: UUID) -> list[Membership]:
     ]
 
 
-def resolve_membership(conn: Connection, user_id: UUID, tenant_id: UUID) -> Membership | None:
-    for membership in list_memberships(conn, user_id):
+def resolve_membership(conn: Connection, tenant_id: UUID) -> Membership | None:
+    for membership in list_memberships(conn):
         if membership.tenant_id == tenant_id:
             return membership
     return None

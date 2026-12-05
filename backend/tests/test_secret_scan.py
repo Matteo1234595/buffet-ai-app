@@ -43,3 +43,29 @@ def test_cli_fails_on_finding(tmp_path: Path) -> None:
     good.write_text("nothing here\n")
     assert secret_scan.main([str(bad)]) == 1
     assert secret_scan.main([str(good)]) == 0
+
+
+@pytest.mark.parametrize(
+    ("sample", "kind"),
+    [
+        ("FORGE_APP_PASSWORD=" + "Sup3rS3cretValue", "env_secret_assignment"),
+        ("export API_TOKEN=" + "abcd1234efgh5678", "env_secret_assignment"),
+        ("eyJ" + "a" * 20 + ".eyJ" + "b" * 20 + "." + "c" * 20, "jwt"),
+        ("-----BEGIN PGP " + "PRIVATE KEY BLOCK-----", "private_key"),
+    ],
+)
+def test_detects_review_f11_patterns(sample: str, kind: str) -> None:
+    assert (1, kind) in secret_scan.scan_text(sample)
+
+
+def test_python_code_is_not_flagged() -> None:
+    assert secret_scan.scan_text("    token = authorization[7:].strip()") == []
+    assert secret_scan.scan_text('API_KEY = os.environ["FORGE_API_KEY"]') == []
+    assert secret_scan.scan_text("FORGE_APP_PASSWORD=") == []
+
+
+def test_scans_whole_repository_from_a_subdirectory(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Review F-06: launched from backend/, files at the repository root are included."""
+    monkeypatch.chdir(SCRIPT.parents[1] / "backend")
+    names = {p.name for p in secret_scan.tracked_files()}
+    assert {"secret_scan.py", "CLAUDE.md", "ci.yml"} <= names

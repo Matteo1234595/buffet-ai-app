@@ -10,27 +10,23 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Engine
 
-from forge.api.errors import install_error_handlers
+from forge.api.errors import install_error_handlers, response_headers
 from forge.api.routes import audit, entities, health, me, tenants
-from forge.config import ConfigError, Settings
+from forge.config import ConfigError, Environment, Settings
 from forge.platform.db import make_engine
 from forge.platform.identity.tokens import (
     JwksTokenVerifier,
     StaticKeyTokenVerifier,
     TokenVerifier,
 )
-from forge.platform.observability.context import new_request_id, set_request_id
+from forge.platform.observability.context import (
+    new_request_id,
+    safe_client_request_id,
+    set_request_id,
+)
 from forge.platform.observability.logging import configure_logging
 
 access_log = logging.getLogger("forge.access")
-
-SECURITY_HEADERS = {
-    "X-Content-Type-Options": "nosniff",
-    "X-Frame-Options": "DENY",
-    "Referrer-Policy": "no-referrer",
-    "Cache-Control": "no-store",
-    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
-}
 
 
 def build_verifier(settings: Settings) -> TokenVerifier:
@@ -58,7 +54,15 @@ def create_app(
     verifier: TokenVerifier | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
-    app = FastAPI(title="Forge OS API", version="0.1.0", docs_url="/api/docs", redoc_url=None)
+    # Interactive docs and the OpenAPI document only in development (review F-15).
+    dev = settings.environment is Environment.DEVELOPMENT
+    app = FastAPI(
+        title="Forge OS API",
+        version="0.1.0",
+        docs_url="/api/docs" if dev else None,
+        openapi_url="/openapi.json" if dev else None,
+        redoc_url=None,
+    )
     app.state.settings = settings
     app.state.engine = engine or make_engine(settings.database_url)
     app.state.verifier = verifier or build_verifier(settings)
@@ -75,13 +79,14 @@ def create_app(
     async def request_context(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        request_id = new_request_id(request.headers.get("x-request-id"))
-        set_request_id(request_id)
+        set_request_id(new_request_id())
+        client_request_id = safe_client_request_id(request.headers.get("x-request-id"))
         started = time.perf_counter()
         response = await call_next(request)
-        response.headers["X-Request-ID"] = request_id
-        for name, value in SECURITY_HEADERS.items():
+        for name, value in response_headers().items():
             response.headers.setdefault(name, value)
+        if client_request_id:
+            response.headers["X-Client-Request-ID"] = client_request_id
         access_log.info(
             "request",
             extra={
@@ -89,6 +94,7 @@ def create_app(
                 "path": request.url.path,
                 "status": response.status_code,
                 "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+                "client_request_id": client_request_id,
             },
         )
         return response

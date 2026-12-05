@@ -35,6 +35,17 @@ _MATRIX: dict[Role, frozenset[Permission]] = {
 
 ROLES_REQUIRING_MFA = frozenset({Role.OWNER, Role.ADMIN})
 
+# Highest per-entity access a role can ever hold, whatever entity_membership says
+# (review F-01). Read-only roles stay read-only even with a stale or wrong "write" grant,
+# including after a demotion.
+ENTITY_ACCESS_CEILING: dict[Role, str] = {
+    Role.OWNER: "write",
+    Role.ADMIN: "write",
+    Role.ANALYST: "write",
+    Role.VIEWER: "read",
+    Role.EXTERNAL_AUDITOR: "read",
+}
+
 
 def has_permission(role: Role, permission: Permission) -> bool:
     return permission in _MATRIX.get(role, frozenset())

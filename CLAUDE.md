@@ -53,7 +53,7 @@ Compilare nella PR:
 ```
 make install       # venv + dipendenze pinnate (backend[dev])
 make db-up         # Postgres 16 locale (docker compose; POSTGRES_PASSWORD da .env)
-make db-bootstrap  # ruoli forge_owner/forge_app/forge_definer + database
+make db-bootstrap  # ruoli forge_owner/forge_app/forge_worker/forge_definer + database (DB=forge_dev)
 make migrate       # alembic upgrade head (come forge_owner)
 make dev           # API su 127.0.0.1:8000
 make token SUBJECT=FORGE-TEST-alice MFA=1   # JWT di sviluppo (chiavi in backend/.dev-keys, gitignored)

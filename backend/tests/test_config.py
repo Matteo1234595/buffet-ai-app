@@ -41,10 +41,23 @@ def test_key_source_required() -> None:
 
 
 def test_from_env_requires_variables(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("FORGE_DATABASE_URL", "FORGE_OIDC_ISSUER", "FORGE_OIDC_AUDIENCE"):
+    for name in ("FORGE_ENV", "FORGE_DATABASE_URL", "FORGE_OIDC_ISSUER", "FORGE_OIDC_AUDIENCE"):
         monkeypatch.delenv(name, raising=False)
+    # Review F-05: a missing FORGE_ENV must not fall back to development.
+    with pytest.raises(ConfigError, match="FORGE_ENV"):
+        Settings.from_env()
+    monkeypatch.setenv("FORGE_ENV", "production")
     with pytest.raises(ConfigError, match="FORGE_DATABASE_URL"):
         Settings.from_env()
+
+
+def test_mfa_default_accepts_only_mfa_and_wildcard_cors_refused() -> None:
+    # Review F-09 and F-15.
+    assert _settings().mfa_amr_values == ("mfa",)
+    with pytest.raises(ConfigError, match="CORS"):
+        _settings(cors_allowed_origins=("*",))
+    with pytest.raises(ConfigError, match="AMR"):
+        _settings(mfa_amr_values=())
 
 
 def test_from_env_parses(monkeypatch: pytest.MonkeyPatch) -> None:

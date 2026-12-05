@@ -55,7 +55,7 @@ class Settings:
     oidc_static_public_key_file: str | None
     oidc_algorithms: tuple[str, ...] = ("RS256", "ES256")
     require_mfa_for_admin: bool = True
-    mfa_amr_values: tuple[str, ...] = ("mfa", "otp", "hwk", "swk")
+    mfa_amr_values: tuple[str, ...] = ("mfa",)
     cors_allowed_origins: tuple[str, ...] = field(default_factory=tuple)
 
     def __post_init__(self) -> None:
@@ -66,11 +66,16 @@ class Settings:
             raise ConfigError("Static OIDC public keys are allowed only in development and test")
         if self.environment is Environment.PRODUCTION and not self.require_mfa_for_admin:
             raise ConfigError("MFA for owner/admin cannot be disabled in production")
+        if "*" in self.cors_allowed_origins and self.environment not in static_allowed:
+            raise ConfigError("Wildcard CORS origins are allowed only in development and test")
+        if not self.mfa_amr_values:
+            raise ConfigError("FORGE_MFA_AMR_VALUES cannot be empty")
 
     @classmethod
     def from_env(cls) -> Settings:
         try:
-            environment = Environment(os.environ.get("FORGE_ENV", "development"))
+            # Mandatory: a missing variable must not fall back to a permissive mode (F-05).
+            environment = Environment(_required("FORGE_ENV"))
         except ValueError as exc:
             raise ConfigError("FORGE_ENV must be development, test, staging or production") from exc
         return cls(
@@ -82,6 +87,7 @@ class Settings:
             oidc_static_public_key_file=_optional("FORGE_OIDC_STATIC_PUBLIC_KEY_FILE"),
             oidc_algorithms=_csv("FORGE_OIDC_ALGORITHMS", "RS256,ES256"),
             require_mfa_for_admin=_bool("FORGE_REQUIRE_MFA_FOR_ADMIN", True),
-            mfa_amr_values=_csv("FORGE_MFA_AMR_VALUES", "mfa,otp,hwk,swk"),
+            # RFC 8176: only "mfa" asserts multiple factors; hwk/swk/otp can be single (F-09).
+            mfa_amr_values=_csv("FORGE_MFA_AMR_VALUES", "mfa"),
             cors_allowed_origins=_csv("FORGE_CORS_ALLOWED_ORIGINS", ""),
         )

@@ -35,6 +35,14 @@ def tenant_transaction(
 
 
 @contextmanager
+def user_transaction(engine: Engine, user_id: UUID) -> Iterator[Connection]:
+    """Transaction bound to an authenticated user but no tenant yet (membership lookup)."""
+    with engine.begin() as conn:
+        _set_local(conn, "app.user_id", str(user_id))
+        yield conn
+
+
+@contextmanager
 def system_transaction(engine: Engine) -> Iterator[Connection]:
     """Transaction without tenant context: only SECURITY DEFINER functions are usable."""
     with engine.begin() as conn:

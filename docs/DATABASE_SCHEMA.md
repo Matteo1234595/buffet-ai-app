@@ -25,7 +25,9 @@
 -- Ruoli (implementati in M1: backend/src/forge/devtools/db_bootstrap.py)
 CREATE ROLE forge_owner LOGIN NOBYPASSRLS;   -- proprietario delle tabelle, esegue le migrazioni
 CREATE ROLE forge_app LOGIN NOBYPASSRLS;     -- runtime applicazione: solo DML concesso tabella per tabella
+CREATE ROLE forge_worker LOGIN NOBYPASSRLS;  -- worker dei job: eredita forge_app + unico con EXECUTE su forge_claim_job
 CREATE ROLE forge_definer NOLOGIN BYPASSRLS; -- possiede SOLO le funzioni SECURITY DEFINER (vedi §2.1)
+-- forge_owner è membro di forge_definer solo per le migrazioni: credenziale mai disponibile al runtime
 -- forge_readonly_audit: previsto per l'export di audit (M7), non ancora creato
 
 -- Pattern applicato a ogni tabella di dominio
@@ -46,13 +48,13 @@ Regole:
 6. Anche la tabella `tenant` ha RLS forzata (`id = app.tenant_id`). `app_user` non ha `tenant_id`: la policy `self_or_same_tenant` (solo SELECT) mostra l'utente stesso e gli utenti con membership nel tenant corrente. INSERT e UPDATE passano esclusivamente da `forge_upsert_user`.
 
 ### 2.1 Funzioni SECURITY DEFINER (M1)
-Possedute da `forge_definer`, `SET search_path = public, pg_temp`, `EXECUTE` revocato a `PUBLIC` e concesso solo a `forge_app`.
+Possedute da `forge_definer`, con `SET search_path = public, pg_temp` ed `EXECUTE` revocato a `PUBLIC`. Dalla migrazione 0002, `ALTER DEFAULT PRIVILEGES` revoca EXECUTE a PUBLIC anche per tutte le funzioni future.
 
 | Funzione | Scopo | Perché serve attraversare la RLS |
 |---|---|---|
 | `forge_upsert_user(p_new_id, p_subject, p_email, p_name) → uuid` | Provisioning e aggiornamento dell'utente al login; aggiorna `last_seen_at` | Al login non esiste ancora un tenant attivo |
-| `forge_user_memberships(p_user_id) → (tenant_id, tenant_name, role)` | Membership attive e non scadute, solo su tenant `active` | Serve a scegliere e verificare il tenant attivo |
-| `forge_claim_job(p_worker, p_kinds[]) → (id, tenant_id, kind, payload, attempts)` | Claim atomico con `FOR UPDATE SKIP LOCKED` | Il worker serve tutti i tenant; il job viene poi elaborato in `tenant_transaction` del suo tenant (ISO-06) |
+| `forge_current_user_memberships() → (tenant_id, tenant_name, role)` (0002; sostituisce `forge_user_memberships(uuid)`) | Membership attive e non scadute dell'utente legato ad `app.user_id`, solo su tenant `active`. Eseguibile da `forge_app` | Serve a scegliere e verificare il tenant attivo |
+| `forge_claim_job(p_worker, p_kinds[]) → (id, tenant_id, kind, payload, attempts)` | Claim atomico con `FOR UPDATE SKIP LOCKED`. Eseguibile **solo** da `forge_worker` (0002) | Il worker serve tutti i tenant; il job viene poi elaborato in `tenant_transaction` del suo tenant (ISO-06) |
 
 Grant di `forge_app` per tabella: `tenant` SIU · `app_user` S · `app_user_membership` SIUD · `entity` SIU · `entity_membership` SIUD · `audit_event` **SI** · `job` SIU.
 
@@ -121,7 +123,7 @@ Globali: formula_set ─< formula_definition;  canonical_account;  taxonomy_conc
 | prev_hash | bytea | Hash dell'evento precedente dello stesso tenant |
 | hash | bytea | SHA-256(prev_hash ‖ canonical_json(evento)) |
 
-Protezioni (M1): `forge_app` ha solo `INSERT` e `SELECT`; il trigger `forge_reject_audit_mutation` rifiuta `UPDATE`/`DELETE` (per riga) e `TRUNCATE` (per statement), anche al proprietario. Le scritture sono serializzate per tenant con `pg_advisory_xact_lock(hashtextextended('audit:'||tenant_id, 0))`. Il primo evento ha `prev_hash` = 32 byte a zero. La forma canonica è JSON con chiavi ordinate, `occurred_at` in UTC con microsecondi, payload limitato a valori JSON con round-trip esatto (niente float, interi entro ±2^53, profondità ≤ 8). La verifica è esposta da `GET /api/v1/audit-events/verify` e da `platform.audit.service.verify_chain`. **Da fare (M7):** job giornaliero di verifica ed export su storage WORM.
+Protezioni (M1): `forge_app` ha solo `INSERT` e `SELECT`; il trigger `forge_reject_audit_mutation` rifiuta `UPDATE`/`DELETE` (per riga) e `TRUNCATE` (per statement) ai ruoli applicativi. **Limite (review F-02):** il proprietario della tabella (`forge_owner`) o un superuser può disattivare i trigger e riscrivere o troncare la catena senza che `verify` se ne accorga. Serve l'ancoraggio esterno della testa della catena (WORM o HMAC con chiave esterna al DB), **prerequisito della beta**. Dalla migrazione 0002, il trigger `forge_check_audit_append` (BEFORE INSERT) rifiuta eventi con tenant diverso dal contesto, attore `user` diverso da `app.user_id`, `seq` non consecutivo o `prev_hash` che non punta all'ultimo evento. Le scritture sono serializzate per tenant con `pg_advisory_xact_lock(hashtextextended('audit:'||tenant_id, 0))`. Il primo evento ha `prev_hash` = 32 byte a zero. La forma canonica è JSON con chiavi ordinate, `occurred_at` in UTC con microsecondi, payload limitato a valori JSON con round-trip esatto (niente float, interi entro ±2^53, profondità ≤ 8). La verifica è esposta da `GET /api/v1/audit-events/verify` e da `platform.audit.service.verify_chain`. **Da fare (M7):** job giornaliero di verifica ed export su storage WORM.
 
 ### `job`
 `(id, tenant_id, kind, payload jsonb, status, attempts, max_attempts, run_after, locked_by, locked_at, idempotency_key, last_error, created_at, updated_at)`. Il consumo avviene con `forge_claim_job` (`FOR UPDATE SKIP LOCKED`), con il vincolo `UNIQUE (tenant_id, idempotency_key)`. `kind` deve rispettare `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`. Retry con backoff `min(300 s, 2^attempts)`; oltre `max_attempts` il job va in `failed`. `last_error` contiene **solo** il nome della classe dell'eccezione, mai il messaggio, per non esporre dati C4.
