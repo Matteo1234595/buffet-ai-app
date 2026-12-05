@@ -5,7 +5,7 @@
 | Documento | Master Plan (documento guida) |
 | Versione | 0.1 — bozza per approvazione |
 | Data | 2026-12-04 |
-| Stato | **IN ATTESA DI APPROVAZIONE** — nessuna implementazione applicativa avviata |
+| Stato | **APPROVATO** (M0, 2026-12-05). M1 chiusa nel perimetro locale; **M2 Financial Engine in corso**. Stato operativo dettagliato in `FORGE_STATUS.md` |
 | Owner | CTO / Lead Architect (Claude Code) — approvatore: fondatore Forge Company |
 
 > Convenzione usata in tutti i documenti: **[F]** = fatto verificato (con fonte), **[I]** = ipotesi da validare, **[O]** = opinione/raccomandazione del CTO.
@@ -33,6 +33,9 @@
 | MASTER_PLAN.md | Visione, decisioni, rischi, governance (questo file) | `/` |
 | CLAUDE.md | Regole operative per Claude Code nel repo | `/` |
 | RIPRESA.md | Stato di avanzamento e istruzioni di ripresa sessione | `/` |
+| FORGE_STATUS.md | Stato operativo: milestone, funzionalità reali, test, debito tecnico, rischi, costi, prontezza commerciale | `/` |
+| CHANGELOG.md | Registro delle modifiche per milestone e formula set | `/` |
+| FORMULAS_fs-1.0.0.md | Specifica normativa del motore finanziario | `docs/` |
 | PRODUCT_SPEC.md | Requisiti funzionali e non funzionali, concorrenza, personas | `docs/` |
 | ARCHITECTURE.md | Architettura, componenti, agenti, ADR | `docs/` |
 | DATABASE_SCHEMA.md | Modello dati, RLS, isolamento tenant | `docs/` |
@@ -149,7 +152,7 @@ Le seguenti informazioni mancano e **condizionano** il piano. Dove non fornite, 
 | D-05 | Composizione del team (sviluppatori umani oltre a Claude Code) | 1 fondatore + Claude Code + 1 sviluppatore full-stack da M3 | Durata milestone |
 | D-06 | Esistenza della società Forge Company (P.IVA, sede) | Da costituire / costituita | Contratti, DPA, account cloud |
 | D-07 | Cloud provider preferito | AWS eu-south-1 (Milano) | IaC, costi, servizi gestiti |
-| D-08 | IdP | Gestito (es. Auth0/WorkOS/Zitadel Cloud) vs Keycloak self-hosted | Costo vs controllo |
+| D-08 | IdP | Gestito (es. Auth0/WorkOS/Zitadel Cloud) vs Keycloak self-hosted | Costo vs controllo — analisi comparativa in `docs/adr/ADR-015-identity-provider.md` (2026-12-05); attivazione soggetta ad approvazione |
 | D-09 | Design partner disponibili | 3–5 studi commercialisti | Validazione, dati di test consentiti |
 | D-10 | Destino del prototipo `app.py` | Archiviazione in `legacy/` | Rischio regolamentare (R-04) |
 | D-11 | Nome del repository | Mantenere `buffet-ai-app` fino a M1, poi rinominare `forge-os` | Nessuno tecnico |

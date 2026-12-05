@@ -1,10 +1,19 @@
 # FINANCIAL_ENGINE — Forge AI CFO
 
-| Versione | 0.1 (bozza per approvazione) | Data | 2026-12-04 |
+| Versione | 0.2 (M2 in corso) | Data | 2026-12-05 |
 |---|---|---|---|
-| Formula set iniziale | `fs-1.0.0` (da rilasciare in M2) | Owner | Financial Engine module |
+| Formula set iniziale | `fs-1.0.0` — specifica normativa in [`FORMULAS_fs-1.0.0.md`](FORMULAS_fs-1.0.0.md) | Owner | Financial Engine module |
 
 Convenzione: **[F]** fatto · **[I]** ipotesi · **[O]** opinione. Tutte le definizioni vanno validate da un revisore/dottore commercialista prima del rilascio commerciale (vedi §10).
+
+**Gerarchia dei documenti.** Questo documento descrive principi, metodologie e motivazioni. Le formule esatte, le condizioni di `not_computable`, le varianti e gli ID degli indicatori di fs-1.0.0 sono in `FORMULAS_fs-1.0.0.md`, che prevale in caso di differenza. Il codice (`backend/src/forge/finance/engine/`) implementa quella specifica; un'implementazione di riferimento indipendente la verifica sui golden dataset (TEST_PLAN §3).
+
+**Metodologie e convenzioni (sintesi).**
+- Segni: le voci sono memorizzate come esposte negli schemi civilistici (costi positivi); l'aritmetica è nei pesi del piano canonico (`chart.py`). PFN positiva = indebitamento netto.
+- Riclassificazioni: SP finanziario (liquidità/esigibilità), SP funzionale (CIN = PN + PFN, identità verificata a ogni calcolo), CE a valore aggiunto. Il CE a costo del venduto **non** è ricostruibile dallo schema civilistico per natura (servono i costi per destinazione dalla contabilità analitica): rinviato all'ingestione di dati gestionali, dichiarato come non disponibile.
+- Rendiconto finanziario: ricostruzione indiretta da due SP e un CE con quadratura di cassa obbligatoria (FORMULAS §7); se il bilancio depositato contiene il rendiconto, quello prevale (M3).
+- **OIC vs IFRS**: fs-1.0.0 copre bilanci OIC/codice civile. Per gli IFRS (IAS 1, IFRS 16) serve una mappatura dedicata: leasing già in bilancio, schemi non vincolati, OCI. Fuori perimetro fino a una decisione esplicita.
+- Indicatori di valore (WACC, EVA, FCFF, FCFE): il motore non stima il costo del capitale; usa parametri dichiarati dall'utente, riportati in ogni risultato.
 
 ---
 
@@ -114,6 +123,8 @@ Nota [F]: con il D.Lgs. 139/2015 l'area straordinaria (ex sezione E) è stata el
 Richiede la classificazione dei costi in fissi/variabili, non desumibile dal bilancio civilistico: input esplicito dell'utente per voce o percentuale. Senza input → `not_computable`.
 
 ## 5. Indicatori — definizioni `fs-1.0.0`
+
+> Elenco storico della v0.1. L'elenco completo e normativo (incluse le estensioni del mandato 2026-12-05: ROIC, NOPAT, margini, cash ratio, cash runway, D/A, WACC, EVA, FCFF, FCFE, spread ROIC–WACC, produttività) è in `FORMULAS_fs-1.0.0.md` §8. In particolare PFN_PN è stato rinominato `PFN_EQUITY`.
 
 Notazione: medie = (valore inizio + valore fine)/2 quando sono disponibili due esercizi, altrimenti valore di fine esercizio (variante dichiarata). Giorni anno = 365.
 

@@ -138,7 +138,8 @@ Categoria speciale: **incidente di integrità numerica** (bug in una formula): i
 | S-04 | Compromissione credenziali admin cliente | 3 | 4 | Medio (MFA, alert) |
 | S-05 | Dipendenza vulnerabile | 3 | 4 | Medio (scanning, allow-list) |
 | S-06 | Trasferimento extra-UE non conforme | 3 | 4 | Dipende da D-04 |
-| S-07 | Errore di formula propagato a molti report | 2 | 5 | Basso-medio (golden test, versioning, procedura §7) |
+| S-07 | Errore di formula propagato a molti report | 2 | 5 | Basso-medio (specifica normativa, implementazione di riferimento indipendente, golden test, digest del formula set, versioning) |
+| S-08 | Motore che esegue I/O o dipende da stato esterno (non riproducibile) | 1 | 4 | Basso (contratto import-linter, test anti-float, funzioni pure, test di determinismo) |
 
 ## 10. Checklist di security review (per PR sensibili)
 
@@ -153,3 +154,4 @@ Categoria speciale: **incidente di integrità numerica** (bug in una formula): i
 - [ ] Nessun tool AI con effetti esterni senza `approval_request`?
 - [ ] Nuove dipendenze approvate con scheda di verifica?
 - [ ] Audit event registrati per le azioni rilevanti?
+- [ ] Modifiche al motore finanziario: specifica aggiornata, `formula_set` incrementato se cambia un risultato, golden test rigenerati con motivazione?

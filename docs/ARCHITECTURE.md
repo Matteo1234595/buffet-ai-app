@@ -248,6 +248,14 @@ Ogni transazione esegue `set_config('app.tenant_id', $1, true)`, con semantica `
 - **Nessuna logica di calcolo né di autorizzazione lato client.** I controlli in UI, per esempio nascondere il form a chi non ha il permesso, sono solo ergonomia: decide sempre l'API.
 - **Header.** `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`. La CSP con nonce è rinviata a M7 (richiede middleware).
 
+## 7.2 Financial Engine (M2)
+
+- Pacchetto `forge.finance.engine`: funzioni pure su `Decimal` (precisione 28, `ROUND_HALF_EVEN`), nessun I/O, rete, DB, orologio o casualità. Il contratto import-linter "Financial engine is pure" lo verifica in CI insieme a un test statico anti-`float`.
+- Ingresso: `Statement` (codici del piano canonico `chart.py`, regole di risoluzione esplicite: voce assente in un prospetto completo dello schema = 0, voce fuori schema = sconosciuta) e `AnalysisParameters` (ogni scelta di policy è una variante nominata).
+- Uscita: `Analysis` con report di validazione V-01…V-09 e un `MetricResult` per ciascun ID del registry (valore o `not_computable` motivato, varianti, input con lineage, `formula_set` e digest).
+- Le identità contabili (CIN = PN + PFN, quadratura di cassa del rendiconto ricostruito) sono verificate a ogni calcolo: una violazione è un bug e interrompe l'elaborazione.
+- Persistenza (snapshot immutabili dei prospetti confermati e dei risultati con RLS) e API arrivano con l'ingestione (M3), quando esisterà un flusso di conferma umana dei dati.
+
 ## 8. Infrastruttura (ipotesi D-07: AWS eu-south-1)
 
 | Componente | Servizio [I] | Note |
@@ -290,6 +298,8 @@ Ambiente di sviluppo locale: Docker Compose con Postgres 16; **solo dati sinteti
 | 012 | Audit hash-chain in Postgres | Servizio di ledger esterno (QLDB-like) | + semplicità; − immutabilità "forte" (mitigata da export periodico su storage WORM) |
 | 013 | Tenant attivo via header `X-Forge-Tenant` verificato con la membership lato server (M1) | `tenant_id` come claim del token (richiede un token per tenant e accoppia l'IdP al modello dati) | + multi-tenant per utente, IdP indipendente; − serve una lookup di membership per richiesta (economica, indicizzata) |
 | 014 | Funzioni SECURITY DEFINER per le sole operazioni cross-tenant (M1) | Ruolo applicativo con `BYPASSRLS`; seconda connessione privilegiata | + superficie minima e auditabile (3 funzioni); − logica in SQL da mantenere con test dedicati |
+| 015 | Identity provider (D-08): analisi comparativa in [`adr/ADR-015-identity-provider.md`](adr/ADR-015-identity-provider.md) | Vedi ADR | Architettura a basso lock-in: backend dipendente solo da discovery OIDC, JWKS e mappatura dei claim; nessuna attivazione a pagamento senza approvazione |
+| 016 | Motore finanziario guidato da contratto (M2): piano canonico, tipi e specifica normativa `FORMULAS_fs-1.0.0.md` scritti prima del codice; verifica con implementazione di riferimento indipendente (`Fraction`) e golden dataset | Test scritti dallo stesso autore del motore; fogli di calcolo manuali | + errori di interpretazione intercettati da due letture indipendenti; − costo di mantenere due implementazioni (la seconda solo nei test) |
 
 ## 11. Dipendenze da verificare prima dell'adozione
 

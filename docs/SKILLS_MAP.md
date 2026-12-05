@@ -1,6 +1,6 @@
 # SKILLS_MAP — Competenze, strumenti e team di agenti di sviluppo
 
-| Versione | 0.1 (bozza per approvazione) | Data | 2026-12-04 |
+| Versione | 0.2 | Data | 2026-12-05 |
 |---|---|---|---|
 
 Inventario dell'ambiente Claude Code rilevato in sessione il 2026-12-04. L'ambiente è un container cloud effimero: skill e plugin disponibili possono cambiare tra sessioni. **Nessuna skill, plugin o dipendenza è stata installata.**
@@ -56,7 +56,7 @@ Nota: alcuni plugin (es. `carta-cap-table`) iniettano istruzioni di sessione che
 | `claude-code-guide` | Domande su Claude Code / Agent SDK |
 | `nimble:nimble-researcher`, `nimble:nimble-analyst` | Ricerca concorrenza (se la rete lo consente) |
 
-Regola: i subagent si attivano solo su richiesta esplicita del fondatore o per la security review indipendente prevista dal processo.
+Regola (aggiornata 2026-12-05): il mandato esecutivo autorizza team di agenti, subagent e parallelizzazione, con l'obiettivo della qualità e non del numero di agenti. Restano vincolanti: indipendenza tra autore e revisore, nessun commit da parte dei subagent (integra e committa solo l'orchestrator dopo i gate), nessuna azione esterna.
 
 ## 3. Connettori MCP
 
@@ -100,3 +100,28 @@ Struttura proposta di ruoli (implementabili come subagent `.claude/agents/*.md` 
 3. Handoff tramite artefatti scritti (PR description, ADR, test), non tramite contesto implicito.
 4. PR sensibili → Security Reviewer distinto; esito registrato nella PR.
 5. Chiusura milestone → verifica exit criteria + aggiornamento RIPRESA.md + approvazione fondatore.
+
+## 6. Risorse verificate in sessione (2026-12-05) [F]
+
+"Verificata" significa usata con esito osservato in questa sessione, non solo elencata.
+
+| Risorsa | Esito | Uso |
+|---|---|---|
+| Subagent `general-purpose` (in background, paralleli) | ✅ funziona | Security review M1; implementazione motore; implementazione di riferimento e golden dataset; ricerca D-08 |
+| WebSearch dai subagent | ✅ funziona | Ricerca prezzi e funzionalità IdP (D-08), con fonti e data di accesso |
+| `gh api` REST: `commits/<sha>/check-runs` | ✅ funziona | Verifica dei risultati di GitHub Actions dopo ogni push |
+| `gh api` REST: `actions/*` (run, log) | ❌ 403 dal proxy | I log dei job non sono leggibili; si legge solo esito e nome del job |
+| PostgreSQL 16 locale (`pg_ctlcluster`) | ✅ funziona | Test RLS, isolamento, migrazioni |
+| Chromium + Playwright 1.63 preinstallati | ✅ funziona | E2E locali e screenshot |
+| Docker / Docker Compose | non verificato in sessione | Previsto per sviluppo locale (`make db-up`) |
+| Connettori MCP (GitHub, Linear, Datadog, ecc.) | ❌ quasi tutti non raggiungibili (proxy 403 o autorizzazione mancante) | Non necessari; nessun uso di Gmail/Calendar |
+| Skill `security-review`, `code-review` | disponibili; la review M1 è stata eseguita da subagent dedicato con checklist SECURITY §10 | Review indipendenti |
+
+### 6.1 Organizzazione applicata in M2
+| Ruolo | Agente | Vincoli di indipendenza |
+|---|---|---|
+| CTO / Orchestrator | sessione principale | Definisce il contratto (`chart.py`, `model.py`, `FORMULAS_fs-1.0.0.md`), integra, esegue i gate, committa |
+| Financial Engine Engineer | subagent | Non legge i golden test né l'implementazione di riferimento |
+| Test Engineer | subagent | Legge solo il contratto e la specifica; scrive un'implementazione di riferimento con `Fraction` (aritmetica diversa da quella del motore) e i golden dataset |
+| Security Architect (ricerca) | subagent | Solo ricerca e un file ADR; nessuna registrazione a servizi |
+| Reviewer indipendente | subagent distinto, dopo l'integrazione | Non ha scritto il codice che rivede |
