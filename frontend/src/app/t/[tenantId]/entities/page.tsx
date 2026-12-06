@@ -193,8 +193,8 @@ export default function EntitiesPage() {
                   id="fiscal_year_end"
                   value={form.fiscal_year_end}
                   placeholder="es. 12-31"
-                  pattern="(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
-                  title="Formato MM-GG, es. 12-31"
+                  pattern="((01|03|05|07|08|10|12)-(0[1-9]|[12][0-9]|3[01])|(04|06|09|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|1[0-9]|2[0-8]))"
+                  title="Formato MM-GG di una data valida, es. 12-31 (fine febbraio: 02-28)"
                   onChange={(e) => setForm({ ...form, fiscal_year_end: e.target.value })}
                   required
                 />

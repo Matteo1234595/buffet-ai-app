@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+import psycopg
+import pytest
+
 from tests.conftest import add_member
 
 
@@ -182,3 +185,23 @@ def test_fiscal_year_end_is_mandatory_without_default(new_actor: Any, admin: Any
         "WHERE table_name = 'entity' AND column_name = 'fiscal_year_end'"
     ).fetchone()
     assert default == (None,)
+
+
+def test_fiscal_year_end_must_be_a_real_date(new_actor: Any, admin: Any) -> None:
+    owner = new_actor()
+    tenant = owner.create_tenant()
+    for bad in ("02-31", "02-29", "04-31", "13-01", "00-10", "12-32"):
+        resp = owner.request(
+            "POST", "/api/v1/entities", json={"legal_name": "FORGE-TEST", "fiscal_year_end": bad}
+        )
+        assert resp.status_code == 422, bad
+    for good in ("12-31", "02-28", "06-30", "09-30"):
+        owner.create_entity(f"FORGE-TEST {good}", fiscal_year_end=good)
+    # The database enforces the same rule (migration 0004), even for privileged inserts.
+    with pytest.raises(psycopg.errors.CheckViolation):
+        admin.execute(
+            "INSERT INTO entity (id, tenant_id, legal_name, fiscal_year_end, created_by) "
+            "SELECT gen_random_uuid(), %s, 'FORGE-TEST', '02-31', user_id "
+            "FROM app_user_membership WHERE tenant_id = %s LIMIT 1",
+            (tenant, tenant),
+        )

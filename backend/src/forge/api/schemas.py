@@ -9,7 +9,13 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 ATECO_PATTERN = r"^[0-9]{2}(\.[0-9]{1,2}){0,3}$"
-FY_END_PATTERN = r"^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+# MM-DD of a calendar date that exists every year (R-14): 02-29 is refused, the end of
+# February is expressed as 02-28. Same expression as the database CHECK (migration 0004).
+FY_END_PATTERN = (
+    r"^((01|03|05|07|08|10|12)-(0[1-9]|[12][0-9]|3[01])"
+    r"|(04|06|09|11)-(0[1-9]|[12][0-9]|30)"
+    r"|02-(0[1-9]|1[0-9]|2[0-8]))$"
+)
 
 
 class StrictModel(BaseModel):

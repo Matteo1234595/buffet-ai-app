@@ -175,7 +175,7 @@ Messaggi utente e assistente; `conversation_message.citations jsonb` contiene i 
 | tax_code | text | Codice fiscale / P.IVA (cifrato a livello applicativo se richiesto dal cliente) |
 | legal_form | text | srl, spa, … |
 | ateco_code | text | |
-| fiscal_year_end | text | `MM-GG`, obbligatorio, **nessun default** (migrazione `0003`) |
+| fiscal_year_end | text | `MM-GG` di una data esistente in ogni anno (fine febbraio = `02-28`), obbligatorio, **nessun default** (migrazioni `0003`, `0004`) |
 | statement_scheme | text | `ordinario`/`abbreviato`/`micro` (ultimo rilevato) |
 
 ### `source_document`

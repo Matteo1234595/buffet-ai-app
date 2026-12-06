@@ -106,3 +106,20 @@ def test_expired_membership_is_ignored(admin: Any, new_actor: Any) -> None:
     )
     assert auditor.request("GET", "/api/v1/tenant", tenant=tenant).status_code == 404
     assert auditor.request("GET", "/api/v1/me").json()["memberships"] == []
+
+
+def test_token_issued_in_the_future_is_rejected(
+    client: TestClient, signing_key: SigningKey
+) -> None:
+    # Review R-15: PyJWT rejects iat beyond the leeway (ImmatureSignatureError); pin it.
+    now = int(time.time())
+    claims = {
+        "sub": "FORGE-TEST-future",
+        "iss": ISSUER,
+        "aud": AUDIENCE,
+        "iat": now + 600,
+        "exp": now + 900,
+        "amr": ["pwd", "mfa"],
+    }
+    token = jwt.encode(claims, signing_key.private_pem, algorithm="RS256")
+    assert _get(client, token).status_code == 401
