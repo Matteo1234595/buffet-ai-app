@@ -30,32 +30,37 @@
 - Ogni azienda sintetica ha un file di **risultati attesi** calcolati indipendentemente dal motore (foglio di calcolo di riferimento revisionato o implementazione di riferimento separata), versionato.
 - Nomi, codici fiscali e P.IVA palesemente fittizi (prefisso `FORGE-TEST-`), per evitare collisioni con soggetti reali.
 
-### 2.1 Catalogo golden dataset (minimo M2)
+### 2.1 Catalogo golden dataset (M2, implementato 2026-12-06)
+Implementazione: `backend/tests/finance/golden/` (README con schema JSON, verifica manuale di GD-01 e registro delle ambiguità A-01…A-22). Atteso generato da un'implementazione di riferimento indipendente in `fractions.Fraction`.
+
 | ID | Profilo | Scopo |
 |---|---|---|
-| GD-01 | Manifatturiera, ordinario, 3 esercizi, utile | Caso base completo |
-| GD-02 | Commerciale, abbreviato | Debiti aggregati → PFN `not_computable` senza input |
-| GD-03 | Micro-impresa | Schema 2435-ter |
-| GD-04 | Servizi, PN negativo | ROE `not_computable`, warning |
-| GD-05 | Start-up in perdita, EBITDA negativo | PFN/EBITDA warning |
-| GD-06 | Esercizio di 9 mesi | Annualizzazione e warning |
-| GD-07 | Alta leva con finanziamenti soci | Varianti PFN |
-| GD-08 | Debito a tasso variabile | Stress tassi |
-| GD-09 | Forte stagionalità | Forecast mensile |
-| GD-10 | Quadrature volutamente rotte | Validazione bloccante |
+| GD-01 | Manifatturiera, ordinario, XBRL, con esercizio precedente | Caso base completo; V-02 sui totali forniti, V-04; set di parametri vuoto (tutto ciò che richiede parametri → `not_computable`) |
+| GD-02 | Commerciale, Excel | Rimanenze elevate; comparativo riesposto → V-06 warning |
+| GD-03 | Servizi, senza esercizio precedente | Medie `closing_only`; rendiconto e FCFF/FCFE `not_computable`; anno bisestile di 12 mesi |
+| GD-04 | Start-up in perdita | EBITDA negativo (PFN_EBITDA warning), CASH_RUNWAY, DSO > 365 (V-08) |
+| GD-05 | Patrimonio netto negativo | ROE/LEVERAGE `not_computable`, EQUITY_RATIO warning, WACC a pesi target |
+| GD-06 | Abbreviato (art. 2435-bis), da PDF | Debiti aggregati → PFN/CIN `not_computable`; tolleranza PDF 1 € |
+| GD-07 | Micro (art. 2435-ter) | Debiti aggregati; V-05 non bloccante |
+| GD-08 | Esercizio di 275 giorni | V-07; annualizzazione; DAYS_FACTOR = durata |
+| GD-09 | Varianti | Tutte le varianti PFN/EBITDA/DSCR/WACC, parametri mancanti o non validi (7 set) |
+| GD-10 | Quadrature volutamente rotte | V-01, V-02, V-03, V-09 → tutto `validation_failed` |
+| GD-11 | Prospetto incompleto | Voce assente = sconosciuta, mai zero |
+
+Rinviati a M5 (richiedono il modulo di forecasting): debito a tasso variabile e stress tassi, stagionalità e forecast mensile.
 
 ## 3. Test del Financial Engine
 
 | ID | Test | Criterio |
 |---|---|---|
-| FE-01 | Ogni indicatore su GD-01…GD-09 | Uguaglianza esatta (Decimal) con atteso |
-| FE-02 | CIN = PN + PFN (funzionale) | Property-based su bilanci generati |
-| FE-03 | Δ disponibilità liquide = A + B + C (rendiconto) | Property-based |
+| FE-01 | Ogni ID su GD-01…GD-11 | Stesso stato e scarto ≤ 1e-9 dal riferimento indipendente (FORMULAS §12) — ✅ M2 |
+| FE-02 | CIN = PN + PFN (funzionale) | Property-based su bilanci generati — ✅ M2 (`tests/finance/unit/test_properties.py`) |
+| FE-03 | Δ disponibilità liquide = A + B + C (rendiconto) | Property-based — ✅ M2 |
 | FE-04 | Somma figli = padre su tutto il piano canonico | Property-based |
 | FE-05 | Denominatore zero/negativo | `not_computable`/`warning` con motivazione, mai eccezione non gestita |
 | FE-06 | Input mancante | `not_computable`, mai valore di default silenzioso |
 | FE-07 | Determinismo | 1.000 esecuzioni ripetute → output identico (hash) |
-| FE-08 | Assenza di `float` | Analisi statica + test che rifiuta `float` in input |
+| FE-08 | Assenza di `float` | Analisi statica + test che rifiuta `float` in input — ✅ M2 (`test_purity.py`, `Statement.__post_init__`, contratto import-linter) |
 | FE-09 | Piani di ammortamento | Uguali al riferimento al centesimo; residuo finale = 0 |
 | FE-10 | Forecast a tre prospetti | SP quadrato in ogni mese di ogni scenario |
 | FE-11 | Stress test | Monotonicità attesa (es. DSO ↑ → cassa minima ↓ o =) |

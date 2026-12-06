@@ -16,3 +16,14 @@ SEC-LOGS,Nessun dato C4 nei log ed errori (TEST_PLAN §5),M1,covered,"backend/te
 SEC-MIGR,Migrazioni reversibili (DATABASE_SCHEMA §9),M1,covered,backend/tests/test_migrations.py::test_upgrade_downgrade_upgrade,
 SEC-REVIEW-M1,Correzioni della security review indipendente M1 (F-01…F-20),M1,covered,"backend/tests/test_security_review_m1.py; backend/tests/test_secret_scan.py; backend/tests/test_config.py; backend/tests/test_api_basics.py; backend/tests/test_jobs.py::test_api_role_cannot_claim_jobs",Vedi docs/security-reviews/M1-2026-12-05.md
 FE-M1,Frontend minimale: login, selezione tenant, lista entity (ROADMAP M1),M1,covered,"frontend/e2e/flows.spec.ts (E2E-01a; E2E-05 parziale: token non valido, owner senza MFA)",E2E eseguiti in locale; in CI solo type check e build (E2E in CI da aggiungere)
+FE-ENGINE-01,Motore puro Decimal senza I/O né float,M2,covered,"backend/tests/finance/unit/test_purity.py; contratto import-linter 'Financial engine is pure'",FINANCIAL_ENGINE §1
+FE-ENGINE-02,Validazioni V-01…V-09 con blocco del calcolo,M2,covered,"backend/tests/finance/unit/test_validation.py; backend/tests/finance/golden (GD-10)",FORMULAS §3
+FE-ENGINE-03,Riclassificazioni SP finanziario/funzionale e CE a valore aggiunto,M2,covered,"backend/tests/finance/unit/test_aggregates.py; golden GD-01…GD-11",FORMULAS §4–6
+FE-ENGINE-04,Indicatori fs-1.0.0 (71 ID) con not_computable motivato,M2,covered,"backend/tests/finance/unit/test_indicators.py; backend/tests/finance/golden/test_golden.py",FORMULAS §8
+FE-ENGINE-05,Rendiconto indiretto ricostruito con quadratura di cassa,M2,covered,"backend/tests/finance/unit/test_cashflow.py; test_properties.py::test_cash_reconciliation_is_zero",FORMULAS §7
+FE-ENGINE-06,Identità CIN = PN + PFN,M2,covered,"backend/tests/finance/unit/test_properties.py::test_cin_equals_equity_plus_pfn",Property-based
+FE-ENGINE-07,Lineage e digest del formula set,M2,partial,"backend/tests/finance/unit/test_analysis.py::test_lineage_inputs_present; test_digest_is_sha256_of_canonical_json",Persistenza del lineage fino al documento sorgente in M3
+FE-ENGINE-08,Verifica indipendente (implementazione di riferimento + golden),M2,covered,"backend/tests/finance/golden/test_golden.py",ADR-016
+FR-ENT-FY,Chiusura esercizio obbligatoria senza default,M1/M2,covered,"backend/tests/test_entities.py::test_fiscal_year_end_is_mandatory_without_default",Migrazione 0003
+SEC-F17,Durata massima del token di accesso,M2,covered,"backend/tests/test_security_review_m1.py::test_f17_token_lifetime_above_maximum_is_rejected",FORGE_OIDC_MAX_TOKEN_LIFETIME
+SEC-F18,Diniego senza connessioni annidate,M2,covered,"backend/tests/test_security_review_m1.py::test_f18_denied_update_does_not_hold_two_connections",
