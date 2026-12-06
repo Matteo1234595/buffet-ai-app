@@ -1,9 +1,10 @@
-"""Registry of fs-1.0.0 results (spec §10): metadata for every id, plus the digest.
+"""Registry of fs-1.1.0 results (spec §10): metadata for every id, plus the digest.
 
 ``FORMULA_SET_DIGEST`` is the SHA-256 of the canonical JSON serialisation of the registry
 (sorted keys, compact separators, UTF-8): it changes whenever any definition changes.
 ``variant_keys`` lists the policy variants (spec §1.10) a result depends on, directly or
-through the results it is computed from.
+through the results it is computed from. ``introduced_in`` is the first formula set that
+defines the id: ``fs-1.0.0`` was never released, so every id of fs-1.1.0 starts there.
 """
 
 from __future__ import annotations
@@ -14,7 +15,6 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final
 
-from forge.finance.engine import FORMULA_SET
 from forge.finance.engine.model import Unit
 
 CE = "conto_economico"
@@ -33,6 +33,7 @@ _VALUE_VARIANTS = ("average", "pfn", "c3", "wacc_weights", "cost_of_equity")
 
 _ALWAYS = "Sempre calcolabile se gli input sono disponibili."
 _PRIOR = "Richiede il bilancio dell'esercizio precedente."
+_FIRST_RELEASE = "fs-1.1.0"
 
 
 @dataclass(frozen=True)
@@ -46,7 +47,7 @@ class MetricDefinition:
     explanation_it: str
     validity: str
     variant_keys: tuple[str, ...] = ()
-    introduced_in: str = FORMULA_SET
+    introduced_in: str = _FIRST_RELEASE
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -281,7 +282,8 @@ _m(
     SPF,
     EUR,
     "SP.P.A",
-    "Patrimonio netto (al lordo dei crediti verso soci per versamenti dovuti).",
+    "Patrimonio netto (al lordo dei crediti verso soci per versamenti dovuti), senza i "
+    "finanziamenti soci (esposti in QUASI_EQUITY o inclusi in PFN secondo la variante).",
     "Mezzi propri investiti dai soci e utili non distribuiti.",
 )
 _m(
@@ -325,8 +327,9 @@ _m(
     "Obbligazioni, debiti verso banche e altri finanziatori, più le componenti previste "
     "dalla variante PFN scelta.",
     "Debito oneroso dell'azienda.",
-    "Le varianti con leasing o intragruppo richiedono il relativo importo, valido e riferito "
-    "all'esercizio corrente.",
+    "Le varianti con leasing o intragruppo richiedono il relativo importo, valido, per "
+    "ciascun esercizio (lease_debt e intragroup_financial_debt per il corrente, "
+    "prior_lease_debt e prior_intragroup_financial_debt per il precedente).",
     ("pfn",),
 )
 _m(
@@ -339,6 +342,20 @@ _m(
     "Misura l'indebitamento finanziario netto secondo la prassi bancaria.",
     "Come FIN_DEBT.",
     _CIN_VARIANTS,
+)
+_m(
+    "QUASI_EQUITY",
+    "Finanziamenti soci assimilati al patrimonio",
+    SPU,
+    EUR,
+    "(1 - SH) * SP.P.D.3",
+    "Finanziamenti dei soci (voce D.3) non inclusi nella posizione finanziaria netta secondo "
+    "la variante PFN scelta, esposti tra le fonti come mezzi assimilati al patrimonio netto.",
+    "Con la variante di default i finanziamenti soci non sono debito finanziario: sono "
+    "mostrati accanto al patrimonio netto e, insieme a PFN e patrimonio netto, coprono il "
+    "capitale investito netto. Con la variante che li include in PFN vale zero.",
+    "Nello schema abbreviato richiede il dettaglio dei debiti.",
+    ("pfn",),
 )
 _m(
     "TRADE_RECEIVABLES",
@@ -388,10 +405,9 @@ _m(
     "Capitale investito netto",
     SPU,
     EUR,
-    "SP.A + SP.B + CCNO + (1 - C3) * SP.C.III - SP.P.B - SP.P.C - (1 - SH) * SP.P.D.3 "
-    "+ LS * lease_debt",
-    "Capitale investito nella gestione, al netto delle passività operative; "
-    "coincide con patrimonio netto più PFN.",
+    "SP.A + SP.B + CCNO + (1 - C3) * SP.C.III - SP.P.B - SP.P.C + LS * lease_debt",
+    "Capitale investito nella gestione, al netto delle passività operative; coincide con "
+    "patrimonio netto più finanziamenti soci assimilati (QUASI_EQUITY) più PFN.",
     "Misura le risorse che azionisti e finanziatori hanno messo a disposizione.",
     "Come FIN_DEBT e CCNO.",
     _CIN_VARIANTS,
@@ -540,11 +556,11 @@ _m(
 )
 _m(
     "ASSET_TURNOVER",
-    "Rotazione del capitale investito",
+    "Rotazione del capitale investito netto",
     RED,
     MULT,
     "REVENUE_ann / avg(CIN)",
-    "Ricavi rapportati al capitale investito netto medio.",
+    "Ricavi rapportati al capitale investito netto medio (non al totale attivo).",
     "Quante volte il capitale investito si trasforma in ricavi nell'anno.",
     "CIN medio positivo; flusso annualizzato se l'esercizio non è di 12 mesi.",
     _AVG_CIN,
@@ -641,8 +657,8 @@ _m(
     "(period_days * 12 / 365)",
     "Mesi di copertura della liquidità al ritmo di assorbimento di cassa storico.",
     "Per quanti mesi la cassa basta se il consumo resta quello del periodo.",
-    "Definita solo se i flussi operativi e di investimento sono negativi; richiede "
-    "l'esercizio precedente.",
+    "Definita solo se le disponibilità liquide sono positive e i flussi operativi e di "
+    "investimento sono negativi; richiede l'esercizio precedente.",
     ("runway",),
 )
 
@@ -694,10 +710,12 @@ _m(
     "PFN / EBITDA",
     SOL,
     MULT,
-    "PFN / EBITDA",
-    "Posizione finanziaria netta rapportata all'EBITDA.",
+    "PFN / EBITDA_ann",
+    "Posizione finanziaria netta rapportata all'EBITDA (annualizzato se l'esercizio non è "
+    "di 12 mesi).",
     "Anni di margine operativo lordo necessari a ripagare il debito netto.",
-    "EBITDA diverso da zero; con EBITDA negativo il valore non è interpretabile.",
+    "EBITDA diverso da zero; con EBITDA negativo il valore non è interpretabile; EBITDA "
+    "annualizzato se l'esercizio non è di 12 mesi.",
     ("pfn", "c3", "ebitda"),
 )
 _m(
@@ -753,7 +771,7 @@ _m(
     "Flussi del periodo rapportati al servizio del debito del periodo.",
     "Un valore inferiore a 1 indica flussi del periodo insufficienti al servizio del debito "
     "del periodo; non è un giudizio di insolvenza.",
-    "Richiede il servizio del debito; la variante previsionale non è disponibile in fs-1.0.0.",
+    "Richiede il servizio del debito; la variante previsionale non è disponibile in fs-1.1.0.",
     ("dscr", "ebitda", "pfn"),
 )
 
@@ -814,7 +832,7 @@ _m(
     "ROIC - WACC",
     "Differenza tra rendimento del capitale investito e costo del capitale.",
     "Se positivo, la gestione crea valore rispetto al costo del capitale.",
-    "Richiede ROIC e WACC.",
+    "Richiede ROIC e WACC; avviso di annualizzazione se il ROIC è annualizzato.",
     _VALUE_VARIANTS,
 )
 _m(

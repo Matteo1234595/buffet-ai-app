@@ -1,4 +1,4 @@
-"""Independent reference implementation of ``docs/FORMULAS_fs-1.0.0.md`` for the golden tests.
+"""Independent reference implementation of ``docs/FORMULAS_fs-1.1.0.md`` for the golden tests.
 
 Written only from the normative specification and the two contract modules
 ``forge.finance.engine.chart`` and ``forge.finance.engine.model``; it shares no code with the
@@ -6,7 +6,8 @@ engine (CLAUDE.md section 3). Arithmetic is exact (``fractions.Fraction``): noth
 rounded here, so any difference with the engine above 1e-9 is a real discrepancy.
 
 Section numbers in comments refer to the specification. Interpretations of ambiguous
-points are listed in ``README.md`` ("Ambiguita della specifica") and marked ``[A-nn]`` below.
+points are listed in ``README.md`` ("Ambiguita della specifica") and marked ``[A-nn]`` below;
+``README.md`` also lists which of them fs-1.1.0 resolved (section "fs-1.1.0 changes").
 """
 
 from __future__ import annotations
@@ -34,7 +35,8 @@ ALL_IDS: tuple[str, ...] = (
     "INTEREST_EXPENSE", "PRE_TAX_INCOME", "NET_INCOME", "D_AND_A", "NOPAT", "TOTAL_ASSETS",
     "LIQ_IMMEDIATE", "LIQ_DEFERRED", "INVENTORIES", "CURRENT_ASSETS", "NET_FIXED_ASSETS",
     "CURRENT_LIABILITIES", "NONCURRENT_LIABILITIES", "EQUITY", "CCN", "CASH", "CURRENT_FIN_ASSETS",
-    "FIN_DEBT", "PFN", "TRADE_RECEIVABLES", "TRADE_PAYABLES", "OPERATING_PAYABLES", "CCNO", "CIN",
+    "FIN_DEBT", "PFN", "QUASI_EQUITY", "TRADE_RECEIVABLES", "TRADE_PAYABLES", "OPERATING_PAYABLES",
+    "CCNO", "CIN",
     "CF_OPERATING", "CF_INVESTING", "CF_FINANCING", "CF_NET_CHANGE", "CF_CASH_RECONCILIATION_DIFF",
     "ROE", "ROI", "ROA", "ROIC", "ROS", "EBITDA_MARGIN", "EBIT_MARGIN", "NET_MARGIN",
     "ASSET_TURNOVER", "CASH_CONVERSION", "CURRENT_RATIO", "QUICK_RATIO", "CASH_RATIO", "DSO",
@@ -50,7 +52,6 @@ WARNING = "warning"
 NOT_COMPUTABLE = "not_computable"
 
 ZERO = Fraction(0)
-ONE = Fraction(1)
 DAYS_PER_YEAR = 365
 
 
@@ -161,14 +162,15 @@ class Resolver:
 # --------------------------------------------------------------------------------------
 
 
-def tolerance(st: Statement) -> Fraction:
-    return ONE if st.source_kind == "pdf" else ZERO
+# TOL = 0 for every source kind (fs-1.1.0, section 3; art. 2423 c. 6 c.c.): every comparison
+# below is exact. fs-1.0.0 accepted 1 EUR for PDF sources [A-01, resolved].
 
 
 def validate_statement(st: Statement, label: str) -> list[RefValidation]:
-    """V-01, V-02, V-03, V-04, V-05 and V-07 on one statement."""
+    """V-01, V-02, V-03, V-04, V-05, V-07 and V-08(a) on one statement (current or prior).
+
+    All of these run before the calculation and regardless of blocking errors."""
     res = Resolver(st)
-    tol = tolerance(st)
     items: list[RefValidation] = []
 
     def add(code: str, severity: str) -> None:
@@ -176,11 +178,7 @@ def validate_statement(st: Statement, label: str) -> list[RefValidation]:
 
     total_assets = res.resolve("SP.TOT_ATTIVO")
     total_liabilities = res.resolve("SP.TOT_PASSIVO")
-    if (
-        total_assets is None
-        or total_liabilities is None
-        or abs(total_assets - total_liabilities) > tol
-    ):
+    if total_assets is None or total_liabilities is None or total_assets != total_liabilities:
         add("V-01", "error")
 
     # V-02 [A-03]: only nodes that have children; leaves are not checked.
@@ -188,7 +186,7 @@ def validate_statement(st: Statement, label: str) -> list[RefValidation]:
         if code == "CE.AB" or not NODES[code].children:
             continue
         children_sum = res.children_sum(code)
-        if children_sum is not None and abs(res.values[code] - children_sum) > tol:
+        if children_sum is not None and res.values[code] != children_sum:
             add("V-02", "error")
 
     profit_sp = res.resolve("SP.P.A.IX")
@@ -202,7 +200,7 @@ def validate_statement(st: Statement, label: str) -> list[RefValidation]:
         if (
             prod_value is not None
             and prod_costs is not None
-            and abs(res.values["CE.AB"] - (prod_value - prod_costs)) > tol
+            and res.values["CE.AB"] != prod_value - prod_costs
         ):
             add("V-04", "error")
 
@@ -212,11 +210,17 @@ def validate_statement(st: Statement, label: str) -> list[RefValidation]:
 
     if not is_twelve_months(st):
         add("V-07", "warning")
+
+    # V-08(a): negative cash on the resolved SP.C.IV, on both statements, even when other
+    # validations block (it adds to a V-05 on a negative leaf) [A-06, resolved] [A-25].
+    cash = res.resolve("SP.C.IV")
+    if cash is not None and cash < 0:
+        add("V-08", "warning")
     return items
 
 
 def validate_pair(current: Statement, prior: Statement) -> list[RefValidation]:
-    """V-06 and V-09, attributed to the current statement [A-05]."""
+    """V-06 and V-09, attributed to the current statement (section 3) [A-05]."""
     items: list[RefValidation] = []
     if current.comparative:
         prior_res = Resolver(prior)
@@ -283,8 +287,9 @@ def required(value: Decimal | None) -> Fraction:
 
 class Calc:
     """All results of one statement. ``prior`` is the Calc of the previous fiscal year or
-    None; ``is_prior`` marks the Calc of the previous year itself, for which the point-in-time
-    parameters lease_debt and intragroup_financial_debt are not available [A-08]."""
+    None; ``is_prior`` marks the Calc of the previous year itself, which uses the point-in-time
+    parameters ``prior_lease_debt`` and ``prior_intragroup_financial_debt`` instead of the
+    current ones (section 6, R-06) [A-08, resolved]."""
 
     def __init__(
         self,
@@ -380,23 +385,26 @@ class Calc:
         return self.p.c3_readily_liquid
 
     def lease_term(self) -> Fraction:
-        """LS x lease_debt, validating the parameter only when the variant uses it [A-09]."""
+        """LS x lease_debt, validating the parameter only when the variant uses it [A-09].
+
+        The prior statement uses prior_lease_debt; the current balance is never reused."""
         if self.p.pfn_variant != "pfn_incl_leases":
             return ZERO
-        if self.is_prior:  # [A-08] the parameter is a balance at the current period end
-            raise NotComputableError("missing_parameter")
-        lease = required(self.p.lease_debt)
+        lease = required(self.p.prior_lease_debt if self.is_prior else self.p.lease_debt)
         if lease < 0:
             raise NotComputableError("invalid_parameter")
         return lease
 
     def intragroup_term(self) -> Fraction:
-        """IG x intragroup_financial_debt, bounded by D.9 + D.10 + D.11 + D.11bis."""
+        """IG x intragroup_financial_debt, bounded by D.9 + D.10 + D.11 + D.11bis of the same
+        statement. The prior statement uses prior_intragroup_financial_debt."""
         if self.p.pfn_variant != "pfn_incl_intragroup":
             return ZERO
-        if self.is_prior:  # [A-08]
-            raise NotComputableError("missing_parameter")
-        intragroup = required(self.p.intragroup_financial_debt)
+        intragroup = required(
+            self.p.prior_intragroup_financial_debt
+            if self.is_prior
+            else self.p.intragroup_financial_debt
+        )
         if intragroup < 0:
             raise NotComputableError("invalid_parameter")
         if intragroup > self.csum("SP.P.D.9", "SP.P.D.10", "SP.P.D.11", "SP.P.D.11bis"):
@@ -586,6 +594,12 @@ def _pfn(k: Calc) -> Fraction:
     return k.m("FIN_DEBT") - k.m("CASH") - k.m("CURRENT_FIN_ASSETS")
 
 
+@formula("QUASI_EQUITY")
+def _quasi_equity(k: Calc) -> Fraction:
+    """(1 - SH) x D.3: shareholder loans outside PFN, shown among the sources (R-01)."""
+    return ZERO if k.sh else k.c("SP.P.D.3")
+
+
 @formula("TRADE_RECEIVABLES")
 def _trade_receivables(k: Calc) -> Fraction:
     return k.c("SP.C.II.1")
@@ -615,8 +629,7 @@ def _cin(k: Calc) -> Fraction:
     cin = k.csum("SP.A", "SP.B") + k.m("CCNO") - k.csum("SP.P.B", "SP.P.C")
     if not k.c3:
         cin += k.c("SP.C.III")
-    if not k.sh:
-        cin -= k.c("SP.P.D.3")
+    # fs-1.1.0: D.3 is no longer deducted from CIN with the default variant (R-01).
     return cin + lease
 
 
@@ -782,11 +795,14 @@ def _cash_conversion_cycle(k: Calc) -> Fraction:
 
 @formula("CASH_RUNWAY")
 def _cash_runway(k: Calc) -> Fraction:
+    cash = k.m("LIQ_IMMEDIATE")
+    if cash <= 0:  # fs-1.1.0 (R-09) [A-19, resolved]; checked before the flow [A-27]
+        raise NotComputableError("non_positive_cash")
     flow = k.m("CF_OPERATING") + k.m("CF_INVESTING")
     if flow >= 0:
         raise NotComputableError("not_burning_cash")
     monthly_burn = -flow / (Fraction(k.days * 12) / DAYS_PER_YEAR)
-    return k.m("LIQ_IMMEDIATE") / monthly_burn
+    return cash / monthly_burn
 
 
 # --------------------------------------------------------------------------------------
@@ -819,10 +835,13 @@ def _equity_ratio(k: Calc) -> Warned:
 
 @formula("PFN_EBITDA")
 def _pfn_ebitda(k: Calc) -> Warned:
+    """PFN / EBITDA_ann (fs-1.1.0: annualized, R-05); negative EBITDA is a warning [A-24]."""
     ebitda = nonzero(k.m("EBITDA"))
     pfn = k.m("PFN")
-    codes = frozenset({"negative_denominator"}) if ebitda < 0 else frozenset()
-    return Warned(pfn / ebitda, codes)
+    codes = set() if k.twelve else {"annualized"}
+    if ebitda < 0:
+        codes.add("negative_denominator")
+    return Warned(pfn / k.ann(ebitda), frozenset(codes))
 
 
 @formula("PFN_EQUITY")
@@ -918,8 +937,11 @@ def _wacc(k: Calc) -> Fraction:
 
 
 @formula("ROIC_WACC_SPREAD")
-def _roic_wacc_spread(k: Calc) -> Fraction:
-    return k.m("ROIC") - k.m("WACC")  # input warnings do not propagate (1.8) [A-11]
+def _roic_wacc_spread(k: Calc) -> Warned:
+    """Exception to 1.8 (fs-1.1.0, 1.6): inherits ``annualized`` from ROIC [A-11, resolved]."""
+    spread = k.m("ROIC") - k.m("WACC")
+    inherited = k.result("ROIC").reasons & {"annualized"}
+    return Warned(spread, frozenset(inherited))
 
 
 @formula("EVA")
@@ -963,25 +985,28 @@ def analyze(current: Statement, prior: Statement | None, params: AnalysisParamet
     prior_calc = Calc(prior, None, params, is_prior=True) if prior is not None else None
     calc = Calc(current, prior_calc, params)
     results = {metric_id: calc.result(metric_id) for metric_id in ALL_IDS}
-    _check_identities(calc, results)
+    _check_identities(calc)
+    if prior_calc is not None:
+        _check_identities(prior_calc)
 
-    # V-08 [A-06]: after the calculation, current statement only.
+    # V-08(b): after the calculation, current statement only, one item per indicator.
     for metric_id in ("DSO", "DPO", "DIO"):
         value = results[metric_id].value
         if value is not None and value > DAYS_PER_YEAR:
             items.append(RefValidation("V-08", "warning", "current"))
-    cash = calc.res.resolve("SP.C.IV")
-    if cash is not None and cash < 0:
-        items.append(RefValidation("V-08", "warning", "current"))
     return RefAnalysis(tuple(items), results)
 
 
-def _check_identities(calc: Calc, results: Mapping[str, RefResult]) -> None:
-    """CIN = EQUITY + PFN (section 6) and zero cash reconciliation (section 7)."""
-    cin, equity, pfn = (results[i].value for i in ("CIN", "EQUITY", "PFN"))
-    if cin is not None and equity is not None and pfn is not None and cin != equity + pfn:
-        raise AssertionError(f"CIN identity broken for {calc.st.entity_ref}")
-    diff = results["CF_CASH_RECONCILIATION_DIFF"].value
+def _check_identities(calc: Calc) -> None:
+    """CIN = EQUITY + QUASI_EQUITY + PFN (section 6) and zero cash reconciliation (section 7),
+    both exact: with TOL = 0 they hold by construction, so a failure is a reference bug.
+    Checked on the prior statement too [A-26]."""
+    values = [calc.result(i).value for i in ("CIN", "EQUITY", "QUASI_EQUITY", "PFN")]
+    if all(v is not None for v in values):
+        cin, equity, quasi, pfn = cast(list[Fraction], values)
+        if cin != equity + quasi + pfn:
+            raise AssertionError(f"CIN identity broken for {calc.st.entity_ref}")
+    diff = calc.result("CF_CASH_RECONCILIATION_DIFF").value
     if diff is not None and diff != 0:
         raise AssertionError(f"cash reconciliation broken for {calc.st.entity_ref}")
 
@@ -995,6 +1020,8 @@ SourceKindName = Literal["xbrl", "excel", "pdf", "manual"]
 _DECIMAL_PARAMS = (
     "lease_debt",
     "intragroup_financial_debt",
+    "prior_lease_debt",
+    "prior_intragroup_financial_debt",
     "vat_rate",
     "nopat_tax_rate",
     "cost_of_equity",
@@ -1040,7 +1067,8 @@ def parameters_from_json(data: Mapping[str, Any]) -> AnalysisParameters:
             risk_free=Decimal(capm["risk_free"]),
             beta=Decimal(capm["beta"]),
             market_risk_premium=Decimal(capm["market_risk_premium"]),
-            additional_premium=Decimal(capm.get("additional_premium", "0")),
+            # required since fs-1.1.0 (R-12): a missing key is a dataset error, never 0
+            additional_premium=Decimal(capm["additional_premium"]),
         )
     if data.get("debt_service") is not None:
         service = data["debt_service"]

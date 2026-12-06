@@ -1,4 +1,4 @@
-"""Canonical chart of accounts (Italian civil code schedules) — CONTRACT for fs-1.0.0.
+"""Canonical chart of accounts (Italian civil code schedules) — CONTRACT for fs-1.1.0.
 
 Sources [F]: art. 2424 (stato patrimoniale), art. 2425 (conto economico), art. 2435-bis
 (bilancio abbreviato), art. 2435-ter (micro-imprese) c.c., as amended by D.Lgs. 139/2015.
@@ -332,7 +332,6 @@ MAY_BE_NEGATIVE: Final = frozenset(
         "CE.PRE_TAX",
         "CE.A",
         "SP.P.A",
-        "SP.P.A.III",
         "SP.P.A.VI",
         "SP.P.A.VII",
         "SP.P.A.VIII",

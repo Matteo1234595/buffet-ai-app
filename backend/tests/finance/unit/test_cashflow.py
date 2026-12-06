@@ -71,12 +71,12 @@ def test_missing_prior_line_propagates() -> None:
     assert reason_codes(a, "CF_CASH_RECONCILIATION_DIFF") == {"missing_input"}
 
 
-def test_pdf_rounding_residual_is_reported_not_raised() -> None:
+def test_pdf_rounding_gap_blocks_instead_of_a_residual() -> None:
     values = prior_values()
-    values["SP.D"] += 1  # 1 EUR rounding gap admitted by V-01 for PDF sources
+    values["SP.D"] += 1  # TOL = 0 for every source (spec §3): no residual is admitted
     a = run(current_stmt(), stmt(values, period=Y2024, source="pdf"))
-    assert not a.validation.blocking
-    assert value(a, "CF_CASH_RECONCILIATION_DIFF") == -1  # residual(current) - residual(prior)
+    assert a.validation.blocking
+    assert reason_codes(a, "CF_CASH_RECONCILIATION_DIFF") == {"validation_failed"}
 
 
 def test_abbreviated_prior_has_no_financing_split() -> None:

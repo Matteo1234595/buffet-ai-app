@@ -3,8 +3,9 @@
 For every dataset in ``datasets/`` and every named parameter set, the engine
 (``forge.finance.engine.analysis.analyze``) must return, for every id of spec section 10:
 the same status; a value within 1e-9 of the stored expected value; the same set of warning
-reason codes for ``warning`` results. Validation codes and severities must be equal as
-multisets. No database is needed.
+reason codes for ``warning`` results. Validation items must be equal as multisets of
+(code, severity, statement), and ``Analysis.formula_set`` must be the formula set of the
+datasets (``fs-1.1.0``). No database is needed.
 
 The stored expected values come from ``reference.py`` (see ``generate_expected.py``); a
 separate test makes sure they are not stale, and another anchors the reference to numbers
@@ -36,6 +37,8 @@ from tests.finance.golden.reference import (
 
 TOLERANCE = Fraction(1, 10**9)
 ENGINE_MODULE = "forge.finance.engine.analysis"
+FORMULA_SET = "fs-1.1.0"  # written here on purpose: not imported from the engine
+DATASET_COUNT = 16
 
 AnalyzeFn = Callable[[Statement, Statement | None, AnalysisParameters], Analysis]
 
@@ -86,11 +89,11 @@ def _engine_analyze() -> AnalyzeFn:
 
 def test_dataset_inventory() -> None:
     ids = [path.stem for path in dataset_paths()]
-    assert ids == [f"GD-{n:02d}" for n in range(1, 12)]
+    assert ids == [f"GD-{n:02d}" for n in range(1, DATASET_COUNT + 1)]
     for path in dataset_paths():
         data = _load(path)
         assert data["dataset_id"] == path.stem
-        assert data["formula_set"] == "fs-1.0.0"
+        assert data["formula_set"] == FORMULA_SET
         statements = [data["current"]] + ([data["prior"]] if data.get("prior") else [])
         for statement in statements:  # synthetic data only (CLAUDE.md 2.8)
             assert statement["entity_ref"] == f"FORGE-TEST-{path.stem}"
@@ -119,9 +122,10 @@ def test_reference_matches_hand_computed_gd01() -> None:
         "EBIT": f("2183163.30"),
         "D_AND_A": f("1145450.75"),
         "PFN": f("3624408.85"),
-        "CIN": f("10734560.85"),
+        "QUASI_EQUITY": f("300000.00"),
+        "CIN": f("11034560.85"),
         "ROE": f("1306283.05") / f("6607010.475"),
-        "ROI": f("2183163.30") / f("10554240.425"),
+        "ROI": f("2183163.30") / f("10854240.425"),
         "DSO": f("4210500.80") / (f("18450320.55") * f("1.22")) * 365,
         "CF_OPERATING": f("2272582.75"),
         "CF_INVESTING": f("-1326940.55"),
@@ -138,6 +142,8 @@ def test_reference_matches_hand_computed_gd01() -> None:
 
 def _compare(analysis: Analysis, expected: dict[str, Any]) -> list[str]:
     problems: list[str] = []
+    if analysis.formula_set != FORMULA_SET:
+        problems.append(f"formula_set {analysis.formula_set!r} != {FORMULA_SET!r}")
     returned = set(analysis.results)
     if returned != set(ALL_IDS):
         problems.append(
@@ -168,8 +174,9 @@ def _compare(analysis: Analysis, expected: dict[str, Any]) -> list[str]:
             codes = sorted({r.code for r in got.reasons})
             if codes != want["warnings"]:
                 problems.append(f"{metric_id}: warning reasons {codes} != {want['warnings']}")
-    got_items = Counter((i.code, i.severity) for i in analysis.validation.items)
-    want_items = Counter((i["code"], i["severity"]) for i in expected["validation"])
+    # Spec section 12: multiset of (code, severity, statement).
+    got_items = Counter((i.code, i.severity, i.statement) for i in analysis.validation.items)
+    want_items = Counter((i["code"], i["severity"], i["statement"]) for i in expected["validation"])
     if got_items != want_items:
         problems.append(
             f"validation items differ: engine {sorted(got_items.elements())}, "

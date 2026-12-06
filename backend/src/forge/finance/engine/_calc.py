@@ -120,8 +120,9 @@ class Calc:
     def one(self, ref: str, period: Period | None = None) -> Decimal:
         return self.fetch(ref, period=period)[ref]
 
-    def param(self, name: str, value: Decimal | None) -> Decimal:
-        self._record(f"param:{name}", "current", value)
+    def param(self, name: str, value: Decimal | None, period: Period = "current") -> Decimal:
+        """A user parameter, recorded in the lineage as ``param:<name>`` (spec §9)."""
+        self._record(f"param:{name}", period, value)
         if value is None:
             raise NotComputable(r.missing_parameter(name))
         return value
@@ -156,17 +157,33 @@ class Calc:
             raise NotComputable(r.missing_prior_value(ref))
         return (prior + current) / TWO
 
+    def period_days(self) -> Decimal:
+        """Days of the current period, recorded as ``param:period_days`` (spec §9)."""
+        days = Decimal(self.ctx.current.period_days)
+        self._record("param:period_days", "current", days)
+        return days
+
     def annualize(self, flow: Decimal) -> Decimal:
         """Spec §1.6: flow * 365 / period_days for a period other than 12 months."""
-        current = self.ctx.current
-        if current.is_twelve_months:
+        days = self.period_days()
+        if self.ctx.current.is_twelve_months:
             return flow
         self.warn(r.annualized())
-        return flow * DAYS_PER_YEAR / Decimal(current.period_days)
+        return flow * DAYS_PER_YEAR / days
 
     def days_factor(self) -> Decimal:
-        current = self.ctx.current
-        return DAYS_PER_YEAR if current.is_twelve_months else Decimal(current.period_days)
+        """Spec §1.5: 365 for a 12-month period, else the period days."""
+        days = self.period_days()
+        return DAYS_PER_YEAR if self.ctx.current.is_twelve_months else days
+
+    def inherit_annualized(self, ref: str) -> None:
+        """Spec §1.6: the ``annualized`` warning of an input result is carried over.
+
+        The period days are in the lineage of ``ref`` itself (inputs list direct references).
+        """
+        source = self.ctx.results[self.period][ref]
+        if any(reason.code == "annualized" for reason in source.reasons):
+            self.warn(r.annualized())
 
     # --- denominators and reasons -------------------------------------------------------
     @staticmethod
@@ -184,24 +201,34 @@ class Calc:
     def warn(self, reason: Reason) -> None:
         self.warnings.append(reason)
 
-    # --- user parameters valid for the current period only -----------------------------
+    # --- user parameters with a value per period (spec §6) -----------------------------
     def lease_debt(self) -> Decimal:
-        if self.period == "prior":
-            raise NotComputable(r.current_period_only("lease_debt"))
-        value = self.param("lease_debt", self.params.lease_debt)
+        """``lease_debt`` for the current statement, ``prior_lease_debt`` for the prior one."""
+        p = self.params
+        name, amount = (
+            ("prior_lease_debt", p.prior_lease_debt)
+            if self.period == "prior"
+            else ("lease_debt", p.lease_debt)
+        )
+        value = self.param(name, amount, self.period)
         if value < ZERO:
-            raise NotComputable(r.invalid_parameter("lease_debt", "non può essere negativo"))
+            raise NotComputable(r.invalid_parameter(name, "non può essere negativo"))
         return value
 
     def intragroup_debt(self) -> Decimal:
-        if self.period == "prior":
-            raise NotComputable(r.current_period_only("intragroup_financial_debt"))
-        value = self.param("intragroup_financial_debt", self.params.intragroup_financial_debt)
+        """``intragroup_financial_debt`` per period, within D.9 - D.11-bis of that period."""
+        p = self.params
+        name, amount = (
+            ("prior_intragroup_financial_debt", p.prior_intragroup_financial_debt)
+            if self.period == "prior"
+            else ("intragroup_financial_debt", p.intragroup_financial_debt)
+        )
+        value = self.param(name, amount, self.period)
         group = self.fetch("SP.P.D.9", "SP.P.D.10", "SP.P.D.11", "SP.P.D.11bis")
         if value < ZERO or value > sum(group.values(), ZERO):
             raise NotComputable(
                 r.invalid_parameter(
-                    "intragroup_financial_debt",
+                    name,
                     "deve essere compreso tra zero e il totale dei debiti verso imprese "
                     "del gruppo (D.9 - D.11-bis)",
                 )
@@ -209,11 +236,15 @@ class Calc:
         return value
 
     def ebitda_adjustments(self) -> Decimal:
+        """Sum of the EBITDA adjustments; one lineage entry per adjustment (spec §9)."""
         if self.period == "prior":
             raise NotComputable(r.current_period_only("ebitda_adjustments"))
         adjustments = self.params.ebitda_adjustments
-        total = sum((a.amount for a in adjustments), ZERO) if adjustments else None
-        return self.param("ebitda_adjustments", total)
+        if not adjustments:
+            return self.param("ebitda_adjustments", None)
+        for index, adjustment in enumerate(adjustments):
+            self._record(f"param:ebitda_adjustments[{index}]", "current", adjustment.amount)
+        return sum((a.amount for a in adjustments), ZERO)
 
 
 Formula = Callable[[Calc], Decimal]

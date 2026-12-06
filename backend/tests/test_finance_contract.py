@@ -1,9 +1,9 @@
-"""Integrity of the fs-1.0.0 engine contract: canonical chart and model types."""
+"""Integrity of the fs-1.1.0 engine contract: canonical chart and model types."""
 
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import pytest
 
@@ -15,7 +15,15 @@ from forge.finance.engine.chart import (
     Schema,
     parents_of,
 )
-from forge.finance.engine.model import Statement, ValidationItem, ValidationReport
+from forge.finance.engine.model import (
+    AnalysisParameters,
+    CapmInputs,
+    DebtService,
+    EbitdaAdjustment,
+    Statement,
+    ValidationItem,
+    ValidationReport,
+)
 
 
 def _statement(**overrides: object) -> Statement:
@@ -33,7 +41,7 @@ def _statement(**overrides: object) -> Statement:
 
 
 def test_formula_set_version() -> None:
-    assert FORMULA_SET == "fs-1.0.0"
+    assert FORMULA_SET == "fs-1.1.0"
 
 
 def test_every_child_exists_and_weights_are_unit() -> None:
@@ -111,3 +119,61 @@ def test_validation_report_blocking() -> None:
     err = ValidationItem("V-01", "error", "current", "quadratura")
     assert not ValidationReport((warn,)).blocking
     assert ValidationReport((warn, err)).blocking
+
+
+@pytest.mark.parametrize(
+    ("value", "error"),
+    [
+        (Decimal("1.234"), ValueError),
+        (Decimal("1E+18"), ValueError),
+        (Decimal("-1E+18"), ValueError),
+        (Decimal("1E+1000000"), ValueError),
+        (Decimal("Infinity"), TypeError),
+    ],
+)
+def test_statement_amount_bounds(value: Decimal, error: type[Exception]) -> None:
+    with pytest.raises(error):
+        _statement(values={"CE.A.1": value})
+
+
+def test_statement_accepts_trailing_zero_decimals_and_large_valid_amounts() -> None:
+    stmt = _statement(
+        values={"CE.A.1": Decimal("1.230"), "CE.A.5": Decimal("999999999999999999.99")}
+    )
+    assert stmt.values["CE.A.1"] == Decimal("1.23")
+
+
+def test_statement_copies_caller_mappings() -> None:
+    comparative = {"CE.A.1": Decimal(5)}
+    stmt = _statement(comparative=comparative)
+    comparative["CE.A.1"] = Decimal(6)
+    assert stmt.comparative is not None and stmt.comparative["CE.A.1"] == Decimal(5)
+    with pytest.raises(ValueError, match="unknown canonical code"):
+        _statement(sources={"CE.ZZ": None})
+
+
+def test_parameter_bounds() -> None:
+    assert AnalysisParameters(vat_rate=Decimal("0.22")).vat_rate == Decimal("0.22")
+    with pytest.raises(TypeError):
+        AnalysisParameters(vat_rate=0.22)  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        AnalysisParameters(cost_of_equity=Decimal("NaN"))
+    with pytest.raises(ValueError, match="rate out of range"):
+        AnalysisParameters(cost_of_equity=Decimal(11))
+    with pytest.raises(ValueError, match="amount out of range"):
+        AnalysisParameters(lease_debt=Decimal("1E+20"))
+    with pytest.raises(ValueError):
+        DebtService(principal=Decimal("0.001"), interest=Decimal(0))
+    with pytest.raises(TypeError):
+        EbitdaAdjustment("FORGE-TEST", Decimal("sNaN"), "nota")
+    with pytest.raises(ValueError):
+        CapmInputs(Decimal("0.03"), Decimal(20), Decimal("0.05"), Decimal(0))
+    with pytest.raises(TypeError):
+        CapmInputs(Decimal("0.03"), Decimal(1), Decimal("0.05"))  # type: ignore[call-arg]
+
+
+def test_amount_checks_ignore_the_caller_decimal_context() -> None:
+    with localcontext() as ctx:
+        ctx.prec = 5
+        stmt = _statement(values={"CE.A.1": Decimal("123456789.12")})
+    assert stmt.values["CE.A.1"] == Decimal("123456789.12")

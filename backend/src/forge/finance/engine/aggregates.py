@@ -1,7 +1,8 @@
 """Income statement and balance sheet aggregates (spec §4, §5, §6).
 
 These formulas are evaluated for the current and, if provided, the prior statement (the
-prior values feed averages and deltas). The CIN identity (spec §6) is checked here.
+prior values feed averages and deltas). The identity CIN = EQUITY + QUASI_EQUITY + PFN
+(spec §6) is checked here.
 """
 
 from __future__ import annotations
@@ -11,8 +12,6 @@ from typing import Final
 
 from forge.finance.engine._calc import Calc, Context, Formula, InvariantViolation, Period, total
 from forge.finance.engine._decimal import ONE, ZERO
-from forge.finance.engine.chart import D_ITEMS
-from forge.finance.engine.resolve import tolerance
 
 SHAREHOLDER_LOANS = "pfn_incl_shareholder_loans"
 LEASES = "pfn_incl_leases"
@@ -22,8 +21,6 @@ FIN_DEBT_CODES: Final = ("SP.P.D.1", "SP.P.D.2", "SP.P.D.4", "SP.P.D.5")
 OPERATING_PAYABLE_CODES: Final = tuple(
     f"SP.P.D.{s}" for s in ("6", "7", "8", "9", "10", "11", "11bis", "12", "13", "14")
 )
-ASSET_COMPONENTS: Final = ("SP.A", "SP.B", "SP.C.I", "SP.C.II", "SP.C.III", "SP.C.IV", "SP.D")
-PAYABLE_LINES: Final = tuple(f"SP.P.D.{s}" for s, _ in D_ITEMS)
 
 
 def _code(code: str) -> Formula:
@@ -132,19 +129,21 @@ def ccno(c: Calc) -> Decimal:
     return v["SP.C.I"] + v["SP.C.II"] + v["SP.D"] - v["OPERATING_PAYABLES"] - v["SP.P.E"]
 
 
+def quasi_equity(c: Calc) -> Decimal:
+    """Spec §6: shareholder loans not in PFN, shown as quasi-equity (review R-01)."""
+    # SH = 1: the term vanishes and SP.P.D.3 is not an input.
+    return ZERO if c.params.pfn_variant == SHAREHOLDER_LOANS else c.one("SP.P.D.3")
+
+
 def cin(c: Calc) -> Decimal:
     p = c.params
     c3 = p.c3_readily_liquid
-    sh = p.pfn_variant == SHAREHOLDER_LOANS
     codes: tuple[str, ...] = ("SP.A", "SP.B", "CCNO", "SP.P.B", "SP.P.C")
     codes += () if c3 else ("SP.C.III",)
-    codes += () if sh else ("SP.P.D.3",)
     v = c.fetch(*codes)
     value = v["SP.A"] + v["SP.B"] + v["CCNO"] - v["SP.P.B"] - v["SP.P.C"]
     if not c3:
         value += v["SP.C.III"]
-    if not sh:
-        value -= v["SP.P.D.3"]
     if p.pfn_variant == LEASES:
         value += c.lease_debt()
     return value
@@ -176,6 +175,7 @@ FORMULAS: Final[dict[str, Formula]] = {
     "CURRENT_FIN_ASSETS": current_fin_assets,
     "FIN_DEBT": fin_debt,
     "PFN": pfn,
+    "QUASI_EQUITY": quasi_equity,
     "TRADE_RECEIVABLES": _code("SP.C.II.1"),
     "TRADE_PAYABLES": _code("SP.P.D.7"),
     "OPERATING_PAYABLES": operating_payables,
@@ -185,28 +185,18 @@ FORMULAS: Final[dict[str, Formula]] = {
 
 
 def check_cin_identity(ctx: Context, period: Period) -> None:
-    """Spec §6: CIN = EQUITY + PFN, exactly.
+    """Spec §6: CIN = EQUITY + QUASI_EQUITY + PFN, exactly, whenever all four are computed.
 
-    Algebraically ``CIN - (EQUITY + PFN)`` equals the balance-sheet residual
-    ``(A + B + C.I + C.II + C.III + C.IV + D) - (P.A + P.B + P.C + P.E + sum of D.x)``,
-    which V-01/V-02 force to zero for sources with zero tolerance. For PDF sources the
-    validations admit a residual of a few euros of rounding: the engine then checks that
-    the gap equals exactly that residual (a different gap is an engine bug).
+    Algebraically ``CIN - (EQUITY + QUASI_EQUITY + PFN)`` is the balance-sheet residual
+    ``TOT_ATTIVO - TOT_PASSIVO`` (the lease and intragroup terms cancel), which V-01/V-02
+    force to zero with ``TOL = 0`` (spec §3); with the input bounds of §1.11 every sum is
+    exact at precision 28. A non-zero gap is therefore an engine bug.
     """
     results = ctx.results[period]
-    values = [results[m].value for m in ("CIN", "EQUITY", "PFN")]
-    cin_value, equity, pfn_value = values
-    if cin_value is None or equity is None or pfn_value is None:
+    cin_value, equity, quasi, pfn_value = (
+        results[m].value for m in ("CIN", "EQUITY", "QUASI_EQUITY", "PFN")
+    )
+    if cin_value is None or equity is None or quasi is None or pfn_value is None:
         return
-    res = ctx.resolvers[period]
-    assets = [res.resolve(code) for code in ASSET_COMPONENTS]
-    sources = [res.resolve(code) for code in ("SP.P.A", "SP.P.B", "SP.P.C", "SP.P.E")]
-    sources += [res.resolve(code) for code in PAYABLE_LINES]
-    known_assets = [v for v in assets if v is not None]
-    known_sources = [v for v in sources if v is not None]
-    if len(known_assets) != len(assets) or len(known_sources) != len(sources):
-        raise InvariantViolation("CIN identity: balance-sheet components not resolvable")
-    residual = sum(known_assets, ZERO) - sum(known_sources, ZERO)
-    gap = cin_value - (equity + pfn_value)
-    if gap != residual or (residual != ZERO and tolerance(res.statement) == ZERO):
+    if cin_value != equity + quasi + pfn_value:
         raise InvariantViolation(f"CIN identity violated ({period})")

@@ -58,7 +58,6 @@ def prior_cin() -> Decimal:
         + p.resolve("SP.C.III")
         - p.resolve("SP.P.B")
         - p.resolve("SP.P.C")
-        - p.resolve("SP.P.D.3")
     )
 
 
@@ -67,7 +66,7 @@ def test_returns_two_point_average() -> None:
     a = run(current_stmt(), prior_stmt(), nopat_tax_rate=TAX)
     eq_prior = prior_res().resolve("SP.P.A")
     assert close(value(a, "ROE"), D(120_000) / ((eq_prior + 360_000) / 2))
-    avg_cin = (prior_cin() + 578_000) / 2
+    avg_cin = (prior_cin() + 628_000) / 2
     assert close(value(a, "ROI"), D(195_000) / avg_cin)
     assert close(value(a, "ROIC"), D(148_200) / avg_cin)
     assert close(value(a, "ASSET_TURNOVER"), D(1_000_000) / avg_cin)
@@ -88,7 +87,7 @@ def test_returns_two_point_average() -> None:
 def test_returns_closing_only() -> None:
     a = run(nopat_tax_rate=TAX)
     assert close(value(a, "ROE"), D(120_000) / D(360_000))
-    assert close(value(a, "ROI"), D(195_000) / D(578_000))
+    assert close(value(a, "ROI"), D(195_000) / D(628_000))
     assert result(a, "ROE").variants == {"average": "closing_only"}
     assert result(a, "ROE").status is Status.OK
 
@@ -98,20 +97,27 @@ def test_annualization_for_short_period() -> None:
     factor = D(365) / D(181)
     expected = {
         "ROE": D(120_000) * factor / D(360_000),
-        "ROI": D(195_000) * factor / D(578_000),
+        "ROI": D(195_000) * factor / D(628_000),
         "ROA": D(195_000) * factor / D(1_012_000),
-        "ROIC": D(148_200) * factor / D(578_000),
-        "ASSET_TURNOVER": D(1_000_000) * factor / D(578_000),
+        "ROIC": D(148_200) * factor / D(628_000),
+        "ASSET_TURNOVER": D(1_000_000) * factor / D(628_000),
         "WORKING_CAPITAL_TURNOVER": D(1_000_000) * factor / D(178_000),
+        "PFN_EBITDA": D(218_000) / (D(252_000) * factor),
     }
     for metric_id, exp in expected.items():
         r = result(a, metric_id)
         assert r.status is Status.WARNING, metric_id
         assert {x.code for x in r.reasons} == {"annualized"}
         assert close(r.value, exp), metric_id
+        assert InputRef("param:period_days", "current", D(181)) in r.inputs, metric_id
     # ratios between flows are not annualized
     assert result(a, "ROS").status is Status.OK
     assert close(value(a, "DIO"), D(150_000) / D(390_000) * 181)
+    assert InputRef("param:period_days", "current", D(181)) in result(a, "DIO").inputs
+    # twelve months: no annualization, but the period still decides it (spec §9)
+    full = run(nopat_tax_rate=TAX)
+    assert result(full, "PFN_EBITDA").status is Status.OK
+    assert InputRef("param:period_days", "current", D(365)) in result(full, "ROE").inputs
 
 
 def test_missing_prior_value_for_average() -> None:
@@ -201,8 +207,24 @@ def test_cash_runway() -> None:
     r = result(a, "CASH_RUNWAY")
     assert close(r.value, D(82_000) / burn)
     assert r.variants == {"runway": "historical_burn"}
+    assert InputRef("param:period_days", "current", D(365)) in r.inputs
     assert reason_codes(run(current_stmt(), prior_stmt()), "CASH_RUNWAY") == {"not_burning_cash"}
     assert reason_codes(run(), "CASH_RUNWAY") == {"missing_input"}
+    for cash in (0, -1_000):
+        burning = current_stmt(**{"SP.B.II.1": 600_000, "SP.C.IV.1": cash, "SP.C.IV.3": 0})
+        a = run(burning, prior_stmt())
+        assert value(a, "CF_OPERATING") + value(a, "CF_INVESTING") < 0
+        assert reason_codes(a, "CASH_RUNWAY") == {"non_positive_cash"}
+
+
+def test_cash_runway_short_period_uses_actual_months() -> None:
+    a = run(stmt(current_values(**{"SP.B.II.1": 600_000}), period=HALF), prior_stmt())
+    flow = value(a, "CF_OPERATING") + value(a, "CF_INVESTING")
+    burn = -flow / (D(181) * 12 / D(365))
+    r = result(a, "CASH_RUNWAY")
+    assert close(r.value, D(82_000) / burn)
+    assert r.status is Status.OK  # a stock over a monthly flow: no annualization
+    assert InputRef("param:period_days", "current", D(181)) in r.inputs
 
 
 # --- §8.3 -------------------------------------------------------------------------------
@@ -244,6 +266,10 @@ def test_pfn_ebitda_zero_and_negative() -> None:
     assert r.status is Status.WARNING
     assert {x.code for x in r.reasons} == {"negative_denominator"}
     assert close(r.value, D(218_000) / D(-98_000))
+    a = run(stmt(current_values(**{"CE.B.7": 500_000}), period=HALF))
+    r = result(a, "PFN_EBITDA")
+    assert {x.code for x in r.reasons} == {"negative_denominator", "annualized"}
+    assert close(r.value, D(218_000) / (D(-98_000) * 365 / 181))
 
 
 def test_coverage_denominators() -> None:
@@ -302,6 +328,11 @@ def test_cost_of_equity() -> None:
     capm = CapmInputs(D("0.03"), D("1.2"), D("0.05"), D("0.01"))
     a = run(capm=capm)
     assert value(a, "COST_OF_EQUITY") == D("0.10")
+    assert InputRef("param:capm.additional_premium", "current", D("0.01")) in (
+        result(a, "COST_OF_EQUITY").inputs
+    )
+    declared_zero = CapmInputs(D("0.03"), D("1.2"), D("0.05"), additional_premium=D(0))
+    assert value(run(capm=declared_zero), "COST_OF_EQUITY") == D("0.09")
     assert result(a, "COST_OF_EQUITY").variants == {"cost_of_equity": "capm"}
     assert value(run(capm=capm, cost_of_equity=D("0.2")), "COST_OF_EQUITY") == D("0.2")
     assert reason_codes(run(), "COST_OF_EQUITY") == {"missing_parameter"}
@@ -356,11 +387,11 @@ def test_wacc_book_weight_branches() -> None:
 
 def test_value_metrics() -> None:
     a = run(current_stmt(), prior_stmt(), **VALUE_PARAMS)
-    avg_cin = (prior_cin() + 578_000) / 2
+    avg_cin = (prior_cin() + 628_000) / 2
     roic = D(148_200) / avg_cin
     assert close(value(a, "ROIC_WACC_SPREAD"), roic - book_wacc())
     assert close(value(a, "EVA"), D(148_200) - book_wacc() * avg_cin)
-    fcff = D(148_200) - (D(578_000) - prior_cin())
+    fcff = D(148_200) - (D(628_000) - prior_cin())
     assert close(value(a, "FCFF"), fcff)
     prior_debt = prior_res().resolve("SP.P.D.4")
     expected_fcfe = fcff - D(25_000) * D("0.76") + (D(300_000) - prior_debt)
@@ -385,7 +416,11 @@ def test_value_metric_branches() -> None:
     r = result(a, "EVA")
     assert r.status is Status.WARNING
     assert {x.code for x in r.reasons} == {"annualized"}
-    assert close(r.value, D(148_200) * 365 / 181 - book_wacc() * 578_000)
-    # warnings of inputs do not propagate (spec §1.8)
+    assert close(r.value, D(148_200) * 365 / 181 - book_wacc() * 628_000)
+    # ROIC_WACC_SPREAD inherits `annualized` from ROIC (spec §1.6, exception to §1.8)
     assert result(a, "ROIC").status is Status.WARNING
-    assert result(a, "ROIC_WACC_SPREAD").status is Status.OK
+    spread = result(a, "ROIC_WACC_SPREAD")
+    assert spread.status is Status.WARNING
+    assert {x.code for x in spread.reasons} == {"annualized"}
+    assert close(spread.value, value(a, "ROIC") - value(a, "WACC"))
+    assert result(run(**VALUE_PARAMS), "ROIC_WACC_SPREAD").status is Status.OK

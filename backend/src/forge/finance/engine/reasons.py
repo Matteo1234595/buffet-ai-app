@@ -72,6 +72,13 @@ def not_burning_cash() -> Reason:
     )
 
 
+def non_positive_cash() -> Reason:
+    return Reason(
+        "non_positive_cash",
+        "Le disponibilità liquide non sono positive: l'autonomia di cassa non è definita.",
+    )
+
+
 def validation_failed() -> Reason:
     return Reason(
         "validation_failed",

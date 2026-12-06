@@ -105,10 +105,12 @@ def cash_conversion_cycle(c: Calc) -> Decimal:
 
 def cash_runway(c: Calc) -> Decimal:
     v = c.fetch("LIQ_IMMEDIATE", "CF_OPERATING", "CF_INVESTING")
+    if v["LIQ_IMMEDIATE"] <= ZERO:
+        raise NotComputable(r.non_positive_cash())
     flow = v["CF_OPERATING"] + v["CF_INVESTING"]
     if flow >= ZERO:
         raise NotComputable(r.not_burning_cash())
-    months = Decimal(c.ctx.current.period_days) * MONTHS_PER_YEAR / DAYS_PER_YEAR
+    months = c.period_days() * MONTHS_PER_YEAR / DAYS_PER_YEAR
     monthly_burn = (ZERO - flow) / months
     return v["LIQ_IMMEDIATE"] / monthly_burn
 
@@ -136,7 +138,7 @@ def pfn_ebitda(c: Calc) -> Decimal:
         raise NotComputable(r.zero_denominator("l'EBITDA"))
     if v["EBITDA"] < ZERO:
         c.warn(r.negative_denominator("L'EBITDA"))
-    return v["PFN"] / v["EBITDA"]
+    return v["PFN"] / c.annualize(v["EBITDA"])
 
 
 def fixed_asset_coverage(c: Calc) -> Decimal:
@@ -211,6 +213,7 @@ def wacc(c: Calc) -> Decimal:
 
 def roic_wacc_spread(c: Calc) -> Decimal:
     v = c.fetch("ROIC", "WACC")
+    c.inherit_annualized("ROIC")  # spec §1.6: exception to §1.8
     return v["ROIC"] - v["WACC"]
 
 

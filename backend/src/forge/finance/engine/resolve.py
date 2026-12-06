@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from forge.finance.engine._decimal import ONE, ZERO
+from forge.finance.engine._decimal import ZERO
 from forge.finance.engine.chart import NODES, SCHEMA_LINES
 from forge.finance.engine.model import Statement
 
@@ -43,8 +43,3 @@ class Resolver:
                 return None
             total += part if weight == 1 else ZERO - part
         return total
-
-
-def tolerance(statement: Statement) -> Decimal:
-    """Validation tolerance (spec §3): 1 EUR for PDF sources, 0 otherwise."""
-    return ONE if statement.source_kind == "pdf" else ZERO

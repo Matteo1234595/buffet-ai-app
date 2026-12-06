@@ -3,7 +3,7 @@
   "title": "Commerciale all'ingrosso, magazzino rilevante, comparativo riclassificato",
   "description": "Grossista sintetico di ferramenta: costi per merci prevalenti, rimanenze in aumento (B.11 negativo), debiti bancari a breve. Il comparativo pubblicato nell'esercizio N differisce dal bilancio N-1 su due voci (riclassifica): V-06 warning, calcolo eseguito.",
   "coverage": ["commerciale", "V-06 warning", "source excel", "B.11 negativo", "DIO significativo"],
-  "formula_set": "fs-1.0.0",
+  "formula_set": "fs-1.1.0",
   "current": {
     "entity_ref": "FORGE-TEST-GD-02",
     "period_start": "2025-01-01",
@@ -178,6 +178,7 @@
           "CURRENT_FIN_ASSETS": {"status": "ok", "value": "0.000000000000"},
           "FIN_DEBT": {"status": "ok", "value": "1430000.000000000000"},
           "PFN": {"status": "ok", "value": "211162.400000000000"},
+          "QUASI_EQUITY": {"status": "ok", "value": "0.000000000000"},
           "TRADE_RECEIVABLES": {"status": "ok", "value": "2630450.200000000000"},
           "TRADE_PAYABLES": {"status": "ok", "value": "2320150.000000000000"},
           "OPERATING_PAYABLES": {"status": "ok", "value": "2493850.000000000000"},

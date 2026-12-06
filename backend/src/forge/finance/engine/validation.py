@@ -1,7 +1,10 @@
 """Statement validations V-01 … V-09 (spec §3).
 
-V-01 … V-05 and V-07 run on each statement; V-06 and V-09 on the pair; V-08 after the
-computation (indicators) and on each statement (cash). Any ``error`` blocks every result.
+``TOL = 0`` for every source: identities are exact. V-01 … V-05, V-07 and V-08(a)
+(negative cash) run on each statement before the computation, also when other checks
+block; V-06 and V-09 are attributed to the current statement; V-08(b) (days indicators
+over 365) runs after the computation, on the current statement, only if nothing blocks.
+Any ``error`` blocks every result.
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ from typing import Literal
 from forge.finance.engine._decimal import ZERO
 from forge.finance.engine.chart import MAY_BE_NEGATIVE, NODES
 from forge.finance.engine.model import MetricResult, Statement, ValidationItem
-from forge.finance.engine.resolve import Resolver, tolerance
+from forge.finance.engine.resolve import Resolver
 
 Role = Literal["current", "prior"]
 
@@ -35,9 +38,8 @@ def _provided_codes(statement: Statement) -> list[str]:
 
 
 def validate_statement(res: Resolver, role: Role) -> list[ValidationItem]:
-    """V-01 … V-05 and V-07 on one statement."""
+    """V-01 … V-05, V-07 and V-08(a) on one statement (exact comparisons, ``TOL = 0``)."""
     statement = res.statement
-    tol = tolerance(statement)
     items: list[ValidationItem] = []
 
     assets, liabilities = res.resolve("SP.TOT_ATTIVO"), res.resolve("SP.TOT_PASSIVO")
@@ -50,7 +52,7 @@ def validate_statement(res: Resolver, role: Role) -> list[ValidationItem]:
                 ("SP.TOT_ATTIVO", "SP.TOT_PASSIVO"),
             )
         )
-    elif abs(assets - liabilities) > tol:
+    elif assets != liabilities:
         items.append(
             _error(
                 "V-01",
@@ -64,7 +66,7 @@ def validate_statement(res: Resolver, role: Role) -> list[ValidationItem]:
         if code == "CE.AB" or not NODES[code].children:
             continue
         children_sum = res.sum_children(code)
-        if children_sum is not None and abs(statement.values[code] - children_sum) > tol:
+        if children_sum is not None and statement.values[code] != children_sum:
             items.append(
                 _error(
                     "V-02",
@@ -91,7 +93,7 @@ def validate_statement(res: Resolver, role: Role) -> list[ValidationItem]:
         if (
             prod_value is not None
             and prod_costs is not None
-            and abs(statement.values["CE.AB"] - (prod_value - prod_costs)) > tol
+            and statement.values["CE.AB"] != prod_value - prod_costs
         ):
             items.append(
                 _error(
@@ -122,6 +124,10 @@ def validate_statement(res: Resolver, role: Role) -> list[ValidationItem]:
                 "L'esercizio non è di 12 mesi: gli indicatori di flusso sono annualizzati.",
             )
         )
+
+    cash = res.resolve("SP.C.IV")
+    if cash is not None and cash < ZERO:
+        items.append(_warning("V-08", role, "Disponibilità liquide negative.", ("SP.C.IV",)))
     return items
 
 
@@ -168,10 +174,8 @@ def validate(resolvers: Mapping[Role, Resolver]) -> list[ValidationItem]:
     return sort_items(items)
 
 
-def post_validation(
-    results: Mapping[str, MetricResult], resolvers: Mapping[Role, Resolver]
-) -> list[ValidationItem]:
-    """V-08: anomalous values. Days indicators (if computed) and negative cash."""
+def post_validation(results: Mapping[str, MetricResult]) -> list[ValidationItem]:
+    """V-08(b): DSO, DPO or DIO strictly over 365 days (current statement, if computed)."""
     items: list[ValidationItem] = []
     for metric_id in ("DSO", "DPO", "DIO"):
         result = results.get(metric_id)
@@ -184,13 +188,6 @@ def post_validation(
                     (metric_id,),
                 )
             )
-    for role in ("current", "prior"):
-        res = resolvers.get(role)
-        if res is None:
-            continue
-        cash = res.resolve("SP.C.IV")
-        if cash is not None and cash < ZERO:
-            items.append(_warning("V-08", role, "Disponibilità liquide negative.", ("SP.C.IV",)))
     return items
 
 

@@ -10,7 +10,7 @@
     "c3_readily_liquid",
     "cost_of_equity user_input"
   ],
-  "formula_set": "fs-1.0.0",
+  "formula_set": "fs-1.1.0",
   "current": {
     "entity_ref": "FORGE-TEST-GD-03",
     "period_start": "2024-01-01",
@@ -105,6 +105,7 @@
           "CURRENT_FIN_ASSETS": {"status": "ok", "value": "0.000000000000"},
           "FIN_DEBT": {"status": "ok", "value": "50000.000000000000"},
           "PFN": {"status": "ok", "value": "-57896.750000000000"},
+          "QUASI_EQUITY": {"status": "ok", "value": "0.000000000000"},
           "TRADE_RECEIVABLES": {"status": "ok", "value": "1052310.900000000000"},
           "TRADE_PAYABLES": {"status": "ok", "value": "198400.300000000000"},
           "OPERATING_PAYABLES": {"status": "ok", "value": "508500.300000000000"},
@@ -200,6 +201,7 @@
           "CURRENT_FIN_ASSETS": {"status": "ok", "value": "300000.000000000000"},
           "FIN_DEBT": {"status": "ok", "value": "50000.000000000000"},
           "PFN": {"status": "ok", "value": "-357896.750000000000"},
+          "QUASI_EQUITY": {"status": "ok", "value": "0.000000000000"},
           "TRADE_RECEIVABLES": {"status": "ok", "value": "1052310.900000000000"},
           "TRADE_PAYABLES": {"status": "ok", "value": "198400.300000000000"},
           "OPERATING_PAYABLES": {"status": "ok", "value": "508500.300000000000"},

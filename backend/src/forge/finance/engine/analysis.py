@@ -44,7 +44,7 @@ if list(FORMULAS) != list(REGISTRY):  # pragma: no cover - import-time consisten
 
 
 def analyze(current: Statement, prior: Statement | None, params: AnalysisParameters) -> Analysis:
-    """Validate the statements and compute every fs-1.0.0 result (spec §1 - §10).
+    """Validate the statements and compute every result of the formula set (spec §1 - §10).
 
     Raises ``InvariantViolation`` only on an engine bug (CIN identity, cash reconciliation).
     """
@@ -68,7 +68,7 @@ def analyze(current: Statement, prior: Statement | None, params: AnalysisParamet
             aggregates.check_cin_identity(ctx, "current")
             cashflow.check_cash_reconciliation(ctx)
             results = ctx.results["current"]
-        items = sort_items(items + post_validation(results, resolvers))
+            items = sort_items(items + post_validation(results))
     return Analysis(
         formula_set=FORMULA_SET,
         formula_set_digest=FORMULA_SET_DIGEST,

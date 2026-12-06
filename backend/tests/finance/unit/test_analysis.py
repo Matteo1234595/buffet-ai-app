@@ -25,7 +25,8 @@ REVENUE PRODUCTION_VALUE_OPERATING EXTERNAL_COSTS VALUE_ADDED EBITDA EBIT INTERE
 PRE_TAX_INCOME NET_INCOME D_AND_A NOPAT
 TOTAL_ASSETS LIQ_IMMEDIATE LIQ_DEFERRED INVENTORIES CURRENT_ASSETS NET_FIXED_ASSETS
 CURRENT_LIABILITIES NONCURRENT_LIABILITIES EQUITY CCN
-CASH CURRENT_FIN_ASSETS FIN_DEBT PFN TRADE_RECEIVABLES TRADE_PAYABLES OPERATING_PAYABLES CCNO CIN
+CASH CURRENT_FIN_ASSETS FIN_DEBT PFN QUASI_EQUITY TRADE_RECEIVABLES TRADE_PAYABLES
+OPERATING_PAYABLES CCNO CIN
 CF_OPERATING CF_INVESTING CF_FINANCING CF_NET_CHANGE CF_CASH_RECONCILIATION_DIFF
 ROE ROI ROA ROIC ROS EBITDA_MARGIN EBIT_MARGIN NET_MARGIN ASSET_TURNOVER CASH_CONVERSION
 CURRENT_RATIO QUICK_RATIO CASH_RATIO DSO DPO DIO CASH_CONVERSION_CYCLE CASH_RUNWAY
@@ -33,7 +34,7 @@ LEVERAGE DEBT_EQUITY DEBT_ASSETS EQUITY_RATIO PFN_EBITDA PFN_EQUITY ICR EBITDA_I
 FIXED_ASSET_COVERAGE DSCR
 WORKING_CAPITAL_TURNOVER VALUE_ADDED_PER_PERSONNEL_COST
 COST_OF_EQUITY WACC ROIC_WACC_SPREAD EVA FCFF FCFE
-""".split()  # noqa: SIM905 - verbatim copy of the spec §10 block
+""".split()  # noqa: SIM905 - copy of the spec §10 block (re-wrapped)
 
 ALLOWED_VARIANT_KEYS = {
     "pfn",
@@ -48,11 +49,11 @@ ALLOWED_VARIANT_KEYS = {
 
 
 def test_registry_matches_spec_ids() -> None:
-    assert len(SPEC_IDS) == 71
-    assert set(REGISTRY) == set(SPEC_IDS)
+    assert len(SPEC_IDS) == 72
+    assert list(REGISTRY) == SPEC_IDS
     for metric_id, d in REGISTRY.items():
         assert d.metric_id == metric_id
-        assert d.introduced_in == FORMULA_SET == "fs-1.0.0"
+        assert d.introduced_in == FORMULA_SET == "fs-1.1.0"
         for text in (d.name_it, d.category, d.formula, d.definition_it, d.explanation_it):
             assert text.strip()
         assert d.validity.strip()
@@ -64,6 +65,7 @@ def test_registry_matches_spec_ids() -> None:
     [
         ("REVENUE", Unit.EUR),
         ("CIN", Unit.EUR),
+        ("QUASI_EQUITY", Unit.EUR),
         ("ROE", Unit.RATIO),
         ("ASSET_TURNOVER", Unit.MULTIPLE),
         ("DSO", Unit.DAYS),
@@ -75,6 +77,14 @@ def test_registry_matches_spec_ids() -> None:
 )
 def test_registry_units(metric_id: str, unit: Unit) -> None:
     assert REGISTRY[metric_id].unit is unit
+
+
+def test_registry_texts_of_fs_1_1_0() -> None:
+    assert REGISTRY["ASSET_TURNOVER"].name_it == "Rotazione del capitale investito netto"
+    assert REGISTRY["QUASI_EQUITY"].variant_keys == ("pfn",)
+    assert "SP.P.D.3" not in REGISTRY["CIN"].formula
+    assert REGISTRY["PFN_EBITDA"].formula == "PFN / EBITDA_ann"
+    assert "fs-1.0.0" not in canonical_json().decode("utf-8")
 
 
 def test_digest_is_sha256_of_canonical_json() -> None:
@@ -114,6 +124,7 @@ def test_lineage_inputs_present() -> None:
         ("TRADE_RECEIVABLES", "current"),
         ("REVENUE", "current"),
         ("param:vat_rate", "current"),
+        ("param:period_days", "current"),
     }
     refs = {(i.ref, i.period) for i in a.results["CF_CASH_RECONCILIATION_DIFF"].inputs}
     assert refs == {("CF_NET_CHANGE", "current"), ("SP.C.IV", "current"), ("SP.C.IV", "prior")}
@@ -132,10 +143,11 @@ def test_deterministic_and_inputs_untouched() -> None:
 
 
 def test_caller_decimal_context_is_isolated() -> None:
+    current = current_stmt()  # built outside: the contract types validate in the caller context
     with decimal.localcontext() as ctx:
         ctx.prec = 5
         ctx.rounding = decimal.ROUND_DOWN
-        a = run()
+        a = run(current)
         assert decimal.getcontext().prec == 5
     roe = a.results["ROE"].value
     assert roe == Decimal(120_000) / Decimal(360_000)  # full 28-digit precision
@@ -172,30 +184,31 @@ def _context(current, prior=None) -> Context:
     return ctx
 
 
-def test_identity_residual_only_admitted_for_tolerant_sources() -> None:
+@pytest.mark.parametrize("source", ["xbrl", "pdf"])
+def test_identities_are_exact_for_every_source(source: str) -> None:
     values = current_values()
     values["SP.D"] += 1
-    # bypassing validation: an unbalanced zero-tolerance statement must never pass
-    with pytest.raises(InvariantViolation):
-        check_cin_identity(_context(stmt(values)), "current")
-    ctx = _context(stmt(values, source="pdf"))
-    check_cin_identity(ctx, "current")
-    cin = ctx.results["current"]["CIN"].value
-    equity = ctx.results["current"]["EQUITY"].value
-    pfn = ctx.results["current"]["PFN"].value
-    assert cin - (equity + pfn) == 1
-    ctx = _context(stmt(values), stmt(prior_values(), period=Y2024))
-    with pytest.raises(InvariantViolation):
+    # bypassing validation: an unbalanced statement must never pass, whatever its source
+    with pytest.raises(InvariantViolation, match="CIN identity"):
+        check_cin_identity(_context(stmt(values, source=source)), "current")
+    ctx = _context(stmt(values, source=source), stmt(prior_values(), period=Y2024))
+    with pytest.raises(InvariantViolation, match="cash reconciliation"):
         check_cash_reconciliation(ctx)
 
 
-def test_pdf_statement_runs_end_to_end() -> None:
+def test_identity_checks_skip_not_computable_values() -> None:
+    ctx = _context(stmt({"SP.TOT_ATTIVO": 1, "SP.TOT_PASSIVO": 1}, complete=False))
+    check_cin_identity(ctx, "current")
+    ctx = _context(current_stmt())
+    check_cash_reconciliation(ctx)  # no prior: the difference is not computable
+
+
+def test_pdf_rounding_gap_is_blocking() -> None:
     values = current_values()
     values["SP.D"] += 1
     a = run(stmt(values, source="pdf"), stmt(prior_values(), period=Y2024, source="pdf"))
-    assert not a.validation.blocking
-    assert a.results["CIN"].value - (a.results["EQUITY"].value + a.results["PFN"].value) == 1
-    assert a.results["CF_CASH_RECONCILIATION_DIFF"].value == 1
+    assert a.validation.blocking
+    assert {r.status for r in a.results.values()} == {Status.NOT_COMPUTABLE}
 
 
 def test_parameters_are_reported_per_variant() -> None:

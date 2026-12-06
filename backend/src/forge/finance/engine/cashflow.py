@@ -11,11 +11,8 @@ from typing import Final
 
 from forge.finance.engine._calc import Calc, Context, Formula, InvariantViolation, total
 from forge.finance.engine._decimal import ZERO
-from forge.finance.engine.resolve import tolerance
 
 D_FIN: Final = ("SP.P.D.1", "SP.P.D.2", "SP.P.D.3", "SP.P.D.4", "SP.P.D.5")
-_BALANCE_ASSETS: Final = ("SP.A", "SP.B", "SP.C.I", "SP.C.II", "SP.C.III", "SP.C.IV", "SP.D")
-_BALANCE_SOURCES: Final = ("SP.P.A", "SP.P.B", "SP.P.C", "SP.P.D", "SP.P.E")
 
 
 def cf_operating(c: Calc) -> Decimal:
@@ -73,25 +70,12 @@ FORMULAS: Final[dict[str, Formula]] = {
 
 
 def check_cash_reconciliation(ctx: Context) -> None:
-    """Spec §7: the reconstructed cash flow reconciles with the change in cash.
+    """Spec §7: the reconstructed cash flow reconciles exactly with the change in cash.
 
-    ``CF_CASH_RECONCILIATION_DIFF`` equals, by construction, the change of the residual
-    ``(A + B + C + D) - (P.A + P.B + P.C + P.D + P.E)`` between the two statements; V-01
-    forces it to zero when both sources have zero tolerance. A different value is a bug.
+    ``CF_CASH_RECONCILIATION_DIFF`` equals, by construction, the change between the two
+    statements of the residual ``TOT_ATTIVO - TOT_PASSIVO``, which V-01 forces to zero on
+    both (``TOL = 0``, spec §3). A non-zero value is therefore an engine bug.
     """
-    result = ctx.results["current"]["CF_CASH_RECONCILIATION_DIFF"]
-    if result.value is None:
-        return
-    residuals = []
-    for period in ("current", "prior"):
-        res = ctx.resolvers[period]
-        assets = [res.resolve(code) for code in _BALANCE_ASSETS]
-        sources = [res.resolve(code) for code in _BALANCE_SOURCES]
-        known = [v for v in (*assets, *sources) if v is not None]
-        if len(known) != len(assets) + len(sources):
-            raise InvariantViolation("cash reconciliation: components not resolvable")
-        residuals.append(sum(known[: len(assets)], ZERO) - sum(known[len(assets) :], ZERO))
-    expected = residuals[0] - residuals[1]
-    exact = all(tolerance(ctx.resolvers[p].statement) == ZERO for p in ("current", "prior"))
-    if result.value != expected or (exact and result.value != ZERO):
+    value = ctx.results["current"]["CF_CASH_RECONCILIATION_DIFF"].value
+    if value is not None and value != ZERO:
         raise InvariantViolation("cash reconciliation difference is not zero")

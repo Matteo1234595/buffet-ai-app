@@ -1,4 +1,4 @@
-"""Engine contract types for fs-1.0.0 (see docs/FORMULAS_fs-1.0.0.md).
+"""Engine contract types for fs-1.1.0 (see docs/FORMULAS_fs-1.1.0.md).
 
 These types are the stable interface between ingestion, the engine, persistence and the
 golden test harness. Changing a field is a contract change: update the spec first.
@@ -9,12 +9,37 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Context, Decimal
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Literal
 
 from forge.finance.engine.chart import NODES, Schema
+
+_MAX_AMOUNT = Decimal(10) ** 18  # numeric(20,2)
+_MAX_RATE = Decimal(10)
+# Explicit context: the checks must not depend on the caller's decimal context.
+_CHECK_CONTEXT = Context(prec=40, rounding=ROUND_HALF_EVEN)
+
+
+def _check_amount(name: str, value: object) -> None:
+    """Spec §1.11: finite Decimal, at most 2 decimal places, |v| < 10^18."""
+    if not isinstance(value, Decimal) or not value.is_finite():
+        raise TypeError(f"{name}: values must be finite Decimal")
+    # copy_abs() and comparisons are exact and context-free: no Overflow on huge exponents.
+    if value.copy_abs() >= _MAX_AMOUNT:
+        raise ValueError(f"{name}: amount out of range")
+    if value != value.quantize(Decimal("0.01"), context=_CHECK_CONTEXT):
+        raise ValueError(f"{name}: at most 2 decimal places")
+
+
+def _check_rate(name: str, value: object) -> None:
+    """Spec §1.11: finite Decimal with |v| <= 10 (domain checks are in the formulas)."""
+    if not isinstance(value, Decimal) or not value.is_finite():
+        raise TypeError(f"{name}: parameters must be finite Decimal")
+    if value.copy_abs() > _MAX_RATE:
+        raise ValueError(f"{name}: rate out of range")
+
 
 SourceKind = Literal["xbrl", "excel", "pdf", "manual"]
 PfnVariant = Literal[
@@ -74,9 +99,15 @@ class Statement:
             for code, value in mapping.items():
                 if code not in NODES:
                     raise ValueError(f"unknown canonical code {code}")
-                if not isinstance(value, Decimal) or not value.is_finite():
-                    raise TypeError(f"{code}: values must be finite Decimal")
+                _check_amount(code, value)
+        for code in self.sources:
+            if code not in NODES:
+                raise ValueError(f"unknown canonical code {code}")
+        # Defensive copies: later changes to the caller's dicts must not alter the statement.
         object.__setattr__(self, "values", MappingProxyType(dict(self.values)))
+        object.__setattr__(self, "sources", MappingProxyType(dict(self.sources)))
+        if self.comparative is not None:
+            object.__setattr__(self, "comparative", MappingProxyType(dict(self.comparative)))
 
     @property
     def period_days(self) -> int:
@@ -98,6 +129,9 @@ class EbitdaAdjustment:
     amount: Decimal  # added to EBITDA: positive = non-recurring cost added back
     note: str
 
+    def __post_init__(self) -> None:
+        _check_amount("ebitda_adjustment", self.amount)
+
 
 @dataclass(frozen=True)
 class DebtService:
@@ -106,13 +140,21 @@ class DebtService:
     principal: Decimal
     interest: Decimal
 
+    def __post_init__(self) -> None:
+        _check_amount("debt_service.principal", self.principal)
+        _check_amount("debt_service.interest", self.interest)
+
 
 @dataclass(frozen=True)
 class CapmInputs:
     risk_free: Decimal
     beta: Decimal
     market_risk_premium: Decimal
-    additional_premium: Decimal = Decimal(0)  # size/specific premium, declared by the user
+    additional_premium: Decimal  # size/specific premium: required, zero must be declared
+
+    def __post_init__(self) -> None:
+        for name in ("risk_free", "beta", "market_risk_premium", "additional_premium"):
+            _check_rate(f"capm.{name}", getattr(self, name))
 
 
 @dataclass(frozen=True)
@@ -124,6 +166,8 @@ class AnalysisParameters:
     c3_readily_liquid: bool = False
     lease_debt: Decimal | None = None
     intragroup_financial_debt: Decimal | None = None
+    prior_lease_debt: Decimal | None = None  # used for the prior statement only (spec §6)
+    prior_intragroup_financial_debt: Decimal | None = None
     ebitda_variant: EbitdaVariant = "ebitda_reported"
     ebitda_adjustments: tuple[EbitdaAdjustment, ...] = ()
     vat_rate: Decimal | None = None
@@ -136,6 +180,29 @@ class AnalysisParameters:
     dscr_variant: DscrVariant = "dscr_historical"
     debt_service: DebtService | None = None
     maintenance_capex: Decimal | None = None
+
+    def __post_init__(self) -> None:
+        for name in (
+            "lease_debt",
+            "intragroup_financial_debt",
+            "prior_lease_debt",
+            "prior_intragroup_financial_debt",
+            "maintenance_capex",
+        ):
+            value = getattr(self, name)
+            if value is not None:
+                _check_amount(name, value)
+        for name in (
+            "vat_rate",
+            "nopat_tax_rate",
+            "cost_of_equity",
+            "cost_of_debt",
+            "wacc_tax_rate",
+            "target_debt_weight",
+        ):
+            value = getattr(self, name)
+            if value is not None:
+                _check_rate(name, value)
 
 
 @dataclass(frozen=True)

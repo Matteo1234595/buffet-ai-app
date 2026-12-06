@@ -5,7 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from forge.finance.engine.chart import Schema
-from forge.finance.engine.resolve import Resolver, tolerance
+from forge.finance.engine.resolve import Resolver
 
 from .builders import stmt
 
@@ -64,9 +64,3 @@ def test_memo_nodes_resolve_like_any_node() -> None:
 def test_resolution_is_memoised_and_stable() -> None:
     res = Resolver(stmt({"SP.D": 3}))
     assert res.resolve("SP.TOT_ATTIVO") == res.resolve("SP.TOT_ATTIVO") == 3
-
-
-def test_tolerance_by_source() -> None:
-    assert tolerance(stmt({}, source="pdf")) == 1
-    for source in ("xbrl", "excel", "manual"):
-        assert tolerance(stmt({}, source=source)) == 0

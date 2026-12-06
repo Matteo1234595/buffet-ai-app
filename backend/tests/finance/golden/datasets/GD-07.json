@@ -9,7 +9,7 @@
     "debiti aggregati",
     "CE.B.10.d assente (zero per completezza)"
   ],
-  "formula_set": "fs-1.0.0",
+  "formula_set": "fs-1.1.0",
   "current": {
     "entity_ref": "FORGE-TEST-GD-07",
     "period_start": "2025-01-01",
@@ -91,6 +91,7 @@
           "CURRENT_FIN_ASSETS": {"status": "ok", "value": "0.000000000000"},
           "FIN_DEBT": {"status": "not_computable", "value": null, "nc_reason": "missing_input"},
           "PFN": {"status": "not_computable", "value": null, "nc_reason": "missing_input"},
+          "QUASI_EQUITY": {"status": "not_computable", "value": null, "nc_reason": "missing_input"},
           "TRADE_RECEIVABLES": {"status": "not_computable", "value": null, "nc_reason": "missing_input"},
           "TRADE_PAYABLES": {"status": "not_computable", "value": null, "nc_reason": "missing_input"},
           "OPERATING_PAYABLES": {"status": "not_computable", "value": null, "nc_reason": "missing_input"},
