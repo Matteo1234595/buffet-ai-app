@@ -12,7 +12,7 @@ Convenzione: **[F]** fatto · **[I]** ipotesi · **[O]** opinione. Tutte le defi
 - Segni: le voci sono memorizzate come esposte negli schemi civilistici (costi positivi); l'aritmetica è nei pesi del piano canonico (`chart.py`). PFN positiva = indebitamento netto.
 - Riclassificazioni: SP finanziario (liquidità/esigibilità), SP funzionale (CIN = PN + PFN, identità verificata a ogni calcolo), CE a valore aggiunto. Il CE a costo del venduto **non** è ricostruibile dallo schema civilistico per natura (servono i costi per destinazione dalla contabilità analitica): rinviato all'ingestione di dati gestionali, dichiarato come non disponibile.
 - Rendiconto finanziario: ricostruzione indiretta da due SP e un CE con quadratura di cassa obbligatoria (FORMULAS §7); se il bilancio depositato contiene il rendiconto, quello prevale (M3).
-- **OIC vs IFRS**: fs-1.0.0 copre bilanci OIC/codice civile. Per gli IFRS (IAS 1, IFRS 16) serve una mappatura dedicata: leasing già in bilancio, schemi non vincolati, OCI. Fuori perimetro fino a una decisione esplicita.
+- **OIC vs IFRS**: fs-1.1.0 copre bilanci OIC/codice civile. Per gli IFRS (IAS 1, IFRS 16) serve una mappatura dedicata: leasing già in bilancio, schemi non vincolati, OCI. Fuori perimetro fino a una decisione esplicita.
 - Indicatori di valore (WACC, EVA, FCFF, FCFE): il motore non stima il costo del capitale; usa parametri dichiarati dall'utente, riportati in ogni risultato.
 
 ---
@@ -122,7 +122,7 @@ Nota [F]: con il D.Lgs. 139/2015 l'area straordinaria (ex sezione E) è stata el
 ### 4.4 Conto economico a margine di contribuzione
 Richiede la classificazione dei costi in fissi/variabili, non desumibile dal bilancio civilistico: input esplicito dell'utente per voce o percentuale. Senza input → `not_computable`.
 
-## 5. Indicatori — definizioni `fs-1.0.0`
+## 5. Indicatori — definizioni `fs-1.1.0` (sintesi; la fonte normativa è `docs/FORMULAS_fs-1.1.0.md`)
 
 > Elenco storico della v0.1. L'elenco completo e normativo (incluse le estensioni del mandato 2026-12-05: ROIC, NOPAT, margini, cash ratio, cash runway, D/A, WACC, EVA, FCFF, FCFE, spread ROIC–WACC, produttività) è in `FORMULAS_fs-1.1.0.md` §8. In particolare PFN_PN è stato rinominato `PFN_EQUITY`.
 
@@ -276,6 +276,6 @@ API: `GET /metrics/{fact_id}/lineage` restituisce il grafo; il report PDF includ
 
 ## 10. Validazione professionale e governance delle formule
 
-- Revisione delle definizioni `fs-1.0.0` da parte di un dottore commercialista/revisore legale **esterno** prima del rilascio beta (costo in BUSINESS_MODEL §5).
+- Revisione delle definizioni `fs-1.1.0` da parte di un dottore commercialista/revisore legale **esterno** prima del rilascio beta (costo in BUSINESS_MODEL §5).
 - Golden dataset sintetici costruiti a mano con risultati attesi calcolati indipendentemente (foglio di calcolo di riferimento revisionato), vedi TEST_PLAN §3.
 - Ogni modifica a una formula: PR dedicata, changelog, aggiornamento golden test motivato, approvazione del fondatore.

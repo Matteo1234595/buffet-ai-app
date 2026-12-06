@@ -6,8 +6,8 @@
 
 | Campo | Valore |
 |---|---|
-| Data ultimo aggiornamento | 2026-12-05 |
-| Milestone corrente | **M2 — Financial Engine** (avviata 2026-12-05). M1 chiusa formalmente nel perimetro di sviluppo locale collaudato; le verifiche di produzione (IdP reale, cloud, WORM) restano aperte |
+| Data ultimo aggiornamento | 2026-12-06 |
+| Milestone corrente | **M2 — Financial Engine** (avviata 2026-12-05; motore `fs-1.1.0` implementato e collaudato, 10/12 voci di ROADMAP, vedi `FORGE_STATUS.md`). M1 chiusa formalmente nel perimetro di sviluppo locale collaudato; le verifiche di produzione (IdP reale, cloud, WORM) restano aperte |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
 | Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `frontend/` (Next.js), `scripts/`, CI GitHub Actions |
 | Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
@@ -82,16 +82,26 @@
 1. Il fondatore ha chiuso M1 nel perimetro locale collaudato e autorizzato M2, gli E2E in CI e l'analisi D-08 (senza attivare servizi a pagamento).
 2. `fiscal_year_end` obbligatorio: campo richiesto in `EntityCreate`, nessun fallback nel service, migrazione `0003` che rimuove il default del DB. Le righe esistenti conservano il valore (nessuna riscrittura). Test di regressione `test_fiscal_year_end_is_mandatory_without_default`.
 
+## Sessione 2026-12-06 — motore `fs-1.1.0`
+1. Implementato il motore finanziario (`backend/src/forge/finance/engine/`) con team di agenti: Engine Engineer (motore), Test Engineer (riferimento indipendente e golden, senza leggere il motore), Reviewer (review indipendente), Researcher (ADR-015). L'orchestrator ha scritto specifica e contratto, integrato e committato.
+2. Review indipendente del motore: `docs/security-reviews/M2-engine-2026-12-06.md`, 16 rilievi (1 alto). Tutti corretti tranne R-10 (validazione professionale, soggetta a spesa) e R-13 (parziale). Le correzioni hanno prodotto la specifica `fs-1.1.0`; `fs-1.0.0` non è mai stata rilasciata.
+3. Decisioni metodologiche prese in autonomia, reversibili, da validare con un professionista: `QUASI_EQUITY` e CIN senza deduzione dei finanziamenti soci (R-01), tolleranza di quadratura 0 (A-01), parametri dell'esercizio precedente per leasing e intragruppo (R-06), separazione di V-08, rimozione delle riserve di rivalutazione da `MAY_BE_NEGATIVE` (C-04).
+4. Verifica autonoma del piano dei conti contro il codice civile: rilievi C-01…C-03 (bassa gravità) tracciati come `xfail` stretti.
+5. Piattaforma: F-17 (durata massima dei token), F-18 (PATCH entity), migrazione `0004` (data di chiusura esercizio valida).
+6. ADR-015 (IdP) in stato "Proposta": raccomandazione Keycloak in locale e CI, Zitadel Cloud nel pilota (spesa da autorizzare), uscita su Keycloak.
+7. Creato `FORGE_STATUS.md`.
+8. Nota operativa: la suite di test reimposta le password dei ruoli globali; dopo `make test`, rieseguire `db_bootstrap` sul DB di sviluppo (TD-01).
+
 ## Decisioni pendenti
-- D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. D-08 (IdP) in analisi comparativa; attivazione con spesa solo su approvazione.
-- D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07/D-08 cloud e IdP, con spesa).
+- D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
+- **D-08 / ADR-015 (IdP)**: approvare account di prova, piano Zitadel (~100 $/mese stimati, prezzo da verificare), DPA, presa d'atto della licenza AGPL, scheda dell'immagine Keycloak. Nessuna attivazione senza approvazione.
+- **Revisione professionale delle definizioni** (FORMULAS_fs-1.1.0 §13, review R-10, piano dei conti C-01…C-03): incarico a un dottore commercialista o revisore legale. È un exit criterion di M2 e richiede spesa.
 
 ## Prossimi passi
-1. ~~Security review indipendente di M1~~ fatta; backlog F-12/F-13/F-17/F-18 da pianificare (M2 e M7).
-2. Verificare il primo run della CI su GitHub e correggere eventuali differenze d'ambiente.
-3. ~~Frontend minimale~~ fatto. Aggiungere gli E2E alla CI (servizio Postgres, API e Next dev).
-4. Mantenere `docs/traceability.csv` (creata il 2026-12-05) a ogni chiusura di milestone.
-5. ~~Chiusura M1~~ approvata; M2 in corso.
+1. Identità per (issuer, subject) e mappatura dei claim configurabile (ADR-015 §6), con review indipendente: non richiede spese.
+2. Proposta di avvio M3: persistenza di prospetti e analisi (tabelle con RLS e test di isolamento), API del motore, ingestione XBRL ed Excel con conferma umana.
+3. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
+4. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.
 
 ## Come riprendere
 1. `git checkout claude/forge-os-architecture-10fv8d && git pull`
@@ -116,3 +126,4 @@
 | 2026-12-05 | `fiscal_year_end` obbligatorio nell'API | approvato | Migrazione `0003` senza riscrittura dati |
 | 2026-12-05 | E2E nella CI GitHub | autorizzato | Stesso mandato |
 | 2026-12-05 | Autonomia su decisioni tecniche ordinarie e reversibili | concessa | Restano soggetti ad autorizzazione: spese, servizi a pagamento, deployment pubblici, dati reali, modifiche irreversibili, cambi strategici, software non verificabile, nuovi rischi di sicurezza significativi, operazioni esterne con responsabilità |
+| 2026-12-06 | Decisioni metodologiche `fs-1.1.0` (R-01, A-01, R-06, V-08, C-04) | prese in autonomia | Tecniche e reversibili; soggette a validazione professionale |

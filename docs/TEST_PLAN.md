@@ -53,19 +53,19 @@ Rinviati a M5 (richiedono il modulo di forecasting): debito a tasso variabile e 
 
 | ID | Test | Criterio |
 |---|---|---|
-| FE-01 | Ogni ID su GD-01…GD-11 | Stesso stato e scarto ≤ 1e-9 dal riferimento indipendente (FORMULAS §12) — ✅ M2 |
-| FE-02 | CIN = PN + PFN (funzionale) | Property-based su bilanci generati — ✅ M2 (`tests/finance/unit/test_properties.py`) |
+| FE-01 | Ogni ID su GD-01…GD-16 | Stesso stato e scarto ≤ 1e-9 dal riferimento indipendente (FORMULAS §12) — ✅ M2, `fs-1.1.0` |
+| FE-02 | CIN = PN + quasi-equity + PFN (funzionale, `fs-1.1.0`) | Property-based su bilanci generati, anche sul precedente — ✅ M2 (`tests/finance/unit/test_properties.py`) |
 | FE-03 | Δ disponibilità liquide = A + B + C (rendiconto) | Property-based — ✅ M2 |
-| FE-04 | Somma figli = padre su tutto il piano canonico | Property-based |
-| FE-05 | Denominatore zero/negativo | `not_computable`/`warning` con motivazione, mai eccezione non gestita |
-| FE-06 | Input mancante | `not_computable`, mai valore di default silenzioso |
-| FE-07 | Determinismo | 1.000 esecuzioni ripetute → output identico (hash) |
+| FE-04 | Somma figli = padre su tutto il piano canonico | Property-based — 🟡 M2: verificato a runtime da V-01/V-02 e da `test_resolve.py`; struttura del piano verificata contro la legge da `test_chart_civil_code.py`; manca una property dedicata |
+| FE-05 | Denominatore zero/negativo | `not_computable`/`warning` con motivazione, mai eccezione non gestita — ✅ M2 (`test_indicators.py`, `test_properties.py::test_no_arithmetic_error_within_contract_bounds`) |
+| FE-06 | Input mancante | `not_computable`, mai valore di default silenzioso — ✅ M2 (`test_indicators.py`, golden GD-07/GD-14) |
+| FE-07 | Determinismo | 1.000 esecuzioni ripetute → output identico (hash) — ✅ M2 in forma property-based (`test_properties.py::test_deterministic`, `test_analysis.py::test_deterministic_and_inputs_untouched`) |
 | FE-08 | Assenza di `float` | Analisi statica + test che rifiuta `float` in input — ✅ M2 (`test_purity.py`, `Statement.__post_init__`, contratto import-linter) |
 | FE-09 | Piani di ammortamento | Uguali al riferimento al centesimo; residuo finale = 0 |
 | FE-10 | Forecast a tre prospetti | SP quadrato in ogni mese di ogni scenario |
 | FE-11 | Stress test | Monotonicità attesa (es. DSO ↑ → cassa minima ↓ o =) |
-| FE-12 | Lineage | Ogni `metric_value` raggiunge almeno un `source_ref` documentale o un'ipotesi dichiarata |
-| FE-13 | Versioning | Cambiare una formula senza bump di `formula_set` fa fallire la CI (hash del sorgente) |
+| FE-12 | Lineage | Ogni `metric_value` raggiunge almeno un `source_ref` documentale o un'ipotesi dichiarata — 🟡 M2: lineage in memoria completo (input, `param:*`); la persistenza e il collegamento ai documenti arrivano con M3 |
+| FE-13 | Versioning | Cambiare una formula senza bump di `formula_set` fa fallire la CI (hash del sorgente) — ✅ M2 (`FINGERPRINTS.json`, `test_fingerprint.py`) |
 
 ## 4. Test di isolamento tenant (bloccanti)
 

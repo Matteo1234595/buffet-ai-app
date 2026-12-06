@@ -5,10 +5,15 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 ## [Non rilasciato] — M2 Financial Engine (in corso)
 
 ### Aggiunto
-- Contratto del motore `fs-1.0.0`:
-  - piano dei conti canonico secondo il codice civile (art. 2424, 2425, 2435-bis, 2435-ter) in `finance/engine/chart.py`;
-  - tipi del motore in `finance/engine/model.py`;
-  - specifica normativa in `docs/FORMULAS_fs-1.0.0.md`.
+- Motore finanziario `fs-1.1.0` (`backend/src/forge/finance/engine/`), libreria pura in `Decimal`:
+  - piano dei conti canonico secondo il codice civile (art. 2424, 2425, 2435-bis, 2435-ter);
+  - validazioni V-01…V-09, riclassificazioni, rendiconto finanziario indiretto con quadratura esatta;
+  - 72 indicatori con metadati, varianti dichiarate e lineage di ogni input e parametro;
+  - nuovo aggregato `QUASI_EQUITY` (finanziamenti soci con clausola di postergazione dichiarata) e identità CIN = PN + quasi-equity + PFN;
+  - limiti di dominio sugli input (importi < 10^18 con al più 2 decimali, tassi |r| ≤ 10), indipendenti dal contesto decimale del chiamante;
+  - impronta del formula set (`FINGERPRINTS.json`, FE-13): un cambio di codice del motore senza nuova versione fa fallire i test.
+- Specifica normativa `docs/FORMULAS_fs-1.1.0.md`. La versione `fs-1.0.0` non è mai stata rilasciata: la review indipendente ha portato direttamente a `fs-1.1.0`.
+- Test indipendenti: implementazione di riferimento in `Fraction`, golden dataset GD-01…GD-16, verifica autonoma del piano dei conti contro il codice civile, property test fino a 1e17.
 - Contratto import-linter: il motore non può importare `platform`, `api`, librerie di I/O, rete, tempo o casualità.
 - Job `e2e` nella CI GitHub, con stack completo sul runner (Postgres, API, Next) e Playwright.
 
@@ -18,7 +23,15 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
   - service;
   - database, con la migrazione `0003` (dati esistenti invariati).
 
+- Durata massima dei token OIDC configurabile (`FORGE_OIDC_MAX_TOKEN_LIFETIME`, default 3600 s), finding F-17.
+- Migrazione `0004`: vincolo sul database che accetta solo date di chiusura esercizio valide, con la stessa regola dell'API.
+
+### Sicurezza
+- Corretto F-18: la PATCH di un'azienda nega l'accesso fuori dalla transazione, senza effetti parziali.
+- Security review indipendente del motore: `docs/security-reviews/M2-engine-2026-12-06.md` (R-01…R-16, esito "approvare con correzioni"); correzioni integrate in `fs-1.1.0`.
+
 ### Documentazione
+- `docs/adr/ADR-015-identity-provider.md` (proposta): analisi comparativa degli IdP per D-08.
 - `ROADMAP` v0.2: estensioni del mandato (Intelligence Engine, Forecasting, Valuation, Digital Twin, design system, packaging B2B).
 - `FINANCIAL_ENGINE` v0.2: gerarchia dei documenti, metodologie, OIC vs IFRS.
 - `SKILLS_MAP` v0.2: risorse verificate e organizzazione del team di agenti.

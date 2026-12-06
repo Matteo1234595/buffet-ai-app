@@ -61,19 +61,19 @@ M8                                  ████████████
 ### M2 — Financial Engine Core
 **Deliverable**
 - Piano canonico (schema civilistico ordinario/abbreviato/micro).
-- Validazioni V-01…V-08.
+- Validazioni V-01…V-09.
 - Riclassificazioni SP finanziario/funzionale, CE a valore aggiunto.
-- Indicatori `fs-1.0.0` (redditività, liquidità, solidità, PFN varianti, EBITDA varianti, ICR).
+- Indicatori `fs-1.1.0` (redditività, liquidità, solidità, PFN varianti, EBITDA varianti, ICR).
 - Rendiconto finanziario indiretto con quadratura di cassa.
 - Lineage per ogni valore.
 - Golden dataset sintetici (≥ 10 aziende fittizie: manifatturiera, commerciale, servizi, start-up in perdita, PN negativo, abbreviato, micro, esercizio < 12 mesi).
 
 **Exit criteria**
-- [ ] 100% golden test verdi; risultati attesi calcolati indipendentemente (foglio di riferimento revisionato).
-- [ ] Copertura ≥ 95% sul modulo `finance.engine`.
-- [ ] Property-based test sulle identità contabili (CIN = PN + PFN; Δ cassa = A+B+C).
-- [ ] Nessun `float` nel modulo (check automatico).
-- [ ] Revisione esterna delle definizioni avviata (FINANCIAL_ENGINE §10).
+- [ ] 100% golden test verdi; risultati attesi calcolati indipendentemente (foglio di riferimento revisionato). *Stato 2026-12-06: verdi su GD-01…GD-16 con riferimento indipendente in `Fraction`; manca la revisione professionale del riferimento.*
+- [x] Copertura ≥ 95% sul modulo `finance.engine` (99%).
+- [x] Property-based test sulle identità contabili (CIN = PN + quasi-equity + PFN da `fs-1.1.0`; Δ cassa = A+B+C).
+- [x] Nessun `float` nel modulo (check automatico).
+- [ ] Revisione esterna delle definizioni avviata (FINANCIAL_ENGINE §10). *Richiede l'incarico a un professionista: autorizzazione di spesa del fondatore.*
 
 ### M3 — Ingestione XBRL ed Excel
 **Deliverable**: parser XBRL (tassonomia PCI, versione vigente da verificare), template Excel Forge, flusso stati documento, report anomalie, conferma utente con snapshot immutabile, UI di revisione.
@@ -136,7 +136,7 @@ M8                                  ████████████
 Il mandato "Autorizzazione esecutiva e sviluppo avanzato" amplia il perimetro. Ogni modulo segue le stesse regole del motore: dati storici separati dalle ipotesi, nessun valore inventato, varianti dichiarate, test e documentazione prima della chiusura.
 
 ### M2 — estensione del perimetro indicatori
-fs-1.0.0 include, oltre all'elenco originario: ROIC, NOPAT, EBIT e net margin, cash conversion, cash ratio, CCN, cash runway (burn storico), D/A, DSCR (storico, bancario semplificato; prospettico rinviato a M5), WACC (parametri dichiarati), EVA, FCFF, FCFE, spread ROIC–WACC, rotazione del capitale circolante, produttività del costo del personale. Specifica normativa: `docs/FORMULAS_fs-1.1.0.md`.
+fs-1.1.0 include, oltre all'elenco originario: ROIC, NOPAT, EBIT e net margin, cash conversion, cash ratio, CCN, cash runway (burn storico), D/A, DSCR (storico, bancario semplificato; prospettico rinviato a M5), WACC (parametri dichiarati), EVA, FCFF, FCFE, spread ROIC–WACC, rotazione del capitale circolante, produttività del costo del personale. Specifica normativa: `docs/FORMULAS_fs-1.1.0.md`.
 
 Ingestione progressiva (M3/M4): PDF, XBRL, Excel/CSV; normalizzazione, validazione, riconciliazione, lineage e revisione manuale. Un documento elaborato con successo non è per questo corretto: la conferma umana resta obbligatoria.
 
