@@ -4,7 +4,7 @@ Questo file è letto automaticamente da Claude Code. Le regole sono vincolanti p
 
 ## 1. Contesto
 - Progetto: **Forge OS**, SaaS B2B multi-tenant AI-native. Primo modulo: **Forge AI CFO**.
-- Documenti di riferimento: `MASTER_PLAN.md`, `RIPRESA.md` (leggere **sempre** all'inizio della sessione), `FORGE_STATUS.md`, `CHANGELOG.md`, `docs/*.md`. Per il motore finanziario la fonte normativa è `docs/FORMULAS_fs-1.0.0.md`.
+- Documenti di riferimento: `MASTER_PLAN.md`, `RIPRESA.md` (leggere **sempre** all'inizio della sessione), `FORGE_STATUS.md`, `CHANGELOG.md`, `docs/*.md`. Per il motore finanziario la fonte normativa è `docs/FORMULAS_fs-1.1.0.md`.
 - Stato: vedi `RIPRESA.md`. Non iniziare una milestone senza approvazione del fondatore registrata in RIPRESA.md.
 - Lingua: documentazione e UI in italiano; codice, identificatori, commit message in inglese.
 

@@ -136,7 +136,7 @@ M8                                  ████████████
 Il mandato "Autorizzazione esecutiva e sviluppo avanzato" amplia il perimetro. Ogni modulo segue le stesse regole del motore: dati storici separati dalle ipotesi, nessun valore inventato, varianti dichiarate, test e documentazione prima della chiusura.
 
 ### M2 — estensione del perimetro indicatori
-fs-1.0.0 include, oltre all'elenco originario: ROIC, NOPAT, EBIT e net margin, cash conversion, cash ratio, CCN, cash runway (burn storico), D/A, DSCR (storico, bancario semplificato; prospettico rinviato a M5), WACC (parametri dichiarati), EVA, FCFF, FCFE, spread ROIC–WACC, rotazione del capitale circolante, produttività del costo del personale. Specifica normativa: `docs/FORMULAS_fs-1.0.0.md`.
+fs-1.0.0 include, oltre all'elenco originario: ROIC, NOPAT, EBIT e net margin, cash conversion, cash ratio, CCN, cash runway (burn storico), D/A, DSCR (storico, bancario semplificato; prospettico rinviato a M5), WACC (parametri dichiarati), EVA, FCFF, FCFE, spread ROIC–WACC, rotazione del capitale circolante, produttività del costo del personale. Specifica normativa: `docs/FORMULAS_fs-1.1.0.md`.
 
 Ingestione progressiva (M3/M4): PDF, XBRL, Excel/CSV; normalizzazione, validazione, riconciliazione, lineage e revisione manuale. Un documento elaborato con successo non è per questo corretto: la conferma umana resta obbligatoria.
 

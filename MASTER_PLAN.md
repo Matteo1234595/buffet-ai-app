@@ -35,7 +35,7 @@
 | RIPRESA.md | Stato di avanzamento e istruzioni di ripresa sessione | `/` |
 | FORGE_STATUS.md | Stato operativo: milestone, funzionalità reali, test, debito tecnico, rischi, costi, prontezza commerciale | `/` |
 | CHANGELOG.md | Registro delle modifiche per milestone e formula set | `/` |
-| FORMULAS_fs-1.0.0.md | Specifica normativa del motore finanziario | `docs/` |
+| FORMULAS_fs-1.1.0.md | Specifica normativa del motore finanziario | `docs/` |
 | PRODUCT_SPEC.md | Requisiti funzionali e non funzionali, concorrenza, personas | `docs/` |
 | ARCHITECTURE.md | Architettura, componenti, agenti, ADR | `docs/` |
 | DATABASE_SCHEMA.md | Modello dati, RLS, isolamento tenant | `docs/` |

@@ -120,7 +120,7 @@ Struttura proposta di ruoli (implementabili come subagent `.claude/agents/*.md` 
 ### 6.1 Organizzazione applicata in M2
 | Ruolo | Agente | Vincoli di indipendenza |
 |---|---|---|
-| CTO / Orchestrator | sessione principale | Definisce il contratto (`chart.py`, `model.py`, `FORMULAS_fs-1.0.0.md`), integra, esegue i gate, committa |
+| CTO / Orchestrator | sessione principale | Definisce il contratto (`chart.py`, `model.py`, `FORMULAS_fs-1.1.0.md`), integra, esegue i gate, committa |
 | Financial Engine Engineer | subagent | Non legge i golden test né l'implementazione di riferimento |
 | Test Engineer | subagent | Legge solo il contratto e la specifica; scrive un'implementazione di riferimento con `Fraction` (aritmetica diversa da quella del motore) e i golden dataset |
 | Security Architect (ricerca) | subagent | Solo ricerca e un file ADR; nessuna registrazione a servizi |

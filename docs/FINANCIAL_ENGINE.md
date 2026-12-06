@@ -2,11 +2,11 @@
 
 | Versione | 0.2 (M2 in corso) | Data | 2026-12-05 |
 |---|---|---|---|
-| Formula set iniziale | `fs-1.0.0` — specifica normativa in [`FORMULAS_fs-1.0.0.md`](FORMULAS_fs-1.0.0.md) | Owner | Financial Engine module |
+| Formula set iniziale | `fs-1.0.0` — specifica normativa in [`FORMULAS_fs-1.1.0.md`](FORMULAS_fs-1.1.0.md) | Owner | Financial Engine module |
 
 Convenzione: **[F]** fatto · **[I]** ipotesi · **[O]** opinione. Tutte le definizioni vanno validate da un revisore/dottore commercialista prima del rilascio commerciale (vedi §10).
 
-**Gerarchia dei documenti.** Questo documento descrive principi, metodologie e motivazioni. Le formule esatte, le condizioni di `not_computable`, le varianti e gli ID degli indicatori di fs-1.0.0 sono in `FORMULAS_fs-1.0.0.md`, che prevale in caso di differenza. Il codice (`backend/src/forge/finance/engine/`) implementa quella specifica; un'implementazione di riferimento indipendente la verifica sui golden dataset (TEST_PLAN §3).
+**Gerarchia dei documenti.** Questo documento descrive principi, metodologie e motivazioni. Le formule esatte, le condizioni di `not_computable`, le varianti e gli ID degli indicatori di fs-1.0.0 sono in `FORMULAS_fs-1.1.0.md`, che prevale in caso di differenza. Il codice (`backend/src/forge/finance/engine/`) implementa quella specifica; un'implementazione di riferimento indipendente la verifica sui golden dataset (TEST_PLAN §3).
 
 **Metodologie e convenzioni (sintesi).**
 - Segni: le voci sono memorizzate come esposte negli schemi civilistici (costi positivi); l'aritmetica è nei pesi del piano canonico (`chart.py`). PFN positiva = indebitamento netto.
@@ -124,7 +124,7 @@ Richiede la classificazione dei costi in fissi/variabili, non desumibile dal bil
 
 ## 5. Indicatori — definizioni `fs-1.0.0`
 
-> Elenco storico della v0.1. L'elenco completo e normativo (incluse le estensioni del mandato 2026-12-05: ROIC, NOPAT, margini, cash ratio, cash runway, D/A, WACC, EVA, FCFF, FCFE, spread ROIC–WACC, produttività) è in `FORMULAS_fs-1.0.0.md` §8. In particolare PFN_PN è stato rinominato `PFN_EQUITY`.
+> Elenco storico della v0.1. L'elenco completo e normativo (incluse le estensioni del mandato 2026-12-05: ROIC, NOPAT, margini, cash ratio, cash runway, D/A, WACC, EVA, FCFF, FCFE, spread ROIC–WACC, produttività) è in `FORMULAS_fs-1.1.0.md` §8. In particolare PFN_PN è stato rinominato `PFN_EQUITY`.
 
 Notazione: medie = (valore inizio + valore fine)/2 quando sono disponibili due esercizi, altrimenti valore di fine esercizio (variante dichiarata). Giorni anno = 365.
 
