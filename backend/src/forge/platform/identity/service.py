@@ -23,12 +23,32 @@ class Membership:
     role: Role
 
 
-def upsert_user(conn: Connection, claims: VerifiedClaims) -> UUID:
+@dataclass(frozen=True)
+class ProvisionedUser:
+    user_id: UUID
+    created: bool
+
+
+def upsert_user(conn: Connection, claims: VerifiedClaims) -> ProvisionedUser:
+    """Return the user bound to the identity (issuer, subject), creating it on first login.
+
+    The identity is never linked to an existing user by email or by subject alone
+    (ADR-015 §6.3 and §6.5): a new (issuer, subject) pair always gets a new user.
+    ``created`` is true when the database used the fresh id, i.e. on the first login.
+    """
+    new_id = uuid7()
     user_id = conn.execute(
-        text("SELECT forge_upsert_user(:id, :sub, :email, :name)"),
-        {"id": uuid7(), "sub": claims.subject, "email": claims.email, "name": claims.name},
+        text("SELECT forge_upsert_user(:id, :iss, :sub, :email, :name)"),
+        {
+            "id": new_id,
+            "iss": claims.issuer,
+            "sub": claims.subject,
+            "email": claims.email,
+            "name": claims.name,
+        },
     ).scalar_one()
-    return UUID(str(user_id))
+    resolved = UUID(str(user_id))
+    return ProvisionedUser(user_id=resolved, created=resolved == new_id)
 
 
 def list_memberships(conn: Connection) -> list[Membership]:

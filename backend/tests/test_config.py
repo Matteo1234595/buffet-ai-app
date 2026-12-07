@@ -2,9 +2,21 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
+from forge.api.app import build_claim_mapping
 from forge.config import ConfigError, Environment, Settings
+
+
+@pytest.fixture(autouse=True)
+def _clean_forge_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests start from an empty FORGE_* environment, whatever the developer's shell
+    or ``.env`` exports (the Makefile exports every variable of ``.env``)."""
+    for name in list(os.environ):
+        if name.startswith("FORGE_"):
+            monkeypatch.delenv(name)
 
 
 def _settings(**overrides: object) -> Settings:
@@ -82,3 +94,43 @@ def test_from_env_parses(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("FORGE_ENV", "prod")
     with pytest.raises(ConfigError):
         Settings.from_env()
+
+
+def test_claim_mapping_defaults_match_previous_behaviour() -> None:
+    mapping = build_claim_mapping(_settings())
+    assert (mapping.mfa_claim, mapping.mfa_values, mapping.acr_values) == ("amr", ("mfa",), ())
+    assert (mapping.email_claim, mapping.name_claim) == ("email", "name")
+
+
+def test_claim_mapping_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FORGE_ENV", "production")
+    monkeypatch.setenv("FORGE_DATABASE_URL", "postgresql+psycopg://u@h/db")
+    monkeypatch.setenv("FORGE_OIDC_ISSUER", "https://idp.example/")
+    monkeypatch.setenv("FORGE_OIDC_AUDIENCE", "forge")
+    monkeypatch.setenv("FORGE_OIDC_JWKS_URL", "https://idp.example/jwks")
+    monkeypatch.setenv("FORGE_OIDC_MFA_CLAIM", "https://forge.example/mfa")
+    monkeypatch.setenv("FORGE_MFA_AMR_VALUES", "otp,hwk")
+    monkeypatch.setenv("FORGE_OIDC_ACR_VALUES", "gold, platinum")
+    monkeypatch.setenv("FORGE_OIDC_EMAIL_CLAIM", "upn")
+    monkeypatch.setenv("FORGE_OIDC_NAME_CLAIM", "preferred_username")
+    mapping = build_claim_mapping(Settings.from_env())
+    assert mapping.mfa_claim == "https://forge.example/mfa"
+    assert mapping.mfa_values == ("otp", "hwk")
+    assert mapping.acr_values == ("gold", "platinum")
+    assert (mapping.email_claim, mapping.name_claim) == ("upn", "preferred_username")
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"oidc_mfa_claim": "sub"},
+        {"oidc_email_claim": "iss"},
+        {"oidc_name_claim": "acr"},
+        {"oidc_mfa_claim": " amr"},
+        {"oidc_mfa_claim": "x" * 256},
+        {"oidc_acr_values": ("",)},
+    ],
+)
+def test_unsafe_claim_mapping_refused(overrides: dict[str, object]) -> None:
+    with pytest.raises(ConfigError, match="claim mapping"):
+        build_claim_mapping(_settings(**overrides))

@@ -17,8 +17,10 @@ class PermissionDeniedError(Exception):
 @dataclass(frozen=True)
 class Principal:
     user_id: UUID
+    issuer: str
     subject: str
-    amr: tuple[str, ...]
+    # Multi-factor authentication asserted by the token, per the IdP claim mapping.
+    mfa: bool
 
 
 @dataclass(frozen=True)

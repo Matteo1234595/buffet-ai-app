@@ -16,6 +16,8 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 - Test indipendenti: implementazione di riferimento in `Fraction`, golden dataset GD-01…GD-16, verifica autonoma del piano dei conti contro il codice civile, property test fino a 1e17.
 - Contratto import-linter: il motore non può importare `platform`, `api`, librerie di I/O, rete, tempo o casualità.
 - Job `e2e` nella CI GitHub, con stack completo sul runner (Postgres, API, Next) e Playwright.
+- Identità utente per (issuer, subject) (ADR-015 §6.3, chiude TD-02): migrazione `0005` con la tabella `app_user_identity` (RLS forzata, nessun accesso dal runtime), `forge_upsert_user` con `p_issuer` e backfill degli utenti esistenti con la variabile dedicata `FORGE_MIGRATION_BACKFILL_ISSUER` (URL `https://` esatto, obbligatoria solo se esistono utenti). Evento `security.identity_created` sul logger `forge.security` a ogni nuova identità. Una coppia nuova crea sempre un utente nuovo: nessun collegamento per email o per solo subject.
+- Mappatura dei claim configurabile per IdP (ADR-015 §6.2): `FORGE_OIDC_MFA_CLAIM`, `FORGE_OIDC_ACR_VALUES`, `FORGE_OIDC_EMAIL_CLAIM`, `FORGE_OIDC_NAME_CLAIM`, insieme a `FORGE_MFA_AMR_VALUES`. I default riproducono il comportamento precedente.
 
 ### Modificato
 - `fiscal_year_end` obbligatorio in creazione di un'azienda. Rimosso il default implicito del 31 dicembre da:
@@ -25,9 +27,14 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 
 - Durata massima dei token OIDC configurabile (`FORGE_OIDC_MAX_TOKEN_LIFETIME`, default 3600 s), finding F-17.
 - Migrazione `0004`: vincolo sul database che accetta solo date di chiusura esercizio valide, con la stessa regola dell'API.
+- `app_user.idp_subject` deprecato (0005): non più scritto né univoco; sarà rimosso in una migrazione successiva.
+- Email e nome dell'utente vengono scartati se il claim non è una stringa o supera 320/200 caratteri.
+- `tests/test_config.py` non dipende più dalle variabili `FORGE_*` dell'ambiente (prima falliva se `.env` impostava una chiave statica).
 
 ### Sicurezza
 - Corretto F-18: la PATCH di un'azienda nega l'accesso fuori dalla transazione, senza effetti parziali.
+- Security review indipendente dell'identità: `docs/security-reviews/M2-identity-2026-12-07.md` (I-01…I-08, esito "approvare con correzioni"): corretti I-01…I-04, I-07, I-08; I-05 e I-06 documentati.
+- Test generico: ogni tabella di `public` ha RLS abilitata e forzata, non solo quelle con `tenant_id`.
 - Security review indipendente del motore: `docs/security-reviews/M2-engine-2026-12-06.md` (R-01…R-16, esito "approvare con correzioni"); correzioni integrate in `fs-1.1.0`.
 
 ### Documentazione

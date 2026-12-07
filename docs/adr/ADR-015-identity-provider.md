@@ -13,7 +13,7 @@
 
 ## 1. Contesto e requisiti pesati
 
-Stato attuale [F, codice]: il backend verifica access token OIDC via JWKS (`FORGE_OIDC_ISSUER`, `FORGE_OIDC_AUDIENCE`, `FORGE_OIDC_JWKS_URL`; solo RS256/ES256; durata massima 1 h) e richiede l'MFA leggendo il claim `amr` (`FORGE_MFA_AMR_VALUES`). Il tenant attivo arriva dall'header `X-Forge-Tenant`, verificato sulle membership (ADR-013): l'IdP **non** deve emettere claim di tenant. Il frontend usa `oidc-client-ts` (Authorization Code + PKCE). `app_user` è indicizzata solo per `idp_subject` UNIQUE (migrazione `0001_core_platform`), senza issuer.
+Stato attuale [F, codice]: il backend verifica access token OIDC via JWKS (`FORGE_OIDC_ISSUER`, `FORGE_OIDC_AUDIENCE`, `FORGE_OIDC_JWKS_URL`; solo RS256/ES256; durata massima 1 h) e richiede l'MFA leggendo il claim `amr` (`FORGE_MFA_AMR_VALUES`). Il tenant attivo arriva dall'header `X-Forge-Tenant`, verificato sulle membership (ADR-013): l'IdP **non** deve emettere claim di tenant. Il frontend usa `oidc-client-ts` (Authorization Code + PKCE). `app_user` è indicizzata solo per `idp_subject` UNIQUE (migrazione `0001_core_platform`), senza issuer. **Aggiornamento 2026-12-07:** §6.2 e §6.3 sono implementati (migrazione `0005`, `ClaimMapping`); vedi la nota di stato in §6.
 
 | # | Requisito | Peso | Note |
 |---|---|---|---|
@@ -102,6 +102,11 @@ Calcoli comuni:
 - Mitigazione: preferire IdP open source, il cui DB resta leggibile anche dopo l'uscita.
 
 ## 6. Architettura a basso lock-in (vincolante a prescindere dal fornitore)
+
+> **Stato di attuazione (2026-12-07).** Indipendente dalla scelta del fornitore, quindi realizzato senza attendere l'approvazione di questo ADR:
+> - §6.2 mappatura dei claim: **implementata** (`forge.platform.identity.tokens.ClaimMapping`; variabili `FORGE_OIDC_MFA_CLAIM`, `FORGE_MFA_AMR_VALUES`, `FORGE_OIDC_ACR_VALUES`, `FORGE_OIDC_EMAIL_CLAIM`, `FORGE_OIDC_NAME_CLAIM`). I test usano token sintetici con la forma dei claim di ciascun candidato; il test di contratto con un IdP reale resta da fare (D-08) e deve verificare anche che (a) una richiesta con `acr_values` alto e sola password non produca quell'`acr` nel token e (b) `amr`/`acr` restino corretti dopo il refresh (review I-05). `amr` è accettato solo come array (RFC 8176); un claim con namespace può essere anche una stringa. Il claim MFA non può essere un claim di profilo OIDC e `pwd`, `pin`, `kba` non valgono come MFA (review I-03, I-04).
+> - §6.3 identità = (issuer, subject): **implementata** con la migrazione `0005` (tabella `app_user_identity`, `forge_upsert_user(p_new_id, p_issuer, p_subject, p_email, p_name)`, backfill con la variabile dedicata `FORGE_MIGRATION_BACKFILL_ISSUER`, mai con l'issuer di runtime). `app_user.idp_subject` è deprecato (non più scritto né univoco) e sarà rimosso in una migrazione successiva. Security review: `docs/security-reviews/M2-identity-2026-12-07.md`.
+> - §6.4 più issuer e §6.5 cambio di IdP: **da fare**. Oggi la configurazione ammette un solo issuer.
 
 1. **Il backend conosce solo OIDC.** Discovery (`/.well-known/openid-configuration`), JWKS, `iss`, `aud` e una **mappatura dei claim** configurabile. Nessun SDK dell'IdP nel backend né nel frontend: `oidc-client-ts` resta generico. Nessuna chiamata all'API di gestione dell'IdP nel percorso delle richieste.
 2. **Mappatura dei claim** (modifica proposta alla configurazione, oggi c'è solo `FORGE_MFA_AMR_VALUES`):

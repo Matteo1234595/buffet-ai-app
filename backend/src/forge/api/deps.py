@@ -55,8 +55,15 @@ def get_principal(
         security_log.warning("token rejected", extra={"event": "security.token_rejected"})
         raise HTTPException(status_code=401, detail="Token non valido") from exc
     with system_transaction(engine) as conn:
-        user_id = upsert_user(conn, claims)
-    return Principal(user_id=user_id, subject=claims.subject, amr=claims.amr)
+        provisioned = upsert_user(conn, claims)
+    user_id = provisioned.user_id
+    if provisioned.created:
+        # A burst of these after a deploy reveals an issuer mismatch (review I-08).
+        security_log.warning(
+            "identity created",
+            extra={"event": "security.identity_created", "user_id": str(user_id)},
+        )
+    return Principal(user_id=user_id, issuer=claims.issuer, subject=claims.subject, mfa=claims.mfa)
 
 
 PrincipalDep = Annotated[Principal, Depends(get_principal)]
@@ -85,7 +92,7 @@ def get_tenant_context(
     if (
         settings.require_mfa_for_admin
         and membership.role in ROLES_REQUIRING_MFA
-        and not set(principal.amr) & set(settings.mfa_amr_values)
+        and not principal.mfa
     ):
         _security_event("security.mfa_required", principal, tenant_id)
         raise HTTPException(

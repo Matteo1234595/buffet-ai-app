@@ -15,6 +15,7 @@ from forge.api.routes import audit, entities, health, me, tenants
 from forge.config import ConfigError, Environment, Settings
 from forge.platform.db import make_engine
 from forge.platform.identity.tokens import (
+    ClaimMapping,
     JwksTokenVerifier,
     StaticKeyTokenVerifier,
     TokenVerifier,
@@ -29,7 +30,21 @@ from forge.platform.observability.logging import configure_logging
 access_log = logging.getLogger("forge.access")
 
 
+def build_claim_mapping(settings: Settings) -> ClaimMapping:
+    try:
+        return ClaimMapping(
+            mfa_claim=settings.oidc_mfa_claim,
+            mfa_values=settings.mfa_amr_values,
+            acr_values=settings.oidc_acr_values,
+            email_claim=settings.oidc_email_claim,
+            name_claim=settings.oidc_name_claim,
+        )
+    except ValueError as exc:
+        raise ConfigError(f"Invalid OIDC claim mapping: {exc}") from exc
+
+
 def build_verifier(settings: Settings) -> TokenVerifier:
+    mapping = build_claim_mapping(settings)
     if settings.oidc_jwks_url:
         return JwksTokenVerifier(
             settings.oidc_jwks_url,
@@ -37,6 +52,7 @@ def build_verifier(settings: Settings) -> TokenVerifier:
             settings.oidc_audience,
             settings.oidc_algorithms,
             max_lifetime_seconds=settings.oidc_max_token_lifetime_seconds,
+            claim_mapping=mapping,
         )
     if settings.oidc_static_public_key_file is None:  # pragma: no cover - Settings guarantees it
         raise ConfigError("No OIDC key source configured")
@@ -46,6 +62,7 @@ def build_verifier(settings: Settings) -> TokenVerifier:
         settings.oidc_audience,
         settings.oidc_algorithms,
         max_lifetime_seconds=settings.oidc_max_token_lifetime_seconds,
+        claim_mapping=mapping,
     )
 
 

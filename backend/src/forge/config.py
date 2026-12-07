@@ -70,6 +70,11 @@ class Settings:
     oidc_max_token_lifetime_seconds: int = 3600
     require_mfa_for_admin: bool = True
     mfa_amr_values: tuple[str, ...] = ("mfa",)
+    # Claim mapping (ADR-015 §6.2): names of the claims as emitted by the configured IdP.
+    oidc_mfa_claim: str = "amr"
+    oidc_acr_values: tuple[str, ...] = ()
+    oidc_email_claim: str = "email"
+    oidc_name_claim: str = "name"
     cors_allowed_origins: tuple[str, ...] = field(default_factory=tuple)
 
     def __post_init__(self) -> None:
@@ -104,5 +109,9 @@ class Settings:
             require_mfa_for_admin=_bool("FORGE_REQUIRE_MFA_FOR_ADMIN", True),
             # RFC 8176: only "mfa" asserts multiple factors; hwk/swk/otp can be single (F-09).
             mfa_amr_values=_csv("FORGE_MFA_AMR_VALUES", "mfa"),
+            oidc_mfa_claim=_optional("FORGE_OIDC_MFA_CLAIM") or "amr",
+            oidc_acr_values=_csv("FORGE_OIDC_ACR_VALUES", ""),
+            oidc_email_claim=_optional("FORGE_OIDC_EMAIL_CLAIM") or "email",
+            oidc_name_claim=_optional("FORGE_OIDC_NAME_CLAIM") or "name",
             cors_allowed_origins=_csv("FORGE_CORS_ALLOWED_ORIGINS", ""),
         )

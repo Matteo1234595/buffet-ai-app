@@ -46,17 +46,18 @@ Regole:
 4. Job asincroni: il `tenant_id` è nel payload del job e viene impostato allo stesso modo prima di ogni operazione.
 5. Test CI obbligatori: per ogni tabella con `tenant_id`, verifica che (a) RLS sia abilitata e forzata, (b) un tenant B non legga/scriva righe del tenant A, (c) query senza `app.tenant_id` falliscano. Vedi TEST_PLAN §4.
 6. Anche la tabella `tenant` ha RLS forzata (`id = app.tenant_id`). `app_user` non ha `tenant_id`: la policy `self_or_same_tenant` (solo SELECT) mostra l'utente stesso e gli utenti con membership nel tenant corrente. INSERT e UPDATE passano esclusivamente da `forge_upsert_user`.
+7. `app_user_identity` (0005) non ha `tenant_id` e non è leggibile dal runtime: RLS abilitata e forzata **senza policy** e nessun grant a `forge_app` o `forge_worker`. Solo `forge_upsert_user` (owner `forge_definer`) la legge e la scrive.
 
 ### 2.1 Funzioni SECURITY DEFINER (M1)
 Possedute da `forge_definer`, con `SET search_path = public, pg_temp` ed `EXECUTE` revocato a `PUBLIC`. Dalla migrazione 0002, `ALTER DEFAULT PRIVILEGES` revoca EXECUTE a PUBLIC anche per tutte le funzioni future.
 
 | Funzione | Scopo | Perché serve attraversare la RLS |
 |---|---|---|
-| `forge_upsert_user(p_new_id, p_subject, p_email, p_name) → uuid` | Provisioning e aggiornamento dell'utente al login; aggiorna `last_seen_at` | Al login non esiste ancora un tenant attivo |
+| `forge_upsert_user(p_new_id, p_issuer, p_subject, p_email, p_name) → uuid` (0005; sostituisce la versione senza issuer) | Provisioning e aggiornamento dell'utente al login per l'identità (issuer, subject); aggiorna `last_seen_at`. Una coppia nuova crea **sempre** un utente nuovo: nessun collegamento per email o per solo subject (ADR-015 §6.5) | Al login non esiste ancora un tenant attivo |
 | `forge_current_user_memberships() → (tenant_id, tenant_name, role)` (0002; sostituisce `forge_user_memberships(uuid)`) | Membership attive e non scadute dell'utente legato ad `app.user_id`, solo su tenant `active`. Eseguibile da `forge_app` | Serve a scegliere e verificare il tenant attivo |
 | `forge_claim_job(p_worker, p_kinds[]) → (id, tenant_id, kind, payload, attempts)` | Claim atomico con `FOR UPDATE SKIP LOCKED`. Eseguibile **solo** da `forge_worker` (0002) | Il worker serve tutti i tenant; il job viene poi elaborato in `tenant_transaction` del suo tenant (ISO-06) |
 
-Grant di `forge_app` per tabella: `tenant` SIU · `app_user` S · `app_user_membership` SIUD · `entity` SIU · `entity_membership` SIUD · `audit_event` **SI** · `job` SIU.
+Grant di `forge_app` per tabella: `tenant` SIU · `app_user` S · `app_user_identity` nessuno · `app_user_membership` SIUD · `entity` SIU · `entity_membership` SIUD · `audit_event` **SI** · `job` SIU.
 
 ## 3. Diagramma entità-relazioni (sintesi)
 
@@ -96,10 +97,20 @@ Globali: formula_set ─< formula_definition;  canonical_account;  taxonomy_conc
 | Colonna | Tipo | Note |
 |---|---|---|
 | id | uuid PK | |
-| idp_subject | text UNIQUE | `sub` dell'IdP — nessuna password nel DB |
-| email | citext | Dato personale (GDPR) |
+| idp_subject | text NULL | **Deprecato** dalla 0005: non più scritto né univoco; rimosso in una migrazione successiva |
+| email | text | Dato personale (GDPR); dal claim configurato, max 320 caratteri. **Dato di visualizzazione non verificato** (nessun controllo di `email_verified`): mai usarlo per autorizzare o collegare identità (review I-06) |
 | display_name | text | |
 | created_at | timestamptz | |
+
+### `app_user_identity` (0005, ADR-015 §6.3)
+| Colonna | Tipo | Note |
+|---|---|---|
+| issuer | text, PK con `subject` | Issuer OIDC verificato (1–2048 caratteri) |
+| subject | text, PK con `issuer` | `sub` dell'IdP (1–255 caratteri) — nessuna password nel DB |
+| user_id | uuid FK → `app_user.id` | `DEFERRABLE INITIALLY DEFERRED`: la funzione rivendica l'identità prima di creare l'utente, così due primi login concorrenti non creano utenti duplicati |
+| created_at, last_seen_at | timestamptz | |
+
+`app_user.id` resta l'unica chiave usata da membership, audit e RLS: un cambio di IdP non tocca i dati di dominio.
 
 ### `app_user_membership`
 `(tenant_id, user_id, role, status, invited_by, created_at)` — PK `(tenant_id, user_id)`; `role ∈ {owner, admin, analyst, viewer, external_auditor}`; `expires_at` per auditor esterni.
