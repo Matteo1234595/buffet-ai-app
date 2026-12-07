@@ -2,6 +2,17 @@
 
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le versioni del prodotto saranno numerate dal primo rilascio in beta; fino ad allora le voci sono raggruppate per milestone. I cambi di formula seguono il versioning `formula_set` (FINANCIAL_ENGINE §1.5) e sono registrati anche qui.
 
+## [Non rilasciato] — M3 Ingestione XBRL/Excel (in corso)
+
+### Aggiunto (M3.1, 2026-12-07)
+- Migrazione `0006`: tabelle `fiscal_period`, `statement_snapshot`, `line_item_value`, `analysis_run`, `metric_value`, `validation_item`, tutte con `tenant_id`, RLS forzata e chiavi esterne composte su tenant ed entity. Snapshot, valori, analisi, risultati e validazioni sono immutabili: UPDATE, DELETE e TRUNCATE rifiutati da trigger.
+- Pacchetto `forge.finance.persistence`: snapshot versionati per esercizio, scritti solo se il motore non trova errori bloccanti; `content_hash` del contenuto canonico riverificato a ogni analisi; analisi registrate con parametri completi, formula set, digest e impronta dei sorgenti del motore, così da essere riproducibili. Il valore esatto di ogni indicatore è conservato come testo accanto alla forma `numeric(28,10)`.
+- API: `GET /api/v1/entities/{id}/snapshots`, `GET /api/v1/snapshots/{id}`, `POST`/`GET /api/v1/entities/{id}/analyses`, `GET /api/v1/analyses/{id}`, con audit `snapshot.create` e `analysis.create`. `POST /api/v1/entities/{id}/snapshots` (input JSON strutturato, `source_kind = manual`) esiste **solo** negli ambienti `development` e `test`.
+- Test: parità dei 16 golden dataset attraverso API e database, immutabilità anche per il superuser, riproducibilità, isolamento tenant sulle nuove tabelle (ISO-03/04/05).
+
+### Modificato
+- Un esercizio non è più vincolato al `fiscal_year_end` corrente dell'azienda (proposta M3 §5): si rifiuta invece la sovrapposizione con un altro periodo registrato.
+
 ## [Non rilasciato] — M2 Financial Engine (in corso)
 
 ### Aggiunto

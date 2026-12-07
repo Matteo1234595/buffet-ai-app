@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Engine
 
 from forge.api.errors import install_error_handlers, response_headers
-from forge.api.routes import audit, entities, health, me, tenants
+from forge.api.routes import audit, entities, finance, health, me, tenants
 from forge.config import ConfigError, Environment, Settings
 from forge.platform.db import make_engine
 from forge.platform.identity.tokens import (
@@ -119,8 +119,18 @@ def create_app(
         return response
 
     install_error_handlers(app)
-    for router in (health.router, me.router, tenants.router, entities.router, audit.router):
+    for router in (
+        health.router,
+        me.router,
+        tenants.router,
+        entities.router,
+        audit.router,
+        finance.router,
+    ):
         app.include_router(router)
+    if settings.environment in {Environment.DEVELOPMENT, Environment.TEST}:
+        # Structured statement input bypasses document ingestion (M3_PROPOSAL §11).
+        app.include_router(finance.manual_router)
     return app
 
 

@@ -6,19 +6,35 @@ parameter name makes this test fail until the parameter is mapped below.
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 from typing import Any
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
+from sqlalchemy.exc import DBAPIError
 
+from forge.platform.db import tenant_transaction
 from tests.conftest import add_member
 
 pytestmark = pytest.mark.isolation
 
+GD_01 = Path(__file__).parent / "finance" / "golden" / "datasets" / "GD-01.json"
+
+
+def _statement_body() -> dict[str, Any]:
+    current = json.loads(GD_01.read_text(encoding="utf-8"))["current"]
+    keys = ("period_start", "period_end", "schema", "complete", "values")
+    return {k: current[k] for k in keys}
+
+
 BODIES: dict[tuple[str, str], dict[str, Any]] = {
     ("PATCH", "/api/v1/entities/{entity_id}"): {"legal_name": "FORGE-TEST hacked"},
     ("PUT", "/api/v1/entities/{entity_id}/access/{user_id}"): {"access_level": "write"},
+    ("POST", "/api/v1/entities/{entity_id}/snapshots"): _statement_body(),
 }
 
 
@@ -28,7 +44,21 @@ def test_iso05_foreign_resources_are_not_found(client: TestClient, new_actor: An
     entity_a = alice.create_entity("FORGE-TEST Cliente A S.r.l.")
     alice_id = alice.user_id()
     bob.create_tenant("FORGE-TEST Studio B")
-    params = {"entity_id": entity_a, "user_id": alice_id}
+    snapshot_a = alice.request(
+        "POST", f"/api/v1/entities/{entity_a}/snapshots", json=_statement_body()
+    ).json()["id"]
+    analysis_a = alice.request(
+        "POST",
+        f"/api/v1/entities/{entity_a}/analyses",
+        json={"current_snapshot_id": snapshot_a},
+    ).json()["id"]
+    BODIES[("POST", "/api/v1/entities/{entity_id}/analyses")] = {"current_snapshot_id": snapshot_a}
+    params = {
+        "entity_id": entity_a,
+        "user_id": alice_id,
+        "snapshot_id": snapshot_a,
+        "analysis_id": analysis_a,
+    }
 
     exercised = 0
     paths = client.app.openapi()["paths"]  # type: ignore[attr-defined]
@@ -54,6 +84,10 @@ def test_iso05_foreign_resources_are_not_found(client: TestClient, new_actor: An
     resp = alice.request("GET", f"/api/v1/entities/{entity_a}")
     assert resp.status_code == 200
     assert resp.json()["legal_name"] == "FORGE-TEST Cliente A S.r.l."
+    snaps = alice.request("GET", f"/api/v1/entities/{entity_a}/snapshots").json()
+    assert [s["id"] for s in snaps] == [snapshot_a]
+    runs = alice.request("GET", f"/api/v1/entities/{entity_a}/analyses").json()
+    assert [r["id"] for r in runs] == [analysis_a]
 
 
 def test_iso05_tenant_scoped_collections_reject_foreign_tenant_header(
@@ -112,3 +146,108 @@ def test_iso09_analyst_sees_only_assigned_entities(admin: Any, new_actor: Any) -
         "PATCH", f"/api/v1/entities/{assigned}", json={"legal_name": "FORGE-TEST modifica"}
     )
     assert resp.status_code == 403
+
+
+FINANCE_TABLES = (
+    "fiscal_period",
+    "statement_snapshot",
+    "line_item_value",
+    "analysis_run",
+    "metric_value",
+    "validation_item",
+)
+
+
+def test_iso03_finance_rows_invisible_and_unwritable_across_tenants(
+    new_actor: Any, engine: Engine
+) -> None:
+    alice, bob = new_actor(), new_actor()
+    tenant_a = alice.create_tenant()
+    entity_a = alice.create_entity()
+    tenant_b = bob.create_tenant()
+    snapshot_a = alice.request(
+        "POST", f"/api/v1/entities/{entity_a}/snapshots", json=_statement_body()
+    ).json()["id"]
+    resp = alice.request(
+        "POST", f"/api/v1/entities/{entity_a}/analyses", json={"current_snapshot_id": snapshot_a}
+    )
+    assert resp.status_code == 201, resp.text
+
+    with tenant_transaction(engine, UUID(tenant_b)) as conn:
+        for table in FINANCE_TABLES:
+            count = conn.execute(text(f"SELECT count(*) FROM {table}")).scalar_one()  # nosec B608
+            assert count == 0, table
+    with tenant_transaction(engine, UUID(tenant_a)) as conn:
+        for table in FINANCE_TABLES[:4]:
+            count = conn.execute(text(f"SELECT count(*) FROM {table}")).scalar_one()  # nosec B608
+            assert count >= 1, table
+
+
+@pytest.mark.parametrize("table", FINANCE_TABLES)
+def test_iso04_finance_insert_with_foreign_tenant_refused(
+    new_actor: Any, engine: Engine, table: str
+) -> None:
+    """RLS WITH CHECK runs before NOT NULL, CHECK and foreign keys: a row carrying another
+    tenant is refused by the policy itself, on every finance table."""
+    alice, bob = new_actor(), new_actor()
+    tenant_a = alice.create_tenant()
+    tenant_b = bob.create_tenant()
+    with (
+        pytest.raises(DBAPIError, match="row-level security"),
+        tenant_transaction(engine, UUID(tenant_b)) as conn,
+    ):
+        conn.execute(text(f"INSERT INTO {table} (tenant_id) VALUES (:t)"), {"t": tenant_a})  # nosec B608
+
+
+def test_composite_keys_refuse_cross_entity_and_cross_tenant_parents(
+    new_actor: Any, engine: Engine
+) -> None:
+    """An analysis cannot mix snapshots of two entities; a child row cannot point at a
+    parent of another tenant, and the refusal does not depend on that parent existing."""
+    alice, bob = new_actor(), new_actor()
+    tenant_a = alice.create_tenant()
+    entity_1 = alice.create_entity("FORGE-TEST Uno S.r.l.")
+    entity_2 = alice.create_entity("FORGE-TEST Due S.r.l.")
+    snap_1 = alice.request(
+        "POST", f"/api/v1/entities/{entity_1}/snapshots", json=_statement_body()
+    ).json()["id"]
+    snap_2 = alice.request(
+        "POST", f"/api/v1/entities/{entity_2}/snapshots", json=_statement_body()
+    ).json()["id"]
+    bob.create_tenant()
+    bob_entity = bob.create_entity()
+    bob_snap = bob.request(
+        "POST", f"/api/v1/entities/{bob_entity}/snapshots", json=_statement_body()
+    ).json()["id"]
+    alice_id = alice.user_id()
+    digest = "0" * 64
+    run = {
+        "t": tenant_a,
+        "e": entity_1,
+        "cur": snap_1,
+        "by": alice_id,
+        "h": digest,
+    }
+    insert_run = text(
+        "INSERT INTO analysis_run (id, tenant_id, entity_id, current_snapshot_id, "
+        "prior_snapshot_id, parameters, parameters_hash, formula_set, formula_set_digest, "
+        "engine_sources_sha256, blocked, created_by) VALUES (:id, :t, :e, :cur, :prior, "
+        "'{}'::jsonb, :h, 'fs-1.1.0', :h, :h, false, :by)"
+    )
+    for prior in (snap_2, bob_snap):  # other entity, other tenant
+        with (
+            pytest.raises(DBAPIError, match="foreign key"),
+            tenant_transaction(engine, UUID(tenant_a)) as conn,
+        ):
+            conn.execute(insert_run, {**run, "id": uuid4(), "prior": prior})
+    with (
+        pytest.raises(DBAPIError, match="foreign key"),
+        tenant_transaction(engine, UUID(tenant_a)) as conn,
+    ):
+        conn.execute(
+            text(
+                "INSERT INTO line_item_value (tenant_id, entity_id, snapshot_id, column_kind, "
+                "canonical_code, value) VALUES (:t, :e, :s, 'current', 'SP.C.IV', 1)"
+            ),
+            {"t": tenant_a, "e": entity_1, "s": bob_snap},
+        )

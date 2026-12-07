@@ -87,7 +87,7 @@ Allineato a DATABASE_SCHEMA §6, con le differenze dichiarate. Tutte le tabelle 
 | `source_document` | file caricato: tipo, nome originale (solo visualizzazione), chiave di storage, SHA-256, dimensione, stato | Stati: `uploaded → extracting → needs_review / needs_confirmation → confirmed / rejected`; `malware_scan_status` = `not_scanned` in M3 (D-M3-3) |
 | `extraction_run` | metodo, versione del parser, esito, tempi | `xbrl_parser`, `excel_template` |
 | `extracted_item` | codice canonico, esercizio, valore `numeric(20,2)`, `source_ref`, etichetta originale, eventuale `user_override` | Ogni override produce un evento di audit con valore precedente e nuovo |
-| `fiscal_period` | esercizio dell'entity: inizio, fine, mesi | Coerente con `fiscal_year_end` dell'entity; esercizi non di 12 mesi ammessi e dichiarati (V-07) |
+| `fiscal_period` | esercizio dell'entity: inizio, fine | Esercizi non di 12 mesi ammessi e dichiarati (V-07); **modifica in M3.1:** nessun vincolo con il `fiscal_year_end` corrente (un cambio di chiusura produce proprio un esercizio breve, es. GD-08), si rifiuta invece la sovrapposizione con un altro periodo della stessa entity |
 | `statement_snapshot` | snapshot confermato: schema, completezza, versione, `content_hash`, chi e quando | Immutabile (trigger); `UNIQUE (entity, period, version)` |
 | `line_item_value` | valori dello snapshot per codice canonico, con riferimento all'`extracted_item` | Immutabile |
 | `analysis_run` | snapshot corrente e precedente, parametri, formula set, digest, impronta | **Nuova** rispetto a DATABASE_SCHEMA |
@@ -107,6 +107,8 @@ Allineato a DATABASE_SCHEMA §6, con le differenze dichiarate. Tutte le tabelle 
 | `GET /api/v1/analyses/{id}` | lettura | risultati, motivazioni, varianti, lineage fino alla cella o al concetto XBRL |
 
 Il dettaglio dei permessi (es. un `viewer` può leggere analisi ma non crearle) segue la matrice esistente in `authz/roles.py`, estesa con permessi `document.*` e `analysis.*` dichiarati nella stessa modifica.
+
+**Nota M3.1:** snapshot e analisi usano il livello di accesso all'entity (lettura/scrittura, con il tetto del ruolo), come le route di `entities.py`; non sono stati introdotti permessi `analysis.*` separati perché non distinguerebbero nessun caso in più. I permessi `document.*` saranno valutati con M3.2.
 
 ## 7. Sicurezza dell'upload e del parsing (PR sensibile: review §10 obbligatoria)
 

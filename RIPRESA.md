@@ -7,7 +7,7 @@
 | Campo | Valore |
 |---|---|
 | Data ultimo aggiornamento | 2026-12-07 |
-| Milestone corrente | **M2 — Financial Engine** (avviata 2026-12-05; motore `fs-1.1.0` implementato e collaudato, 10/12 voci di ROADMAP, vedi `FORGE_STATUS.md`). M1 chiusa formalmente nel perimetro di sviluppo locale collaudato; le verifiche di produzione (IdP reale, cloud, WORM) restano aperte |
+| Milestone corrente | **M3 — Ingestione XBRL/Excel** (approvata 2026-12-07, D-M3-1…D-M3-3; incremento **M3.1 completato**, prossimo M3.2). **M2** resta aperta in parallelo (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale collaudato |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
 | Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `frontend/` (Next.js), `scripts/`, CI GitHub Actions |
 | Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
@@ -101,14 +101,24 @@
 4. **Nota operativa:** la 0005 su un database **con utenti** richiede `FORGE_MIGRATION_BACKFILL_ISSUER` uguale, carattere per carattere, all'`iss` dei loro token. Non viene mai dedotta da `FORGE_OIDC_ISSUER`.
 5. Test: 615 superati, 3 `xfail` stretti, copertura 98% globale e 96% su `platform`.
 
+## Sessione 2026-12-07 (seconda parte) — M3.1
+1. Proposta M3 (`docs/M3_PROPOSAL.md`) approvata dal fondatore ("Approve, start M3.1"): D-M3-1, D-M3-2, D-M3-3 come raccomandato; D-M3-4 presa d'atto.
+2. M3.1 implementato:
+   - migrazione `0006`: `fiscal_period`, `statement_snapshot`, `line_item_value`, `analysis_run`, `metric_value`, `validation_item`, con RLS forzata, FK composte su tenant ed entity, solo `SELECT, INSERT` al runtime e trigger di immutabilità;
+   - `forge.finance.persistence`: snapshot versionati scritti solo senza errori bloccanti, `content_hash` riverificato a ogni analisi; analisi riproducibili (parametri canonici, formula set, digest, impronta dei sorgenti); valore esatto conservato come testo accanto a `numeric(28,10)`;
+   - API snapshot e analisi; l'input JSON strutturato (`source_kind = manual`) esiste solo in `development` e `test`.
+3. Scelta tecnica rispetto alla proposta: l'esercizio non è legato al `fiscal_year_end` corrente (GD-08 ha un esercizio breve dopo un cambio di chiusura); si rifiuta la sovrapposizione tra periodi. Annotata in M3_PROPOSAL §5 e DATABASE_SCHEMA §6.
+4. Security review indipendente: `docs/security-reviews/M3.1-statements-analyses-2026-12-07.md`, esito "approvabile con correzioni", 10 rilievi (F-01 medio: lo zero negativo produceva un falso allarme di integrità permanente). Corretti F-01, F-02, F-03, F-06 (in parte), F-07, F-09, F-10; F-04, F-05, F-08 registrati (TD-09, TD-10).
+5. Parità golden: i 16 dataset attraversano API e database senza differenze (scarto ≤ 1e-9, stesso report di validazione).
+6. Test: 664 superati, 3 `xfail` stretti; isolamento 31; copertura 98% globale, 97% su `platform`, 99% sul motore, 98% su `finance.persistence` e route finance. `make check` verde; DB di sviluppo ri-inizializzato (TD-01) e portato alla `0006`.
+
 ## Decisioni pendenti
-- **Avvio M3** — proposta in `docs/M3_PROPOSAL.md` (2026-12-07): D-M3-1 avvio senza chiusura formale di M2, D-M3-2 download della tassonomia XBRL PCI ufficiale, D-M3-3 politica antimalware provvisoria, D-M3-4 presa d'atto delle deviazioni dallo schema. Perimetro senza nuove dipendenze e senza spese. **Nessun lavoro M3 prima della risposta.**
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
 - **D-08 / ADR-015 (IdP)**: approvare account di prova, piano Zitadel (~100 $/mese stimati, prezzo da verificare), DPA, presa d'atto della licenza AGPL, scheda dell'immagine Keycloak. Nessuna attivazione senza approvazione.
 - **Revisione professionale delle definizioni** (FORMULAS_fs-1.1.0 §13, review R-10, piano dei conti C-01…C-03): incarico a un dottore commercialista o revisore legale. È un exit criterion di M2 e richiede spesa.
 
 ## Prossimi passi
-1. Attendere la decisione sulla proposta M3 (`docs/M3_PROPOSAL.md`); se approvata, partire dall'incremento M3.1 (tabelle, RLS, snapshot immutabili, API delle analisi).
+1. **M3.2** (`docs/M3_PROPOSAL.md` §9.1): storage locale, upload con limiti (Content-Length globale e paginazione degli snapshot prima dell'upload, review M3.1 F-08), job di ingestione, template Excel e parser con la sola libreria standard (guardia `safe_xml`). PR sensibile: review indipendente §10.
 2. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
 3. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5, TD-08) dopo la scelta dell'IdP, con review indipendente; rimozione di `app_user.idp_subject`.
 4. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.
@@ -138,4 +148,5 @@
 | 2026-12-05 | Autonomia su decisioni tecniche ordinarie e reversibili | concessa | Restano soggetti ad autorizzazione: spese, servizi a pagamento, deployment pubblici, dati reali, modifiche irreversibili, cambi strategici, software non verificabile, nuovi rischi di sicurezza significativi, operazioni esterne con responsabilità |
 | 2026-12-06 | Decisioni metodologiche `fs-1.1.0` (R-01, A-01, R-06, V-08, C-04) | prese in autonomia | Tecniche e reversibili; soggette a validazione professionale |
 | 2026-12-07 | Ripresa sessione: commit e push sul branch di lavoro | autorizzati | Messaggio del fondatore; mandato del 2026-12-05 confermato con gli stessi limiti |
+| 2026-12-07 | Proposta M3 (`docs/M3_PROPOSAL.md`): D-M3-1 avvio senza chiusura formale di M2, D-M3-2 download della tassonomia XBRL PCI, D-M3-3 politica antimalware provvisoria, D-M3-4 presa d'atto | approvate | Risposta "Approve, start M3.1"; M2 resta aperta fino all'avvio della revisione professionale |
 | 2026-12-07 | Identità (issuer, subject) e mappatura dei claim (ADR-015 §6.2–6.3) | presa in autonomia | Primo dei prossimi passi; nessuna spesa né servizio esterno; review indipendente eseguita |

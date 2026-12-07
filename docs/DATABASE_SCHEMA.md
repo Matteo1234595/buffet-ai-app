@@ -57,7 +57,7 @@ Possedute da `forge_definer`, con `SET search_path = public, pg_temp` ed `EXECUT
 | `forge_current_user_memberships() → (tenant_id, tenant_name, role)` (0002; sostituisce `forge_user_memberships(uuid)`) | Membership attive e non scadute dell'utente legato ad `app.user_id`, solo su tenant `active`. Eseguibile da `forge_app` | Serve a scegliere e verificare il tenant attivo |
 | `forge_claim_job(p_worker, p_kinds[]) → (id, tenant_id, kind, payload, attempts)` | Claim atomico con `FOR UPDATE SKIP LOCKED`. Eseguibile **solo** da `forge_worker` (0002) | Il worker serve tutti i tenant; il job viene poi elaborato in `tenant_transaction` del suo tenant (ISO-06) |
 
-Grant di `forge_app` per tabella: `tenant` SIU · `app_user` S · `app_user_identity` nessuno · `app_user_membership` SIUD · `entity` SIU · `entity_membership` SIUD · `audit_event` **SI** · `job` SIU.
+Grant di `forge_app` per tabella: `tenant` SIU · `app_user` S · `app_user_identity` nessuno · `app_user_membership` SIUD · `entity` SIU · `entity_membership` SIUD · `audit_event` **SI** · `job` SIU · `fiscal_period`, `statement_snapshot`, `line_item_value`, `analysis_run`, `metric_value`, `validation_item` **SI** (0006).
 
 ## 3. Diagramma entità-relazioni (sintesi)
 
@@ -207,14 +207,19 @@ Messaggi utente e assistente; `conversation_message.citations jsonb` contiene i 
 | confidence | numeric(5,4) NULL | Solo estrazione AI |
 | user_override | numeric(20,2) NULL | Correzione manuale (con audit) |
 
+> **Implementato in M3.1 (migrazione `0006`).** Le tabelle seguenti (`fiscal_period`, `statement_snapshot`, `line_item_value`, `analysis_run`, `metric_value`, `validation_item`) hanno tutte `tenant_id`, RLS abilitata e forzata con la policy `tenant_isolation` (USING e WITH CHECK), nessun privilegio a PUBLIC e, per `forge_app`, solo `SELECT, INSERT`. Le chiavi esterne composte `(tenant_id, entity_id, …)` legano ogni riga al tenant e all'entity del padre: un'analisi non può mescolare snapshot di entity o tenant diversi. Tutte tranne `fiscal_period` sono **immutabili**: trigger `BEFORE UPDATE OR DELETE` (per riga) e `BEFORE TRUNCATE` chiamano `forge_reject_record_mutation()` e rifiutano DML e TRUNCATE di chiunque, proprietario e superuser compresi, **finché i trigger restano attivi**: il proprietario (`forge_owner`) può disattivarli o eliminarli e il superuser può aggirarli con `session_replication_role`, e `content_hash` è uno SHA-256 senza chiave che chi riscrive i valori può ricalcolare. Il rischio residuo è lo stesso dell'audit (F-02 di M1) e si chiude con HMAC a chiave esterna o ancoraggio WORM (prerequisito beta, review M3.1 F-04). Una correzione è una nuova versione, un ricalcolo una nuova analisi. Non esiste ancora una procedura di cancellazione (offboarding, retention, GDPR): va progettata come funzione dell'owner, verbalizzata, prima del primo dato reale (review M3.1 F-05). Deviazioni dallo schema originario (D-M3-4): lineage in `metric_value.inputs` invece di `lineage_edge`; nuove tabelle `analysis_run` e `validation_item`.
+
 ### `fiscal_period`
-`(id, tenant_id, entity_id, fiscal_year int, start_date, end_date, months int)`.
+`(id, tenant_id, entity_id, start_date, end_date, created_at)` — `UNIQUE (tenant_id, entity_id, end_date)`; durata massima < 24 mesi (primo esercizio lungo). L'esercizio **non** è vincolato al `fiscal_year_end` corrente dell'entity: un esercizio breve è proprio ciò che produce un cambio di chiusura (il motore lo segnala con V-07). È invece rifiutato (422) un periodo che si sovrappone a un altro periodo diverso della stessa entity; l'assegnazione di periodo e versione è serializzata con un lock sulla riga dell'entity.
 
 ### `statement_snapshot` (immutabile)
-`(id, tenant_id, entity_id, fiscal_period_id, version int, scheme, source_document_id, confirmed_by, confirmed_at, content_hash)` — creato alla conferma utente; mai modificato. Una correzione genera `version+1`.
+`(id, tenant_id, entity_id, fiscal_period_id, version int ≥ 1, schema ∈ {ordinario, abbreviato, micro}, complete, source_kind ∈ {manual, excel, xbrl, pdf}, source_document_id NULL, content_hash, confirmed_by, confirmed_at)` — creato alla conferma; `UNIQUE (tenant_id, fiscal_period_id, version)`. È scritto solo se il motore non trova errori bloccanti di validazione sul prospetto. `content_hash` è lo SHA-256 del JSON canonico del contenuto (entity, periodo, schema, completezza, origine, valori e comparativo come stringhe a 2 decimali) ed è riverificato a ogni lettura per l'analisi. `source_kind = manual` è l'input JSON strutturato, esposto **solo** in sviluppo e test; la FK verso `source_document` arriva con M3.2.
 
-### `line_item_value`
-`(snapshot_id, tenant_id, canonical_code, value numeric(20,2), extracted_item_id)` — PK `(snapshot_id, canonical_code)`.
+### `line_item_value` (immutabile)
+`(tenant_id, entity_id, snapshot_id, column_kind ∈ {current, comparative}, canonical_code, value numeric(20,2))` — PK `(snapshot_id, column_kind, canonical_code)`. `comparative` è la colonna N-1 come pubblicata nel bilancio dell'anno N (verifica V-08). Il riferimento a `extracted_item` arriva con M3.2.
+
+### `analysis_run` (immutabile)
+`(id, tenant_id, entity_id, current_snapshot_id, prior_snapshot_id NULL, parameters jsonb, parameters_hash, formula_set, formula_set_digest, engine_sources_sha256, blocked, created_by, created_at)` — tutto ciò che serve a riprodurre un calcolo: parametri completi (JSON canonico e hash), formula set, digest del registry e impronta dei sorgenti del motore (`FINGERPRINTS.json`). Anche un'analisi bloccata da errori di validazione viene registrata (`blocked = true`).
 
 ### `canonical_account` (globale)
 `(code, parent_code, label_it, label_en, statement ∈ {SP_attivo, SP_passivo, CE}, nature ∈ {debit, credit}, scheme_availability text[], sort_order)` — albero dello schema civilistico (artt. 2424–2425 c.c.) con indicazione delle voci disponibili in abbreviato/micro.
@@ -225,21 +230,24 @@ Concetti della tassonomia XBRL PCI (per versione) e mapping verso `canonical_acc
 ### `formula_set` / `formula_definition` (globali, versionate)
 `formula_set(id, version semver, released_at, changelog)`; `formula_definition(formula_set_id, metric_code, expression_ref, description_it, inputs text[], unit ∈ {eur, ratio, pct, days})`. L'espressione è **codice nel repository** (riferimento al simbolo + hash del sorgente), non una stringa eseguibile nel DB.
 
-### `metric_value`
+### `metric_value` (immutabile, M3.1)
 | Colonna | Tipo | Note |
 |---|---|---|
-| id (fact_id) | uuid | Identificatore citabile dall'AI |
-| tenant_id, entity_id | uuid | |
-| snapshot_id | uuid NULL | Per valori storici |
-| scenario_run_id | uuid NULL | Per valori prospettici |
-| metric_code | text | es. `PFN`, `EBITDA`, `DSCR_12M` |
-| variant | text | es. `pfn_bank_practice`, `pfn_incl_shareholder_loans` |
-| period_label | text | es. `FY2025`, `2026-03` |
-| value | numeric(28,10) NULL | NULL se non calcolabile |
-| status | text | `ok`/`not_computable`/`warning` |
-| status_reason | text | es. "Debiti verso banche non disponibili in bilancio abbreviato" |
-| formula_set_version | text | |
-| computed_at | timestamptz | |
+| tenant_id | uuid | |
+| analysis_id | uuid | FK `(tenant_id, analysis_id)` → `analysis_run` |
+| metric_id | text | ID del registry del formula set (es. `PFN`, `EBITDA`); PK `(analysis_id, metric_id)` |
+| status | text | `ok`/`warning`/`not_computable` |
+| value_exact | text NULL | Valore esatto del motore (Decimal, mai arrotondato); NULL se e solo se `not_computable` |
+| value | numeric(28,10) NULL | Forma interrogabile del valore (arrotondamento half-even a 10 decimali); NULL se il valore non rientra in numeric(28,10) |
+| unit | text | `eur`/`ratio`/`multiple`/`days`/`months` |
+| variants | jsonb | Varianti nominate applicate |
+| reasons | jsonb | Motivazioni (`code`, `message`) per `warning` e `not_computable` |
+| inputs | jsonb | Lineage: `ref`, esercizio e valore di ogni input (D-M3-4) |
+
+Il valore esatto è la fonte di verità: la colonna `numeric(28,10)` è solo un ausilio alle query e non può troncare risultati con più di 18 cifre intere. I parametri sono salvati in forma canonica (decimali normalizzati: `0.22` e `0.220` danno lo stesso `parameters_hash`); lo zero negativo è normalizzato a `0.00` prima dell'hash e della scrittura.
+
+### `validation_item` (immutabile, M3.1)
+`(tenant_id, analysis_id, ordinal, code V-xx, severity ∈ {error, warning}, statement ∈ {current, prior}, message ≤ 500, refs jsonb)` — report anomalie dell'analisi, PK `(analysis_id, ordinal)`.
 
 ### `lineage_edge`
 `(tenant_id, child_fact_id, parent_type ∈ {metric_value, line_item_value, projection_value, assumption}, parent_ref, weight numeric NULL)` — grafo di provenienza navigabile fino a `extracted_item.source_ref`.

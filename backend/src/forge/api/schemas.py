@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Literal
+from datetime import date, datetime
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -106,3 +106,151 @@ class ChainVerificationOut(BaseModel):
     valid: bool
     events_checked: int
     first_invalid_seq: int | None
+
+
+# --- Statements and analyses (M3.1) -------------------------------------------------------
+
+# Amounts and rates are decimal strings: JSON numbers would go through float.
+MONEY_PATTERN = r"^-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,2})?$"
+RATE_PATTERN = r"^-?(0|[1-9][0-9]?)(\.[0-9]{1,12})?$"
+CANONICAL_CODE_PATTERN = r"^(SP|CE)\.[A-Za-z0-9_.]{1,60}$"
+MAX_LINES = 1000
+# No control characters (NUL cannot be stored in jsonb; the others are never wanted).
+PRINTABLE_PATTERN = r"^[^\x00-\x1f\x7f]+$"
+
+Money = Annotated[str, Field(pattern=MONEY_PATTERN)]
+Rate = Annotated[str, Field(pattern=RATE_PATTERN)]
+CanonicalCode = Annotated[str, Field(pattern=CANONICAL_CODE_PATTERN)]
+
+
+class ManualStatementCreate(StrictModel):
+    """Structured input for development and tests only (M3_PROPOSAL §9.1, M3.1)."""
+
+    period_start: date
+    period_end: date
+    schema_: Literal["ordinario", "abbreviato", "micro"] = Field(alias="schema")
+    complete: bool
+    values: dict[CanonicalCode, Money] = Field(max_length=MAX_LINES)
+    comparative: dict[CanonicalCode, Money] | None = Field(default=None, max_length=MAX_LINES)
+
+
+class SnapshotOut(BaseModel):
+    id: UUID
+    entity_id: UUID
+    period_start: date
+    period_end: date
+    version: int
+    schema_: str = Field(serialization_alias="schema")
+    complete: bool
+    source_kind: str
+    content_hash: str
+    confirmed_by: UUID
+    confirmed_at: datetime
+
+
+class SnapshotDetailOut(SnapshotOut):
+    values: dict[str, str]
+    comparative: dict[str, str] | None
+
+
+class EbitdaAdjustmentIn(StrictModel):
+    label: str = Field(min_length=1, max_length=200, pattern=PRINTABLE_PATTERN)
+    amount: Money
+    note: str = Field(min_length=1, max_length=500, pattern=PRINTABLE_PATTERN)
+
+
+class DebtServiceIn(StrictModel):
+    principal: Money
+    interest: Money
+
+
+class CapmIn(StrictModel):
+    risk_free: Rate
+    beta: Rate
+    market_risk_premium: Rate
+    additional_premium: Rate
+
+
+class AnalysisParametersIn(StrictModel):
+    """Mirror of ``AnalysisParameters``; omitted fields take the engine's named defaults,
+    which are stored with the run and reported with every result."""
+
+    pfn_variant: Literal[
+        "pfn_bank_practice", "pfn_incl_shareholder_loans", "pfn_incl_leases", "pfn_incl_intragroup"
+    ] = "pfn_bank_practice"
+    c3_readily_liquid: bool = False
+    lease_debt: Money | None = None
+    intragroup_financial_debt: Money | None = None
+    prior_lease_debt: Money | None = None
+    prior_intragroup_financial_debt: Money | None = None
+    ebitda_variant: Literal["ebitda_reported", "ebitda_core", "ebitda_adjusted"] = "ebitda_reported"
+    ebitda_adjustments: list[EbitdaAdjustmentIn] = Field(default_factory=list, max_length=50)
+    vat_rate: Rate | None = None
+    nopat_tax_rate: Rate | None = None
+    cost_of_equity: Rate | None = None
+    capm: CapmIn | None = None
+    cost_of_debt: Rate | None = None
+    wacc_tax_rate: Rate | None = None
+    target_debt_weight: Rate | None = None
+    dscr_variant: Literal["dscr_historical", "dscr_bank_simplified", "dscr_forward_12m_budget"] = (
+        "dscr_historical"
+    )
+    debt_service: DebtServiceIn | None = None
+    maintenance_capex: Money | None = None
+
+
+class AnalysisCreate(StrictModel):
+    current_snapshot_id: UUID
+    prior_snapshot_id: UUID | None = None
+    parameters: AnalysisParametersIn = Field(default_factory=AnalysisParametersIn)
+
+
+class ReasonOut(BaseModel):
+    code: str
+    message: str
+
+
+class InputOut(BaseModel):
+    ref: str
+    period: str
+    value: str | None
+
+
+class MetricOut(BaseModel):
+    metric_id: str
+    name: str
+    formula: str
+    status: str
+    value: str | None
+    unit: str
+    variants: dict[str, str]
+    reasons: list[ReasonOut]
+    inputs: list[InputOut]
+
+
+class ValidationOut(BaseModel):
+    code: str
+    severity: str
+    statement: str
+    message: str
+    refs: list[str]
+
+
+class AnalysisSummaryOut(BaseModel):
+    id: UUID
+    entity_id: UUID
+    current_snapshot_id: UUID
+    prior_snapshot_id: UUID | None
+    formula_set: str
+    formula_set_digest: str
+    engine_sources_sha256: str
+    parameters_hash: str
+    blocked: bool
+    created_by: UUID
+    created_at: datetime
+
+
+class AnalysisOut(AnalysisSummaryOut):
+    parameters: dict[str, object]
+    validation: list[ValidationOut]
+    results: list[MetricOut]

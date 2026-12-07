@@ -64,8 +64,10 @@ Rinviati a M5 (richiedono il modulo di forecasting): debito a tasso variabile e 
 | FE-09 | Piani di ammortamento | Uguali al riferimento al centesimo; residuo finale = 0 |
 | FE-10 | Forecast a tre prospetti | SP quadrato in ogni mese di ogni scenario |
 | FE-11 | Stress test | Monotonicità attesa (es. DSO ↑ → cassa minima ↓ o =) |
-| FE-12 | Lineage | Ogni `metric_value` raggiunge almeno un `source_ref` documentale o un'ipotesi dichiarata — 🟡 M2: lineage in memoria completo (input, `param:*`); la persistenza e il collegamento ai documenti arrivano con M3 |
+| FE-12 | Lineage | Ogni `metric_value` raggiunge almeno un `source_ref` documentale o un'ipotesi dichiarata — 🟡 M3.1: lineage persistito in `metric_value.inputs`; il collegamento ai documenti arriva con M3.2–M3.4 |
 | FE-13 | Versioning | Cambiare una formula senza bump di `formula_set` fa fallire la CI (hash del sorgente) — ✅ M2 (`FINGERPRINTS.json`, `test_fingerprint.py`) |
+| FE-14 | Parità attraverso API e DB | GD-01…GD-16 inviati come snapshot via API, analizzati e riletti dal DB: stesso stato, scarto ≤ 1e-9 e stesso report di validazione del riferimento — ✅ M3.1 (`test_finance_persistence.py::test_golden_parity_through_api_and_database`) |
+| FE-15 | Riproducibilità persistita | Stessa analisi rieseguita → stessi valori, stesso `parameters_hash`, digest e impronta dei sorgenti; alterazione dei valori di uno snapshot rilevata da `content_hash` — ✅ M3.1 (`test_rerun_is_reproducible_and_runs_are_recorded`, `test_content_hash_detects_altered_values`) |
 
 ## 4. Test di isolamento tenant (bloccanti)
 
@@ -82,11 +84,14 @@ Rinviati a M5 (richiedono il modulo di forecasting): debito a tasso variabile e 
 | ISO-09 | Utente Analyst senza `entity_membership` non accede all'entity (stesso tenant) |
 | ISO-10 | Ruolo DB `forge_app` non ha `BYPASSRLS` né ownership delle tabelle |
 
+Copertura M3.1: ISO-01 e ISO-10 includono automaticamente le sei nuove tabelle finanziarie; ISO-03/04 dedicati in `test_isolation_api.py::test_iso03_finance_rows_invisible_and_unwritable_across_tenants`; ISO-05 esercita anche snapshot e analisi (`snapshot_id`, `analysis_id`).
+
 ## 5. Test di sicurezza applicativa
 
 - Authz: matrice ruolo × endpoint × azione generata e verificata (deny-by-default).
 - Upload: file > limite, MIME falsificato, PDF con JavaScript, XLSX con macro, ZIP bomb, XBRL con XXE/billion laughs → rifiuto controllato.
 - Audit: ogni azione critica produce evento; catena hash verificata; tentativi di UPDATE/DELETE falliscono.
+- Immutabilità dei dati finanziari (M3.1): UPDATE, DELETE e TRUNCATE su snapshot, valori, analisi, risultati e validazioni rifiutati anche al superuser (`test_stored_records_are_immutable`).
 - Segreti: test che inserisce un finto segreto in un file e verifica che lo scanner blocchi la pipeline.
 - Log: test che verifica l'assenza di valori di bilancio e testo documentale nei log applicativi.
 

@@ -14,7 +14,7 @@
 | M1 Platform Skeleton | ✅ chiusa 2026-12-05 (perimetro locale) | 8/8 exit criteria = **100%** | ROADMAP §2 M1. Le verifiche di produzione (IdP reale, cloud, WORM) sono fuori perimetro e restano aperte |
 | M2 Financial Engine Core | 🟡 in corso | 7/7 deliverable, 3/5 exit criteria = **10/12 = 83%** | Vedi §2 |
 | M2b Financial Intelligence | ⏳ | 0% | Non avviata |
-| M3 Ingestione XBRL/Excel | ⏳ | 0% | Non avviata |
+| M3 Ingestione XBRL/Excel | 🟡 avviata 2026-12-07 | 0/10 exit criteria = **0%** | M3_PROPOSAL §9.2. M3.1 completato (persistenza, immutabilità, riproducibilità, isolamento delle nuove tabelle); i criteri sono verificabili solo a fine milestone, con l'ingestione |
 | M4 Ingestione PDF con AI | ⏳ | 0% | Dipende da D-04 |
 | M5 / M5b Forecasting, Valuation | ⏳ | 0% | Non avviate |
 | M6 AI CFO, Digital Twin | ⏳ | 0% | Non avviata |
@@ -43,16 +43,16 @@
 | Nessun `float` nel modulo | ✅ | `test_purity.py` + contratto import-linter |
 | Revisione esterna delle definizioni avviata | ⏳ 🔒 | Richiede l'incarico a un professionista (spesa) |
 
-Fuori dagli exit criteria ma necessario per l'uso: il motore non è ancora esposto via API né persistito (arriva con M3, insieme all'ingestione).
+Fuori dagli exit criteria ma necessario per l'uso: dal 2026-12-07 (M3.1) il motore è esposto via API e i risultati sono persistiti; gli snapshot nascono per ora solo da input JSON strutturato in sviluppo e test.
 
 ## 3. Test e qualità (ultima esecuzione locale e CI)
 
 | Gate | Esito |
 |---|---|
-| Test backend | 615 superati, 3 `xfail` stretti (rilievi C-01…C-03 sul piano dei conti) |
-| Copertura globale / `platform` / `finance.engine` | 98% / 96% / 99% (soglie 80% / 80% / 95%) |
-| Golden test e piano dei conti | 297 superati su GD-01…GD-16; `generate_expected --check` senza differenze |
-| Isolamento tenant (gate bloccante) | 23 superati |
+| Test backend | 664 superati, 3 `xfail` stretti (rilievi C-01…C-03 sul piano dei conti) |
+| Copertura globale / `platform` / `finance.engine` / `finance.persistence` + route | 98% / 97% / 99% / 98% (soglie 80% / 80% / 95% / —) |
+| Golden test e piano dei conti | 297 superati su GD-01…GD-16; `generate_expected --check` senza differenze; parità attraverso API e DB su tutti i 16 dataset (FE-14) |
+| Isolamento tenant (gate bloccante) | 31 superati (incluse le 6 tabelle finanziarie di M3.1) |
 | ruff, format, mypy strict, import-linter, bandit, pip-audit, secret scan | verdi |
 | Frontend: type check, build, npm audit | verdi |
 | E2E Playwright | verdi in CI (job `e2e`) |
@@ -77,6 +77,8 @@ I test automatici riducono il rischio ma non dimostrano che il software sia sicu
 | ID | Descrizione | Impatto | Piano |
 |---|---|---|---|
 | TD-01 | La suite di test reimposta le password dei ruoli globali, quindi il DB di sviluppo va ri-inizializzato dopo i test | Attrito in sviluppo | Isolare i ruoli di test con un cluster dedicato (M3) |
+| TD-09 | Immutabilità dei dati finanziari garantita solo dai trigger: il proprietario può disattivarli, `content_hash` non ha chiave; nessuna procedura di cancellazione (review M3.1 F-04, F-05); limite di `value_exact` non coperto da un test sugli estremi (F-06) | Nessun rischio con dati sintetici; da chiudere prima del primo dato reale | HMAC o WORM insieme all'audit (M7); procedura di purge verbalizzata; test di proprietà |
+| TD-10 | Nessun limite globale al body, lista degli snapshot non paginata, nessuna quota sulle analisi (review M3.1 F-08) | Consumo di risorse da utente autenticato | Limite e paginazione in M3.2, prima dell'upload; quota con TD-04 |
 | ~~TD-02~~ | ~~Identità utente legata al solo `subject`~~ | — | **Risolto 2026-12-07**: migrazione `0005`, review `docs/security-reviews/M2-identity-2026-12-07.md` |
 | TD-08 | `app_user.idp_subject` deprecato ma ancora presente; un solo issuer configurabile | Nessun rischio attuale; blocca il cambio di IdP senza fermo | Rimozione della colonna in una migrazione successiva; multi-issuer e tabella di corrispondenza (ADR-015 §6.4–6.5) con nuova review |
 | TD-03 | Nessun lockfile con hash; action non fissate per SHA (F-12) | Supply chain | M7 |
@@ -104,18 +106,17 @@ I test automatici riducono il rischio ma non dimostrano che il software sia sicu
 
 ## 8. Dipendenze
 
-Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12-05. Nessuna dipendenza aggiunta in M2: il motore usa solo la libreria standard.
+Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12-05. Nessuna dipendenza aggiunta in M2 né in M3.1: motore e persistenza usano solo la libreria standard e le dipendenze già approvate.
 
 ## 9. Decisioni pendenti del fondatore
 
-1. Avvio M3: proposta in `docs/M3_PROPOSAL.md`, decisioni D-M3-1…D-M3-4 (nessuna spesa, nessuna nuova dipendenza).
-2. ADR-015 (IdP): account di prova, piano Zitadel, DPA, presa d'atto della licenza AGPL di Zitadel, scheda dell'immagine Keycloak.
-3. Incarico per la revisione professionale delle definizioni (FORMULAS §13) — spesa.
-4. D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default.
+1. ADR-015 (IdP): account di prova, piano Zitadel, DPA, presa d'atto della licenza AGPL di Zitadel, scheda dell'immagine Keycloak.
+2. Incarico per la revisione professionale delle definizioni (FORMULAS §13) — spesa.
+3. D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default.
 
 ## 10. Prossime attività
 
-1. Avvio M3 dopo l'approvazione della proposta (`docs/M3_PROPOSAL.md`): persistenza dei prospetti e delle analisi, API del motore, ingestione XBRL ed Excel con conferma umana.
+1. M3.2: storage locale, upload con limiti, job di ingestione, template Excel e parser (M3_PROPOSAL §9.1).
 2. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5) quando l'IdP sarà scelto, con review indipendente.
 3. M2b: confronti e regole di deterioramento parametriche sopra il motore.
 

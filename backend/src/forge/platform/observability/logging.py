@@ -23,6 +23,7 @@ ALLOWED_EXTRA = frozenset(
         "duration_ms",
         "tenant_id",
         "user_id",
+        "entity_id",
         "event",
         "job_id",
         "job_kind",

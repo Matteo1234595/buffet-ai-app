@@ -254,7 +254,8 @@ Ogni transazione esegue `set_config('app.tenant_id', $1, true)`, con semantica `
 - Ingresso: `Statement` (codici del piano canonico `chart.py`, regole di risoluzione esplicite: voce assente in un prospetto completo dello schema = 0, voce fuori schema = sconosciuta) e `AnalysisParameters` (ogni scelta di policy è una variante nominata).
 - Uscita: `Analysis` con report di validazione V-01…V-09 e un `MetricResult` per ciascun ID del registry (valore o `not_computable` motivato, varianti, input con lineage, `formula_set` e digest).
 - Le identità contabili (CIN = PN + PFN, quadratura di cassa del rendiconto ricostruito) sono verificate a ogni calcolo: una violazione è un bug e interrompe l'elaborazione.
-- Persistenza (snapshot immutabili dei prospetti confermati e dei risultati con RLS) e API arrivano con l'ingestione (M3), quando esisterà un flusso di conferma umana dei dati.
+- Persistenza (M3.1): `forge.finance.persistence` (livello tra `api` e `platform`, contratto import-linter) salva snapshot immutabili dei prospetti confermati e le analisi con parametri, formula set, digest e impronta dei sorgenti, così che ogni calcolo sia riproducibile. Il motore resta l'unico validatore: uno snapshot è scritto solo senza errori bloccanti. Il valore esatto di ogni indicatore è conservato come testo, con la forma `numeric(28,10)` per le query (DATABASE_SCHEMA §6).
+- API (M3.1): `GET/POST /api/v1/entities/{id}/snapshots`, `GET /api/v1/snapshots/{id}`, `GET/POST /api/v1/entities/{id}/analyses`, `GET /api/v1/analyses/{id}`. Lettura con accesso in lettura all'entity, creazione con accesso in scrittura; risorse invisibili → 404; creazioni e rifiuti in audit. Il `POST` degli snapshot accetta un JSON strutturato (`source_kind = manual`) ed è registrato **solo** negli ambienti `development` e `test`: in staging e produzione gli snapshot nasceranno dalla conferma di un documento caricato (M3.2+).
 
 ## 8. Infrastruttura (ipotesi D-07: AWS eu-south-1)
 
