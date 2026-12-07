@@ -102,12 +102,13 @@
 5. Test: 615 superati, 3 `xfail` stretti, copertura 98% globale e 96% su `platform`.
 
 ## Decisioni pendenti
+- **Avvio M3** — proposta in `docs/M3_PROPOSAL.md` (2026-12-07): D-M3-1 avvio senza chiusura formale di M2, D-M3-2 download della tassonomia XBRL PCI ufficiale, D-M3-3 politica antimalware provvisoria, D-M3-4 presa d'atto delle deviazioni dallo schema. Perimetro senza nuove dipendenze e senza spese. **Nessun lavoro M3 prima della risposta.**
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
 - **D-08 / ADR-015 (IdP)**: approvare account di prova, piano Zitadel (~100 $/mese stimati, prezzo da verificare), DPA, presa d'atto della licenza AGPL, scheda dell'immagine Keycloak. Nessuna attivazione senza approvazione.
 - **Revisione professionale delle definizioni** (FORMULAS_fs-1.1.0 §13, review R-10, piano dei conti C-01…C-03): incarico a un dottore commercialista o revisore legale. È un exit criterion di M2 e richiede spesa.
 
 ## Prossimi passi
-1. Proposta di avvio M3: persistenza di prospetti e analisi (tabelle con RLS e test di isolamento), API del motore, ingestione XBRL ed Excel con conferma umana.
+1. Attendere la decisione sulla proposta M3 (`docs/M3_PROPOSAL.md`); se approvata, partire dall'incremento M3.1 (tabelle, RLS, snapshot immutabili, API delle analisi).
 2. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
 3. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5, TD-08) dopo la scelta dell'IdP, con review indipendente; rimozione di `app_user.idp_subject`.
 4. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.

@@ -38,6 +38,7 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 - Security review indipendente del motore: `docs/security-reviews/M2-engine-2026-12-06.md` (R-01…R-16, esito "approvare con correzioni"); correzioni integrate in `fs-1.1.0`.
 
 ### Documentazione
+- `docs/M3_PROPOSAL.md`: proposta di avvio M3 (ingestione XBRL ed Excel, persistenza e API del motore), in attesa di approvazione.
 - `docs/adr/ADR-015-identity-provider.md` (proposta): analisi comparativa degli IdP per D-08.
 - `ROADMAP` v0.2: estensioni del mandato (Intelligence Engine, Forecasting, Valuation, Digital Twin, design system, packaging B2B).
 - `FINANCIAL_ENGINE` v0.2: gerarchia dei documenti, metodologie, OIC vs IFRS.

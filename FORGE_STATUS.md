@@ -108,13 +108,14 @@ Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12
 
 ## 9. Decisioni pendenti del fondatore
 
-1. ADR-015 (IdP): account di prova, piano Zitadel, DPA, presa d'atto della licenza AGPL di Zitadel, scheda dell'immagine Keycloak.
-2. Incarico per la revisione professionale delle definizioni (FORMULAS §13) — spesa.
-3. D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default.
+1. Avvio M3: proposta in `docs/M3_PROPOSAL.md`, decisioni D-M3-1…D-M3-4 (nessuna spesa, nessuna nuova dipendenza).
+2. ADR-015 (IdP): account di prova, piano Zitadel, DPA, presa d'atto della licenza AGPL di Zitadel, scheda dell'immagine Keycloak.
+3. Incarico per la revisione professionale delle definizioni (FORMULAS §13) — spesa.
+4. D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default.
 
 ## 10. Prossime attività
 
-1. Avvio M3: persistenza dei prospetti e delle analisi, API del motore, ingestione XBRL ed Excel con conferma umana.
+1. Avvio M3 dopo l'approvazione della proposta (`docs/M3_PROPOSAL.md`): persistenza dei prospetti e delle analisi, API del motore, ingestione XBRL ed Excel con conferma umana.
 2. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5) quando l'IdP sarà scelto, con review indipendente.
 3. M2b: confronti e regole di deterioramento parametriche sopra il motore.
 
