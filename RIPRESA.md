@@ -121,7 +121,7 @@
    - limite del corpo per tutte le richieste e `limit` sugli snapshot (review M3.1 F-08, chiude TD-10).
 3. **Nota tecnica:** il middleware del limite del corpo è aggiunto per primo, cioè è il più interno. `BaseHTTPMiddleware` avvolge in un ExceptionGroup le eccezioni sollevate da `receive`, e FastAPI rilancia solo le `HTTPException` lette dal corpo (le altre diventano 400).
 4. Security review indipendente: `docs/security-reviews/M3.2-upload-excel-2026-12-07.md`, esito "approvabile con correzioni" con 9 rilievi (F-01 e F-02 medi: costo del controllo all'upload ed eccezioni dei parser non gestite). Tutti corretti con test di regressione; i residui sono TD-11, TD-12 e TD-04 esteso.
-5. Test: 762 superati, 3 `xfail` stretti; isolamento 34; copertura 97% globale. `make check` verde; DB di sviluppo ri-inizializzato (TD-01) e portato alla `0007`.
+5. Test: 762 superati, 3 `xfail` stretti; isolamento 34; copertura 97% globale. `make check` verde; DB di sviluppo ri-inizializzato (TD-01) e portato alla `0007`. CI GitHub su `c7b223f`: backend, frontend ed e2e verdi.
 
 ## Decisioni pendenti
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
