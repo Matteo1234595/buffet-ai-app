@@ -4,7 +4,7 @@
 >
 > Legenda: ✅ fatto e collaudato · 🟡 parziale · ⏳ da fare · 🔒 richiede autorizzazione del fondatore.
 
-**Data:** 2026-12-06 · **Branch:** `claude/forge-os-architecture-10fv8d` · **Formula set corrente:** `fs-1.1.0` (non rilasciato)
+**Data:** 2026-12-07 · **Branch:** `claude/forge-os-architecture-10fv8d` · **Formula set corrente:** `fs-1.1.0` (non rilasciato)
 
 ## 1. Milestone
 
@@ -49,8 +49,8 @@ Fuori dagli exit criteria ma necessario per l'uso: il motore non è ancora espos
 
 | Gate | Esito |
 |---|---|
-| Test backend | 566 superati, 3 `xfail` stretti (rilievi C-01…C-03 sul piano dei conti) |
-| Copertura globale / `finance.engine` | 98% / 99% (soglie 80% / 95%) |
+| Test backend | 615 superati, 3 `xfail` stretti (rilievi C-01…C-03 sul piano dei conti) |
+| Copertura globale / `platform` / `finance.engine` | 98% / 96% / 99% (soglie 80% / 80% / 95%) |
 | Golden test e piano dei conti | 297 superati su GD-01…GD-16; `generate_expected --check` senza differenze |
 | Isolamento tenant (gate bloccante) | 23 superati |
 | ruff, format, mypy strict, import-linter, bandit, pip-audit, secret scan | verdi |
@@ -64,7 +64,7 @@ I test automatici riducono il rischio ma non dimostrano che il software sia sicu
 
 | Area | Funzionalità | Stato |
 |---|---|---|
-| Identità | Login OIDC con PKCE, MFA via `amr`, durata massima del token | 🟡 collaudato con IdP di sviluppo; IdP reale da scegliere (ADR-015) |
+| Identità | Login OIDC con PKCE, utente identificato da (issuer, subject), mappatura dei claim configurabile per IdP (MFA via `amr`, claim con namespace o `acr`), durata massima del token | 🟡 collaudato con IdP di sviluppo e token sintetici; IdP reale da scegliere (ADR-015); un solo issuer alla volta (§6.4 da fare) |
 | Multi-tenant | RLS forzata, ruoli DB separati, header tenant verificato | ✅ |
 | Audit | Hash chain per tenant, verifica | 🟡 manca l'ancoraggio esterno (F-02), prerequisito della beta |
 | Aziende | Creazione con esercizio obbligatorio, elenco, scoping | ✅ |
@@ -77,7 +77,8 @@ I test automatici riducono il rischio ma non dimostrano che il software sia sicu
 | ID | Descrizione | Impatto | Piano |
 |---|---|---|---|
 | TD-01 | La suite di test reimposta le password dei ruoli globali, quindi il DB di sviluppo va ri-inizializzato dopo i test | Attrito in sviluppo | Isolare i ruoli di test con un cluster dedicato (M3) |
-| TD-02 | Identità utente legata al solo `subject`, non a (issuer, subject) | Blocca il multi-issuer | ADR-015 §6, con review di sicurezza |
+| ~~TD-02~~ | ~~Identità utente legata al solo `subject`~~ | — | **Risolto 2026-12-07**: migrazione `0005`, review `docs/security-reviews/M2-identity-2026-12-07.md` |
+| TD-08 | `app_user.idp_subject` deprecato ma ancora presente; un solo issuer configurabile | Nessun rischio attuale; blocca il cambio di IdP senza fermo | Rimozione della colonna in una migrazione successiva; multi-issuer e tabella di corrispondenza (ADR-015 §6.4–6.5) con nuova review |
 | TD-03 | Nessun lockfile con hash; action non fissate per SHA (F-12) | Supply chain | M7 |
 | TD-04 | Nessun rate limit né quota (F-13) | Abuso, costi | M7 |
 | TD-05 | Ambiguità residue della specifica: codice motivo per PFN con leasing mancante, `param:period_days` su periodi di 12 mesi, ordine dei motivi concorrenti | Coerenza dei messaggi, non dei numeri | Da chiarire nella prossima versione della specifica |
@@ -113,8 +114,8 @@ Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12
 
 ## 10. Prossime attività
 
-1. Identità per (issuer, subject) e mappatura dei claim configurabile (ADR-015 §6), con review indipendente.
-2. Avvio M3: persistenza dei prospetti e delle analisi, API del motore, ingestione XBRL ed Excel con conferma umana.
+1. Avvio M3: persistenza dei prospetti e delle analisi, API del motore, ingestione XBRL ed Excel con conferma umana.
+2. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5) quando l'IdP sarà scelto, con review indipendente.
 3. M2b: confronti e regole di deterioramento parametriche sopra il motore.
 
 ## 11. Prontezza commerciale

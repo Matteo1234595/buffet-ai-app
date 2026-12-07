@@ -6,7 +6,7 @@
 
 | Campo | Valore |
 |---|---|
-| Data ultimo aggiornamento | 2026-12-06 |
+| Data ultimo aggiornamento | 2026-12-07 |
 | Milestone corrente | **M2 — Financial Engine** (avviata 2026-12-05; motore `fs-1.1.0` implementato e collaudato, 10/12 voci di ROADMAP, vedi `FORGE_STATUS.md`). M1 chiusa formalmente nel perimetro di sviluppo locale collaudato; le verifiche di produzione (IdP reale, cloud, WORM) restano aperte |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
 | Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `frontend/` (Next.js), `scripts/`, CI GitHub Actions |
@@ -92,15 +92,24 @@
 7. Creato `FORGE_STATUS.md`.
 8. Nota operativa: la suite di test reimposta le password dei ruoli globali; dopo `make test`, rieseguire `db_bootstrap` sul DB di sviluppo (TD-01).
 
+## Sessione 2026-12-07 — identità (issuer, subject)
+1. Ambiente ricostruito da zero su una macchina nuova: clone del branch, `make install` su Python 3.12, Postgres 16 nativo (Homebrew; Docker non era attivo), `make db-bootstrap`, `make migrate`. `make check` verde prima di ogni modifica (566 test), una volta neutralizzata la variabile della chiave statica esportata dal `.env` locale: `test_config` dipendeva dall'ambiente, ora è ermetico.
+2. Implementati ADR-015 §6.2 e §6.3, indipendenti dalla scelta dell'IdP (chiude TD-02):
+   - migrazione `0005`: tabella `app_user_identity` con chiave (issuer, subject), RLS forzata e nessun accesso dal runtime; `forge_upsert_user` con `p_issuer`; `app_user.idp_subject` deprecato; downgrade che rifiuta i dati non rappresentabili;
+   - mappatura dei claim (`ClaimMapping`): `FORGE_OIDC_MFA_CLAIM`, `FORGE_OIDC_ACR_VALUES`, `FORGE_OIDC_EMAIL_CLAIM`, `FORGE_OIDC_NAME_CLAIM` con `FORGE_MFA_AMR_VALUES`; default identici al comportamento precedente.
+3. Security review indipendente (agente distinto, sola lettura): `docs/security-reviews/M2-identity-2026-12-07.md`, 8 rilievi (nessuno alto, I-01 medio). Corretti I-01…I-04, I-07, I-08; I-05 e I-06 documentati.
+4. **Nota operativa:** la 0005 su un database **con utenti** richiede `FORGE_MIGRATION_BACKFILL_ISSUER` uguale, carattere per carattere, all'`iss` dei loro token. Non viene mai dedotta da `FORGE_OIDC_ISSUER`.
+5. Test: 615 superati, 3 `xfail` stretti, copertura 98% globale e 96% su `platform`.
+
 ## Decisioni pendenti
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
 - **D-08 / ADR-015 (IdP)**: approvare account di prova, piano Zitadel (~100 $/mese stimati, prezzo da verificare), DPA, presa d'atto della licenza AGPL, scheda dell'immagine Keycloak. Nessuna attivazione senza approvazione.
 - **Revisione professionale delle definizioni** (FORMULAS_fs-1.1.0 §13, review R-10, piano dei conti C-01…C-03): incarico a un dottore commercialista o revisore legale. È un exit criterion di M2 e richiede spesa.
 
 ## Prossimi passi
-1. Identità per (issuer, subject) e mappatura dei claim configurabile (ADR-015 §6), con review indipendente: non richiede spese.
-2. Proposta di avvio M3: persistenza di prospetti e analisi (tabelle con RLS e test di isolamento), API del motore, ingestione XBRL ed Excel con conferma umana.
-3. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
+1. Proposta di avvio M3: persistenza di prospetti e analisi (tabelle con RLS e test di isolamento), API del motore, ingestione XBRL ed Excel con conferma umana.
+2. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
+3. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5, TD-08) dopo la scelta dell'IdP, con review indipendente; rimozione di `app_user.idp_subject`.
 4. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.
 
 ## Come riprendere
@@ -127,3 +136,5 @@
 | 2026-12-05 | E2E nella CI GitHub | autorizzato | Stesso mandato |
 | 2026-12-05 | Autonomia su decisioni tecniche ordinarie e reversibili | concessa | Restano soggetti ad autorizzazione: spese, servizi a pagamento, deployment pubblici, dati reali, modifiche irreversibili, cambi strategici, software non verificabile, nuovi rischi di sicurezza significativi, operazioni esterne con responsabilità |
 | 2026-12-06 | Decisioni metodologiche `fs-1.1.0` (R-01, A-01, R-06, V-08, C-04) | prese in autonomia | Tecniche e reversibili; soggette a validazione professionale |
+| 2026-12-07 | Ripresa sessione: commit e push sul branch di lavoro | autorizzati | Messaggio del fondatore; mandato del 2026-12-05 confermato con gli stessi limiti |
+| 2026-12-07 | Identità (issuer, subject) e mappatura dei claim (ADR-015 §6.2–6.3) | presa in autonomia | Primo dei prossimi passi; nessuna spesa né servizio esterno; review indipendente eseguita |
