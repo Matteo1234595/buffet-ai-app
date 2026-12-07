@@ -56,7 +56,7 @@ Fuori dagli exit criteria ma necessario per l'uso: il motore non è ancora espos
 | ruff, format, mypy strict, import-linter, bandit, pip-audit, secret scan | verdi |
 | Frontend: type check, build, npm audit | verdi |
 | E2E Playwright | verdi in CI (job `e2e`) |
-| CI GitHub (ultimo commit di codice verificato) | `f36c73b`: backend, frontend, e2e verdi |
+| CI GitHub (ultimo commit di codice verificato) | `acbda1b` (identità, migrazione `0005`): backend, frontend, e2e verdi |
 
 I test automatici riducono il rischio ma non dimostrano che il software sia sicuro o conforme in senso assoluto.
 
