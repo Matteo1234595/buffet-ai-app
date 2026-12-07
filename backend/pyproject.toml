@@ -84,7 +84,7 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Layers: api above platform"
 type = "layers"
-layers = ["forge.api", "forge.finance.persistence", "forge.platform"]
+layers = ["forge.api", "forge.ingestion", "forge.finance.persistence", "forge.platform"]
 
 [[tool.importlinter.contracts]]
 name = "Platform does not depend on devtools"

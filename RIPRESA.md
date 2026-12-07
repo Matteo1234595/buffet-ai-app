@@ -7,7 +7,7 @@
 | Campo | Valore |
 |---|---|
 | Data ultimo aggiornamento | 2026-12-07 |
-| Milestone corrente | **M3 — Ingestione XBRL/Excel** (approvata 2026-12-07, D-M3-1…D-M3-3; incremento **M3.1 completato**, prossimo M3.2). **M2** resta aperta in parallelo (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale collaudato |
+| Milestone corrente | **M3 — Ingestione XBRL/Excel** (approvata 2026-12-07, D-M3-1…D-M3-3; incrementi **M3.1 e M3.2 completati**, prossimo M3.3). **M2** resta aperta in parallelo (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale collaudato |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
 | Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `frontend/` (Next.js), `scripts/`, CI GitHub Actions |
 | Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
@@ -112,13 +112,24 @@
 5. Parità golden: i 16 dataset attraversano API e database senza differenze (scarto ≤ 1e-9, stesso report di validazione).
 6. Test: 664 superati, 3 `xfail` stretti; isolamento 31; copertura 98% globale, 97% su `platform`, 99% sul motore, 98% su `finance.persistence` e route finance. `make check` verde; DB di sviluppo ri-inizializzato (TD-01) e portato alla `0006`.
 
+## Sessione 2026-12-07 (terza parte) — M3.2
+1. Avvio approvato dal fondatore ("Start M3.2").
+2. M3.2 implementato, senza nuove dipendenze:
+   - migrazione `0007`: `source_document` (transizioni di stato imposte da trigger, stati finali bloccati, nessuna cancellazione), `extraction_run` ed `extracted_item` immutabili e scritti solo da `forge_worker`, FK da `statement_snapshot.source_document_id`;
+   - `forge.ingestion`: `safe_xml`, controllo del contenitore `.xlsx` (record finale, allow-list dei content type, deny-list delle relazioni, limiti di byte ed elementi), modello `forge-bilancio-v1` con lettore esatto e generatore (`docs/EXCEL_TEMPLATE.md`), storage locale con chiavi del server e SHA-256;
+   - upload con il corpo grezzo (niente multipart), controllo fuori dalla transazione e limitato in concorrenza, job `document.extract` nel worker (`make worker`), lista e dettaglio dei documenti;
+   - limite del corpo per tutte le richieste e `limit` sugli snapshot (review M3.1 F-08, chiude TD-10).
+3. **Nota tecnica:** il middleware del limite del corpo è aggiunto per primo, cioè è il più interno. `BaseHTTPMiddleware` avvolge in un ExceptionGroup le eccezioni sollevate da `receive`, e FastAPI rilancia solo le `HTTPException` lette dal corpo (le altre diventano 400).
+4. Security review indipendente: `docs/security-reviews/M3.2-upload-excel-2026-12-07.md`, esito "approvabile con correzioni" con 9 rilievi (F-01 e F-02 medi: costo del controllo all'upload ed eccezioni dei parser non gestite). Tutti corretti con test di regressione; i residui sono TD-11, TD-12 e TD-04 esteso.
+5. Test: 762 superati, 3 `xfail` stretti; isolamento 34; copertura 97% globale. `make check` verde; DB di sviluppo ri-inizializzato (TD-01) e portato alla `0007`.
+
 ## Decisioni pendenti
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
 - **D-08 / ADR-015 (IdP)**: approvare account di prova, piano Zitadel (~100 $/mese stimati, prezzo da verificare), DPA, presa d'atto della licenza AGPL, scheda dell'immagine Keycloak. Nessuna attivazione senza approvazione.
 - **Revisione professionale delle definizioni** (FORMULAS_fs-1.1.0 §13, review R-10, piano dei conti C-01…C-03): incarico a un dottore commercialista o revisore legale. È un exit criterion di M2 e richiede spesa.
 
 ## Prossimi passi
-1. **M3.2** (`docs/M3_PROPOSAL.md` §9.1): storage locale, upload con limiti (Content-Length globale e paginazione degli snapshot prima dell'upload, review M3.1 F-08), job di ingestione, template Excel e parser con la sola libreria standard (guardia `safe_xml`). PR sensibile: review indipendente §10.
+1. **M3.3** (`docs/M3_PROPOSAL.md` §9.1): parser XBRL e mappatura della tassonomia PCI sul piano canonico. D-M3-2: scaricare la tassonomia solo dopo averne verificato la licenza. Gli XML passano da `safe_xml`; l'upload riusa la catena di M3.2 con `kind = xbrl`. PR sensibile: review indipendente §10.
 2. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
 3. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5, TD-08) dopo la scelta dell'IdP, con review indipendente; rimozione di `app_user.idp_subject`.
 4. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.
@@ -149,4 +160,5 @@
 | 2026-12-06 | Decisioni metodologiche `fs-1.1.0` (R-01, A-01, R-06, V-08, C-04) | prese in autonomia | Tecniche e reversibili; soggette a validazione professionale |
 | 2026-12-07 | Ripresa sessione: commit e push sul branch di lavoro | autorizzati | Messaggio del fondatore; mandato del 2026-12-05 confermato con gli stessi limiti |
 | 2026-12-07 | Proposta M3 (`docs/M3_PROPOSAL.md`): D-M3-1 avvio senza chiusura formale di M2, D-M3-2 download della tassonomia XBRL PCI, D-M3-3 politica antimalware provvisoria, D-M3-4 presa d'atto | approvate | Risposta "Approve, start M3.1"; M2 resta aperta fino all'avvio della revisione professionale |
+| 2026-12-07 | Avvio M3.2 (upload, storage locale, job, modello Excel) | approvato | Risposta "Start M3.2"; nessuna nuova dipendenza; review indipendente eseguita |
 | 2026-12-07 | Identità (issuer, subject) e mappatura dei claim (ADR-015 §6.2–6.3) | presa in autonomia | Primo dei prossimi passi; nessuna spesa né servizio esterno; review indipendente eseguita |

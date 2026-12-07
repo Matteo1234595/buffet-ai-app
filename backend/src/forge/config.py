@@ -76,6 +76,9 @@ class Settings:
     oidc_email_claim: str = "email"
     oidc_name_claim: str = "name"
     cors_allowed_origins: tuple[str, ...] = field(default_factory=tuple)
+    # Local document storage (M3): absolute directory outside the repository. Unset, the
+    # upload endpoint answers 503 and the worker refuses to start.
+    document_storage_dir: str | None = None
 
     def __post_init__(self) -> None:
         if not self.oidc_jwks_url and not self.oidc_static_public_key_file:
@@ -89,6 +92,8 @@ class Settings:
             raise ConfigError("Wildcard CORS origins are allowed only in development and test")
         if not self.mfa_amr_values:
             raise ConfigError("FORGE_MFA_AMR_VALUES cannot be empty")
+        if self.document_storage_dir is not None and not self.document_storage_dir.startswith("/"):
+            raise ConfigError("FORGE_DOCUMENT_STORAGE_DIR must be an absolute path")
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -114,4 +119,5 @@ class Settings:
             oidc_email_claim=_optional("FORGE_OIDC_EMAIL_CLAIM") or "email",
             oidc_name_claim=_optional("FORGE_OIDC_NAME_CLAIM") or "name",
             cors_allowed_origins=_csv("FORGE_CORS_ALLOWED_ORIGINS", ""),
+            document_storage_dir=_optional("FORGE_DOCUMENT_STORAGE_DIR"),
         )

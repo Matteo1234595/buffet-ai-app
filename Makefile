@@ -37,6 +37,9 @@ migrate: ## Apply migrations as forge_owner (needs FORGE_MIGRATIONS_DATABASE_URL
 dev: ## Run the API locally with reload
 	cd $(BACKEND) && .venv/bin/uvicorn --factory forge.api.app:main --reload --host 127.0.0.1 --port 8000
 
+worker: ## Run the job worker (document extraction); needs FORGE_WORKER_DATABASE_URL, FORGE_DOCUMENT_STORAGE_DIR
+	cd $(BACKEND) && .venv/bin/python -m forge.worker
+
 token: ## Issue a dev JWT: make token SUBJECT=FORGE-TEST-alice [MFA=1]
 	$(PY) -m forge.devtools.dev_token --subject $(SUBJECT) $(if $(MFA),--mfa,)
 

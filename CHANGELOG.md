@@ -4,6 +4,23 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 
 ## [Non rilasciato] — M3 Ingestione XBRL/Excel (in corso)
 
+### Aggiunto (M3.2, 2026-12-07)
+- Migrazione `0007`: `source_document` (stato con transizioni imposte da trigger, solo `status` modificabile, nessuna cancellazione), `extraction_run` ed `extracted_item` immutabili, chiave esterna da `statement_snapshot.source_document_id`. RLS forzata e chiavi composte su tenant, entity e documento.
+- Upload `POST /api/v1/entities/{id}/documents` del modello Excel Forge (`docs/EXCEL_TEMPLATE.md`), lista e dettaglio dei documenti con voci estratte (foglio e cella), problemi e report di validazione del motore. Audit `document.upload` e `document.extract`.
+- Pacchetto `forge.ingestion`, con la sola libreria standard: `safe_xml` (rifiuta qualunque DTD), controllo del contenitore `.xlsx` (zip bomb, cifratura, traversal, macro, contenuti attivi, collegamenti esterni), lettore e generatore del modello, storage locale con chiavi generate dal server e verifica dello SHA-256.
+- Worker dei job: `make worker` (`FORGE_WORKER_DATABASE_URL`, `FORGE_DOCUMENT_STORAGE_DIR`).
+- Limite del corpo delle richieste: 1 MiB per il JSON, 20 MB per l'upload, anche senza `Content-Length` (review M3.1 F-08). Parametro `limit` sulla lista degli snapshot.
+
+### Sicurezza (M3.2, review indipendente `docs/security-reviews/M3.2-upload-excel-2026-12-07.md`)
+- Controllo del contenitore fuori dalla transazione e limitato a 4 in parallelo (503 `busy`). Central directory letta dal record finale prima di `zipfile`. Limiti di byte ed elementi per i metadati del pacchetto e per ogni XML (F-01).
+- Ogni errore di zip, zlib ed expat diventa un codice di rifiuto. Un difetto del parser porta il documento a `rejected` (`internal_error`) invece di lasciarlo `uploaded` (F-02).
+- Allow-list dei content type e deny-list dei tipi di relazione; target con schema URI e `TargetMode` con spazi rifiutati; impostazioni di stampa di Excel accettate (F-03).
+- Evento `security.upload_refused` sui rifiuti che suggeriscono un attacco (F-04).
+- Storage: errori di integrità separati dagli errori di I/O, che fanno ritentare il job; radice a 0700; scrittura senza sovrascrittura con `os.link` (F-05, F-09).
+- Numeri solo in cifre ASCII, indici di shared string validati, esercizi di 24 mesi o più segnalati su B4 (F-06).
+- Scritture di estrazione riservate a `forge_worker`; nessun UPDATE su documenti in stato finale; un documento nasce sempre `uploaded` (F-07).
+- Caratteri di formato Unicode rimossi da nomi ed etichette (F-08).
+
 ### Aggiunto (M3.1, 2026-12-07)
 - Migrazione `0006`: tabelle `fiscal_period`, `statement_snapshot`, `line_item_value`, `analysis_run`, `metric_value`, `validation_item`, tutte con `tenant_id`, RLS forzata e chiavi esterne composte su tenant ed entity. Snapshot, valori, analisi, risultati e validazioni sono immutabili: UPDATE, DELETE e TRUNCATE rifiutati da trigger.
 - Pacchetto `forge.finance.persistence`: snapshot versionati per esercizio, scritti solo se il motore non trova errori bloccanti; `content_hash` del contenuto canonico riverificato a ogni analisi; analisi registrate con parametri completi, formula set, digest e impronta dei sorgenti del motore, così da essere riproducibili. Il valore esatto di ogni indicatore è conservato come testo accanto alla forma `numeric(28,10)`.

@@ -17,6 +17,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
 
+from forge.ingestion import excel_template
+from forge.ingestion.documents import XLSX_MEDIA_TYPE
 from forge.platform.db import tenant_transaction
 from tests.conftest import add_member
 
@@ -53,11 +55,21 @@ def test_iso05_foreign_resources_are_not_found(client: TestClient, new_actor: An
         json={"current_snapshot_id": snapshot_a},
     ).json()["id"]
     BODIES[("POST", "/api/v1/entities/{entity_id}/analyses")] = {"current_snapshot_id": snapshot_a}
+    document_a = alice.client.post(
+        f"/api/v1/entities/{entity_a}/documents",
+        content=excel_template.build_workbook(),
+        headers={
+            **alice.headers(),
+            "Content-Type": XLSX_MEDIA_TYPE,
+            "X-Forge-Filename": "FORGE-TEST.xlsx",
+        },
+    ).json()["id"]
     params = {
         "entity_id": entity_a,
         "user_id": alice_id,
         "snapshot_id": snapshot_a,
         "analysis_id": analysis_a,
+        "document_id": document_a,
     }
 
     exercised = 0
@@ -155,6 +167,9 @@ FINANCE_TABLES = (
     "analysis_run",
     "metric_value",
     "validation_item",
+    "source_document",
+    "extraction_run",
+    "extracted_item",
 )
 
 
@@ -183,18 +198,23 @@ def test_iso03_finance_rows_invisible_and_unwritable_across_tenants(
             assert count >= 1, table
 
 
+WORKER_ONLY_TABLES = ("extraction_run", "extracted_item")
+
+
 @pytest.mark.parametrize("table", FINANCE_TABLES)
 def test_iso04_finance_insert_with_foreign_tenant_refused(
-    new_actor: Any, engine: Engine, table: str
+    new_actor: Any, engine: Engine, worker_engine: Engine, table: str
 ) -> None:
     """RLS WITH CHECK runs before NOT NULL, CHECK and foreign keys: a row carrying another
-    tenant is refused by the policy itself, on every finance table."""
+    tenant is refused by the policy itself, on every finance table, for the role that
+    holds INSERT on it."""
     alice, bob = new_actor(), new_actor()
     tenant_a = alice.create_tenant()
     tenant_b = bob.create_tenant()
+    writer = worker_engine if table in WORKER_ONLY_TABLES else engine
     with (
         pytest.raises(DBAPIError, match="row-level security"),
-        tenant_transaction(engine, UUID(tenant_b)) as conn,
+        tenant_transaction(writer, UUID(tenant_b)) as conn,
     ):
         conn.execute(text(f"INSERT INTO {table} (tenant_id) VALUES (:t)"), {"t": tenant_a})  # nosec B608
 

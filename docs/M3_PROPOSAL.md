@@ -108,6 +108,12 @@ Allineato a DATABASE_SCHEMA §6, con le differenze dichiarate. Tutte le tabelle 
 
 Il dettaglio dei permessi (es. un `viewer` può leggere analisi ma non crearle) segue la matrice esistente in `authz/roles.py`, estesa con permessi `document.*` e `analysis.*` dichiarati nella stessa modifica.
 
+**Note M3.2** (scelte tecniche reversibili, nel perimetro approvato):
+- un file Excel contiene **un** prospetto (colonna dell'esercizio e comparativo), non un foglio per esercizio: ogni esercizio è un documento, così che conferma, versione e lineage restino uno a uno con lo snapshot;
+- l'upload invia il file come corpo della richiesta, con il nome in un'intestazione: niente multipart, che in FastAPI richiede una dipendenza in più;
+- il contenitore è controllato in modo sincrono all'upload, così un file pericoloso è rifiutato subito e non viene mai salvato; la lettura del contenuto avviene nel job, con limite di righe e di tempo;
+- `extracted_item` è immutabile: le correzioni manuali di M3.4 saranno record separati con audit, non un `user_override` sulla riga.
+
 **Nota M3.1:** snapshot e analisi usano il livello di accesso all'entity (lettura/scrittura, con il tetto del ruolo), come le route di `entities.py`; non sono stati introdotti permessi `analysis.*` separati perché non distinguerebbero nessun caso in più. I permessi `document.*` saranno valutati con M3.2.
 
 ## 7. Sicurezza dell'upload e del parsing (PR sensibile: review §10 obbligatoria)

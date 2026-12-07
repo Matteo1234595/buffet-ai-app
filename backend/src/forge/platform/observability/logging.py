@@ -24,6 +24,7 @@ ALLOWED_EXTRA = frozenset(
         "tenant_id",
         "user_id",
         "entity_id",
+        "error_code",
         "event",
         "job_id",
         "job_kind",

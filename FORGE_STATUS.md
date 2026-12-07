@@ -14,7 +14,7 @@
 | M1 Platform Skeleton | ✅ chiusa 2026-12-05 (perimetro locale) | 8/8 exit criteria = **100%** | ROADMAP §2 M1. Le verifiche di produzione (IdP reale, cloud, WORM) sono fuori perimetro e restano aperte |
 | M2 Financial Engine Core | 🟡 in corso | 7/7 deliverable, 3/5 exit criteria = **10/12 = 83%** | Vedi §2 |
 | M2b Financial Intelligence | ⏳ | 0% | Non avviata |
-| M3 Ingestione XBRL/Excel | 🟡 avviata 2026-12-07 | 0/10 exit criteria = **0%** | M3_PROPOSAL §9.2. M3.1 completato (persistenza, immutabilità, riproducibilità, isolamento delle nuove tabelle); i criteri sono verificabili solo a fine milestone, con l'ingestione |
+| M3 Ingestione XBRL/Excel | 🟡 avviata 2026-12-07 | 0/10 exit criteria = **0%** | M3_PROPOSAL §9.2. M3.1 (persistenza) e M3.2 (upload, storage locale, job, modello Excel) completati; i criteri sono verificabili solo a fine milestone, con XBRL, revisione e conferma |
 | M4 Ingestione PDF con AI | ⏳ | 0% | Dipende da D-04 |
 | M5 / M5b Forecasting, Valuation | ⏳ | 0% | Non avviate |
 | M6 AI CFO, Digital Twin | ⏳ | 0% | Non avviata |
@@ -49,14 +49,14 @@ Fuori dagli exit criteria ma necessario per l'uso: dal 2026-12-07 (M3.1) il moto
 
 | Gate | Esito |
 |---|---|
-| Test backend | 664 superati, 3 `xfail` stretti (rilievi C-01…C-03 sul piano dei conti) |
-| Copertura globale / `platform` / `finance.engine` / `finance.persistence` + route | 98% / 97% / 99% / 98% (soglie 80% / 80% / 95% / —) |
+| Test backend | 762 superati, 3 `xfail` stretti (rilievi C-01…C-03 sul piano dei conti) |
+| Copertura globale / `finance.engine` / `forge.ingestion` | 97% / 99% / 92–97% per modulo (soglie 80% / 95% / —) |
 | Golden test e piano dei conti | 297 superati su GD-01…GD-16; `generate_expected --check` senza differenze; parità attraverso API e DB su tutti i 16 dataset (FE-14) |
-| Isolamento tenant (gate bloccante) | 31 superati (incluse le 6 tabelle finanziarie di M3.1) |
+| Isolamento tenant (gate bloccante) | 34 superati (incluse le 6 tabelle finanziarie di M3.1 e le 3 dei documenti di M3.2) |
 | ruff, format, mypy strict, import-linter, bandit, pip-audit, secret scan | verdi |
 | Frontend: type check, build, npm audit | verdi |
 | E2E Playwright | verdi in CI (job `e2e`) |
-| CI GitHub (ultimo commit di codice verificato) | `0054ebb` (M3.1, migrazione `0006`): backend, frontend, e2e verdi |
+| CI GitHub (ultimo commit di codice verificato) | `0054ebb` (M3.1, migrazione `0006`): backend, frontend, e2e verdi. M3.2: da verificare dopo il push |
 
 I test automatici riducono il rischio ma non dimostrano che il software sia sicuro o conforme in senso assoluto.
 
@@ -69,7 +69,7 @@ I test automatici riducono il rischio ma non dimostrano che il software sia sicu
 | Audit | Hash chain per tenant, verifica | 🟡 manca l'ancoraggio esterno (F-02), prerequisito della beta |
 | Aziende | Creazione con esercizio obbligatorio, elenco, scoping | ✅ |
 | Motore finanziario | Validazioni, riclassificazioni, 72 indicatori, rendiconto, lineage | ✅ come libreria; ⏳ API e persistenza |
-| Ingestione | XBRL, Excel, PDF | ⏳ |
+| Ingestione | Excel con modello Forge: upload controllato, storage locale, estrazione esatta nel worker, validazione del motore | 🟡 M3.2 collaudato in locale; revisione e conferma (M3.4), XBRL (M3.3), PDF (M4) da fare; antimalware assente (D-M3-3) |
 | AI | Gateway, assistente | ⏳ (nessuna chiamata LLM nel codice) |
 
 ## 5. Debito tecnico
@@ -78,11 +78,13 @@ I test automatici riducono il rischio ma non dimostrano che il software sia sicu
 |---|---|---|---|
 | TD-01 | La suite di test reimposta le password dei ruoli globali, quindi il DB di sviluppo va ri-inizializzato dopo i test | Attrito in sviluppo | Isolare i ruoli di test con un cluster dedicato (M3) |
 | TD-09 | Immutabilità dei dati finanziari garantita solo dai trigger: il proprietario può disattivarli, `content_hash` non ha chiave; nessuna procedura di cancellazione (review M3.1 F-04, F-05); limite di `value_exact` non coperto da un test sugli estremi (F-06) | Nessun rischio con dati sintetici; da chiudere prima del primo dato reale | HMAC o WORM insieme all'audit (M7); procedura di purge verbalizzata; test di proprietà |
-| TD-10 | Nessun limite globale al body, lista degli snapshot non paginata, nessuna quota sulle analisi (review M3.1 F-08) | Consumo di risorse da utente autenticato | Limite e paginazione in M3.2, prima dell'upload; quota con TD-04 |
+| ~~TD-10~~ | ~~Nessun limite globale al body, lista degli snapshot non paginata~~ | — | **Risolto 2026-12-07 (M3.2)**: limite del corpo e `limit` sulla lista; la quota sulle analisi passa a TD-04 |
+| TD-11 | Un file scritto nello storage resta orfano se il commit della registrazione fallisce | Spazio occupato, nessuna esposizione (chiave non referenziata) | Job di pulizia degli oggetti senza riga in `source_document` (M3.4 o M7) |
+| TD-12 | Se storage o DB restano non disponibili oltre i 3 tentativi del job, il documento resta `uploaded` senza esito | L'utente non vede un risultato | Stato e allarme per i job falliti, ripresa manuale (M7) |
 | ~~TD-02~~ | ~~Identità utente legata al solo `subject`~~ | — | **Risolto 2026-12-07**: migrazione `0005`, review `docs/security-reviews/M2-identity-2026-12-07.md` |
 | TD-08 | `app_user.idp_subject` deprecato ma ancora presente; un solo issuer configurabile | Nessun rischio attuale; blocca il cambio di IdP senza fermo | Rimozione della colonna in una migrazione successiva; multi-issuer e tabella di corrispondenza (ADR-015 §6.4–6.5) con nuova review |
 | TD-03 | Nessun lockfile con hash; action non fissate per SHA (F-12) | Supply chain | M7 |
-| TD-04 | Nessun rate limit né quota (F-13) | Abuso, costi | M7 |
+| TD-04 | Nessun rate limit né quota (F-13); nessuna quota per tenant su upload, storage e analisi (review M3.1 F-08, M3.2 F-09) | Abuso, costi | M7 |
 | TD-05 | Ambiguità residue della specifica: codice motivo per PFN con leasing mancante, `param:period_days` su periodi di 12 mesi, ordine dei motivi concorrenti | Coerenza dei messaggi, non dei numeri | Da chiarire nella prossima versione della specifica |
 | TD-06 | E2E in CI su `next dev`, non sulla build di produzione | Copertura parziale | M7 |
 | TD-07 | Piano dei conti meno dettagliato della legge in tre punti (C-01 sotto-voci di C.16/D.18/D.19, C-02 entro/oltre dei crediti immobilizzati, C-03 raggruppamenti dell'abbreviato) | Perdita di dettaglio in ingestione XBRL; nessun effetto sulle formule attuali | Con M3, nuova versione del contratto |
@@ -106,7 +108,7 @@ I test automatici riducono il rischio ma non dimostrano che il software sia sicu
 
 ## 8. Dipendenze
 
-Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12-05. Nessuna dipendenza aggiunta in M2 né in M3.1: motore e persistenza usano solo la libreria standard e le dipendenze già approvate.
+Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12-05. Nessuna dipendenza aggiunta in M2, M3.1 e M3.2 (upload senza multipart, XML e zip con la libreria standard): motore e persistenza usano solo la libreria standard e le dipendenze già approvate.
 
 ## 9. Decisioni pendenti del fondatore
 
@@ -116,7 +118,7 @@ Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12
 
 ## 10. Prossime attività
 
-1. M3.2: storage locale, upload con limiti, job di ingestione, template Excel e parser (M3_PROPOSAL §9.1).
+1. M3.3: parser XBRL e mappatura della tassonomia PCI sul piano canonico (D-M3-2: download dopo la verifica della licenza), con review indipendente.
 2. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5) quando l'IdP sarà scelto, con review indipendente.
 3. M2b: confronti e regole di deterioramento parametriche sopra il motore.
 

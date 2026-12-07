@@ -40,8 +40,11 @@ _TITLES = {
     403: "Operazione non consentita",
     404: "Risorsa non trovata",
     409: "Conflitto",
+    413: "Contenuto troppo grande",
+    415: "Tipo di contenuto non supportato",
     422: "Dati non validi",
     500: "Errore interno",
+    503: "Servizio non disponibile",
 }
 
 

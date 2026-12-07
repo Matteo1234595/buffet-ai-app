@@ -11,8 +11,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Engine
 
 from forge.api.errors import install_error_handlers, response_headers
-from forge.api.routes import audit, entities, finance, health, me, tenants
+from forge.api.limits import BodyLimitMiddleware
+from forge.api.routes import audit, documents, entities, finance, health, me, tenants
 from forge.config import ConfigError, Environment, Settings
+from forge.ingestion.storage import DocumentStore, LocalDocumentStore
+from forge.ingestion.xlsx import MAX_UPLOAD_BYTES
 from forge.platform.db import make_engine
 from forge.platform.identity.tokens import (
     ClaimMapping,
@@ -71,6 +74,7 @@ def create_app(
     *,
     engine: Engine | None = None,
     verifier: TokenVerifier | None = None,
+    document_store: DocumentStore | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     # Interactive docs and the OpenAPI document only in development (review F-15).
@@ -85,7 +89,16 @@ def create_app(
     app.state.settings = settings
     app.state.engine = engine or make_engine(settings.database_url)
     app.state.verifier = verifier or build_verifier(settings)
+    if document_store is None and settings.document_storage_dir:
+        document_store = LocalDocumentStore(settings.document_storage_dir)
+    app.state.document_store = document_store
 
+    # Added first, so innermost: refuses oversized bodies before a handler reads them (F-08).
+    # Below BaseHTTPMiddleware, whose task group would wrap the 413 raised from receive.
+    app.add_middleware(
+        BodyLimitMiddleware,
+        overrides=((documents.UPLOAD_PATH, MAX_UPLOAD_BYTES + 64 * 1024),),
+    )
     if settings.cors_allowed_origins:
         app.add_middleware(
             CORSMiddleware,
@@ -126,6 +139,7 @@ def create_app(
         entities.router,
         audit.router,
         finance.router,
+        documents.router,
     ):
         app.include_router(router)
     if settings.environment in {Environment.DEVELOPMENT, Environment.TEST}:

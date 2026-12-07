@@ -254,3 +254,55 @@ class AnalysisOut(AnalysisSummaryOut):
     parameters: dict[str, object]
     validation: list[ValidationOut]
     results: list[MetricOut]
+
+
+# --- documents (M3.2) ---------------------------------------------------------------------
+
+
+class DocumentOut(BaseModel):
+    id: UUID
+    entity_id: UUID
+    kind: str
+    original_name: str
+    sha256: str
+    size_bytes: int
+    status: str
+    malware_scan_status: str
+    uploaded_by: UUID
+    uploaded_at: datetime
+    updated_at: datetime
+
+
+class ExtractedItemOut(BaseModel):
+    column: str
+    code: str
+    value: str
+    source_ref: dict[str, str]
+    label: str | None
+
+
+class ExtractionIssueOut(BaseModel):
+    code: str
+    severity: str
+    location: str
+
+
+class ExtractionOut(BaseModel):
+    id: UUID
+    method: str
+    parser_version: str
+    outcome: str
+    error_code: str | None
+    issues: list[ExtractionIssueOut]
+    validation: list[ValidationOut]
+    period_start: date | None
+    period_end: date | None
+    schema_: str | None = Field(serialization_alias="schema")
+    complete: bool | None
+    started_at: datetime
+    finished_at: datetime
+    items: list[ExtractedItemOut]
+
+
+class DocumentDetailOut(DocumentOut):
+    extraction: ExtractionOut | None

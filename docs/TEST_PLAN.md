@@ -84,13 +84,14 @@ Rinviati a M5 (richiedono il modulo di forecasting): debito a tasso variabile e 
 | ISO-09 | Utente Analyst senza `entity_membership` non accede all'entity (stesso tenant) |
 | ISO-10 | Ruolo DB `forge_app` non ha `BYPASSRLS` né ownership delle tabelle |
 
-Copertura M3.1: ISO-01 e ISO-10 includono automaticamente le sei nuove tabelle finanziarie; ISO-03/04 dedicati in `test_isolation_api.py::test_iso03_finance_rows_invisible_and_unwritable_across_tenants`; ISO-05 esercita anche snapshot e analisi (`snapshot_id`, `analysis_id`).
+Copertura M3.2: le tre tabelle dei documenti sono nei test ISO-01, ISO-03/04 e WITH CHECK parametrizzati; ISO-05 esercita `document_id`; ISO-08 in forma locale: una chiave di storage di un tenant non è leggibile con un altro (`test_store_keys_are_bound_to_the_tenant`). Copertura M3.1: ISO-01 e ISO-10 includono automaticamente le sei nuove tabelle finanziarie; ISO-03/04 dedicati in `test_isolation_api.py::test_iso03_finance_rows_invisible_and_unwritable_across_tenants`; ISO-05 esercita anche snapshot e analisi (`snapshot_id`, `analysis_id`).
 
 ## 5. Test di sicurezza applicativa
 
 - Authz: matrice ruolo × endpoint × azione generata e verificata (deny-by-default).
 - Upload: file > limite, MIME falsificato, PDF con JavaScript, XLSX con macro, ZIP bomb, XBRL con XXE/billion laughs → rifiuto controllato.
 - Audit: ogni azione critica produce evento; catena hash verificata; tentativi di UPDATE/DELETE falliscono.
+- Upload e parsing (M3.2, `test_documents.py`): rifiutati al caricamento, senza effetti, file non xlsx, troncati, cifrati, con voci duplicate o troppe voci, zip bomb, nomi con traversal, macro (parte e content type), oggetti incorporati, collegamenti esterni, XXE e billion laughs; rifiutati in estrazione, con la cella, DTD nel foglio, valori non numerici, con più di 2 decimali, fuori limite, formule senza valore, celle in errore, codici sconosciuti o duplicati, periodo e schema non validi; 413 sul corpo oltre il limite anche senza Content-Length; file alterato nello storage → incidente di integrità. Regressioni della review M3.2: deflate corrotto, flag 0x20/0x40, zip64 e record finale che mente sul numero di voci, encoding sconosciuti o multibyte, troppi elementi e metadati troppo grandi, parti e relazioni attive con nomi non standard, `TargetMode` con spazi e target con schema URI, parti ordinarie (impostazioni di stampa, PNG) accettate, controlli limitati in concorrenza (503), numeri non ASCII, shared string negativa, difetto del parser → `internal_error`, storage non leggibile → job ritentato, scritture di estrazione riservate a `forge_worker`, nessun UPDATE sugli stati finali, eventi di sicurezza sui rifiuti, caratteri di formato Unicode rimossi.
 - Immutabilità dei dati finanziari (M3.1): UPDATE, DELETE e TRUNCATE su snapshot, valori, analisi, risultati e validazioni rifiutati anche al superuser (`test_stored_records_are_immutable`).
 - Segreti: test che inserisce un finto segreto in un file e verifica che lo scanner blocchi la pipeline.
 - Log: test che verifica l'assenza di valori di bilancio e testo documentale nei log applicativi.

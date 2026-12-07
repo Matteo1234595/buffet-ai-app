@@ -94,7 +94,7 @@ def build_statement(
 ) -> Statement:
     """Raises ``TypeError``/``ValueError`` for unknown codes, out-of-contract amounts or a
     period of 24 months or more (the limit of ``fiscal_period``)."""
-    if period_end >= _add_months(period_start, MAX_PERIOD_MONTHS):
+    if period_too_long(period_start, period_end):
         raise ValueError("fiscal period too long")
     return Statement(
         entity_ref=str(entity_id),
@@ -110,6 +110,11 @@ def build_statement(
 
 
 MAX_PERIOD_MONTHS = 24
+
+
+def period_too_long(period_start: date, period_end: date) -> bool:
+    """True for a period of ``MAX_PERIOD_MONTHS`` or more (the limit of ``fiscal_period``)."""
+    return period_end >= _add_months(period_start, MAX_PERIOD_MONTHS)
 
 
 def _add_months(start: date, months: int) -> date:
@@ -243,10 +248,13 @@ def get_snapshot(conn: Connection, snapshot_id: UUID) -> Snapshot | None:
     return _to_snapshot(row) if row else None
 
 
-def list_snapshots(conn: Connection, entity_id: UUID) -> list[Snapshot]:
+def list_snapshots(conn: Connection, entity_id: UUID, limit: int = 50) -> list[Snapshot]:
     rows = conn.execute(
-        text(_SELECT + " WHERE s.entity_id = :e ORDER BY p.end_date DESC, s.version DESC"),
-        {"e": entity_id},
+        text(
+            _SELECT + " WHERE s.entity_id = :e ORDER BY p.end_date DESC, s.version DESC, s.id "
+            "LIMIT :limit"
+        ),
+        {"e": entity_id, "limit": limit},
     ).mappings()
     return [_to_snapshot(r) for r in rows]
 

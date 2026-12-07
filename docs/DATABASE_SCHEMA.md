@@ -57,7 +57,7 @@ Possedute da `forge_definer`, con `SET search_path = public, pg_temp` ed `EXECUT
 | `forge_current_user_memberships() → (tenant_id, tenant_name, role)` (0002; sostituisce `forge_user_memberships(uuid)`) | Membership attive e non scadute dell'utente legato ad `app.user_id`, solo su tenant `active`. Eseguibile da `forge_app` | Serve a scegliere e verificare il tenant attivo |
 | `forge_claim_job(p_worker, p_kinds[]) → (id, tenant_id, kind, payload, attempts)` | Claim atomico con `FOR UPDATE SKIP LOCKED`. Eseguibile **solo** da `forge_worker` (0002) | Il worker serve tutti i tenant; il job viene poi elaborato in `tenant_transaction` del suo tenant (ISO-06) |
 
-Grant di `forge_app` per tabella: `tenant` SIU · `app_user` S · `app_user_identity` nessuno · `app_user_membership` SIUD · `entity` SIU · `entity_membership` SIUD · `audit_event` **SI** · `job` SIU · `fiscal_period`, `statement_snapshot`, `line_item_value`, `analysis_run`, `metric_value`, `validation_item` **SI** (0006).
+Grant di `forge_app` per tabella: `tenant` SIU · `app_user` S · `app_user_identity` nessuno · `app_user_membership` SIUD · `entity` SIU · `entity_membership` SIUD · `audit_event` **SI** · `job` SIU · `fiscal_period`, `statement_snapshot`, `line_item_value`, `analysis_run`, `metric_value`, `validation_item` **SI** (0006) · `source_document` S + I(colonne di registrazione) + U(`status`, `updated_at`) · `extraction_run`, `extracted_item` **S**, INSERT solo a `forge_worker` (0007).
 
 ## 3. Diagramma entità-relazioni (sintesi)
 
@@ -189,23 +189,16 @@ Messaggi utente e assistente; `conversation_message.citations jsonb` contiene i 
 | fiscal_year_end | text | `MM-GG` di una data esistente in ogni anno (fine febbraio = `02-28`), obbligatorio, **nessun default** (migrazioni `0003`, `0004`) |
 | statement_scheme | text | `ordinario`/`abbreviato`/`micro` (ultimo rilevato) |
 
+> **Implementato in M3.2 (migrazione `0007`).** Le tre tabelle hanno `tenant_id`, RLS forzata con la policy `tenant_isolation`, nessun privilegio a PUBLIC; `forge_app` (e quindi `forge_worker`) ha `SELECT` sulle tre tabelle, `INSERT` su `source_document` solo sulle colonne di registrazione (senza `status`: un documento nasce sempre `uploaded`) e `UPDATE (status, updated_at)`; l'`INSERT` su `extraction_run` ed `extracted_item` è concesso solo a `forge_worker` (review M3.2 F-07). Chiavi esterne composte `(tenant_id, entity_id, …)` e `(tenant_id, document_id, …)` legano voce → esecuzione → documento → entity. Deviazioni dallo schema originario: `kind` e `status` ridotti a ciò che M3 usa; `extracted_item` immutabile e senza `user_override`/`confidence` (le correzioni manuali di M3.4 saranno record separati con audit, l'AI arriva in M4); un documento contiene un solo prospetto (colonna corrente più comparativo), quindi niente `fiscal_year` per voce.
+
 ### `source_document`
-`(id, tenant_id, entity_id, kind ∈ {xbrl, xlsx, pdf}, filename, storage_key, sha256, size_bytes, page_count, uploaded_by, uploaded_at, malware_scan_status, status ∈ {uploaded, extracting, extracted, validated_auto, needs_review, confirmed, rejected})`.
+`(id, tenant_id, entity_id, kind ∈ {excel_template, xbrl}, original_name, storage_key, sha256, size_bytes ≤ 20 MB, status, malware_scan_status = not_scanned, uploaded_by, uploaded_at, updated_at)`. `original_name` è solo testo da visualizzare (normalizzato, ≤ 200 caratteri); `storage_key` è generata dal server (`<tenant>/<documento>`), mai dal nome. Stati e transizioni ammesse, imposte dal trigger `forge_check_document_update` che vieta anche di cambiare qualunque altra colonna: `uploaded → extracting | needs_review | needs_confirmation | rejected`; `extracting → needs_review | needs_confirmation | rejected`; `needs_review → needs_confirmation | rejected`; `needs_confirmation → needs_review | confirmed | rejected`. `confirmed` e `rejected` sono finali: il trigger rifiuta qualunque UPDATE su un documento in questi stati. DELETE e TRUNCATE rifiutati. `malware_scan_status` ammette solo `not_scanned` (D-M3-3: nessuno scanner in M3, obbligatorio prima di dati reali o deployment).
 
-### `extraction_run`
-`(id, tenant_id, document_id, method ∈ {xbrl_parser, excel_template, excel_ai_mapping, pdf_ai}, parser_version, ai_interaction_id NULL, started_at, finished_at, outcome)`.
+### `extraction_run` (immutabile)
+`(id, tenant_id, entity_id, document_id, method, parser_version, outcome ∈ {succeeded, failed}, error_code, issues jsonb, validation jsonb, period_start, period_end, schema, complete, started_at, finished_at)` — una lettura del documento. `issues`: codici e posizioni (`Bilancio!C12`), mai valori. `validation`: report V-01…V-08 del motore sul prospetto provvisorio. Periodo, schema e completezza dichiarati sono valorizzati solo se l'esito è `succeeded`.
 
-### `extracted_item`
-| Colonna | Tipo | Note |
-|---|---|---|
-| id, tenant_id, run_id | uuid | |
-| canonical_code | text | Codice del piano canonico (es. `SP.A.II.1`, `CE.B.7`) |
-| fiscal_year | int | Esercizio a cui si riferisce (N o N-1) |
-| value | numeric(20,2) | |
-| source_ref | jsonb | `{page, bbox?}` per PDF, `{sheet, cell}` per Excel, `{concept, context_ref}` per XBRL |
-| raw_label | text | Etichetta originale |
-| confidence | numeric(5,4) NULL | Solo estrazione AI |
-| user_override | numeric(20,2) NULL | Correzione manuale (con audit) |
+### `extracted_item` (immutabile)
+`(tenant_id, entity_id, document_id, extraction_run_id, column_kind ∈ {current, comparative}, canonical_code, value numeric(20,2), source_ref jsonb, raw_label)` — PK `(extraction_run_id, column_kind, canonical_code)`. `source_ref` = `{sheet, cell}` per Excel, `{concept, context_ref}` per XBRL (M3.3). `statement_snapshot.source_document_id` ha ora la chiave esterna composta verso `source_document`.
 
 > **Implementato in M3.1 (migrazione `0006`).** Le tabelle seguenti (`fiscal_period`, `statement_snapshot`, `line_item_value`, `analysis_run`, `metric_value`, `validation_item`) hanno tutte `tenant_id`, RLS abilitata e forzata con la policy `tenant_isolation` (USING e WITH CHECK), nessun privilegio a PUBLIC e, per `forge_app`, solo `SELECT, INSERT`. Le chiavi esterne composte `(tenant_id, entity_id, …)` legano ogni riga al tenant e all'entity del padre: un'analisi non può mescolare snapshot di entity o tenant diversi. Tutte tranne `fiscal_period` sono **immutabili**: trigger `BEFORE UPDATE OR DELETE` (per riga) e `BEFORE TRUNCATE` chiamano `forge_reject_record_mutation()` e rifiutano DML e TRUNCATE di chiunque, proprietario e superuser compresi, **finché i trigger restano attivi**: il proprietario (`forge_owner`) può disattivarli o eliminarli e il superuser può aggirarli con `session_replication_role`, e `content_hash` è uno SHA-256 senza chiave che chi riscrive i valori può ricalcolare. Il rischio residuo è lo stesso dell'audit (F-02 di M1) e si chiude con HMAC a chiave esterna o ancoraggio WORM (prerequisito beta, review M3.1 F-04). Una correzione è una nuova versione, un ricalcolo una nuova analisi. Non esiste ancora una procedura di cancellazione (offboarding, retention, GDPR): va progettata come funzione dell'owner, verbalizzata, prima del primo dato reale (review M3.1 F-05). Deviazioni dallo schema originario (D-M3-4): lineage in `metric_value.inputs` invece di `lineage_edge`; nuove tabelle `analysis_run` e `validation_item`.
 

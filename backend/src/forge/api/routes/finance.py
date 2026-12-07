@@ -178,11 +178,16 @@ def create_manual_snapshot(
 
 
 @router.get("/entities/{entity_id}/snapshots")
-def list_snapshots(entity_id: UUID, engine: EngineDep, ctx: TenantDep) -> list[SnapshotOut]:
+def list_snapshots(
+    entity_id: UUID,
+    engine: EngineDep,
+    ctx: TenantDep,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[SnapshotOut]:
     with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
         if entities.access_level(conn, ctx, entity_id) is None:
             raise HTTPException(status_code=404)
-        return [_snapshot_out(s) for s in snapshots.list_snapshots(conn, entity_id)]
+        return [_snapshot_out(s) for s in snapshots.list_snapshots(conn, entity_id, limit)]
 
 
 @router.get("/snapshots/{snapshot_id}")

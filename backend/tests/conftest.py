@@ -28,6 +28,7 @@ from sqlalchemy import Engine
 from forge.api.app import create_app
 from forge.config import Environment, Settings
 from forge.devtools.db_bootstrap import bootstrap, drop_database
+from forge.ingestion.storage import LocalDocumentStore
 from forge.platform.db import make_engine
 from forge.platform.identity.tokens import StaticKeyTokenVerifier
 
@@ -154,11 +155,21 @@ def settings(test_db: DbInfo, signing_key: SigningKey) -> Settings:
 
 
 @pytest.fixture(scope="session")
-def client(settings: Settings, engine: Engine, signing_key: SigningKey) -> TestClient:
+def document_store(tmp_path_factory: pytest.TempPathFactory) -> LocalDocumentStore:
+    return LocalDocumentStore(tmp_path_factory.mktemp("documents"))
+
+
+@pytest.fixture(scope="session")
+def client(
+    settings: Settings,
+    engine: Engine,
+    signing_key: SigningKey,
+    document_store: LocalDocumentStore,
+) -> TestClient:
     verifier = StaticKeyTokenVerifier(
         signing_key.public_pem, ISSUER, AUDIENCE, settings.oidc_algorithms
     )
-    app = create_app(settings, engine=engine, verifier=verifier)
+    app = create_app(settings, engine=engine, verifier=verifier, document_store=document_store)
     return TestClient(app, raise_server_exceptions=False)
 
 
