@@ -66,11 +66,11 @@ Un test riesegue il motore `fs-1.1.0` sui prospetti e verifica che i risultati c
 |---|---|---|
 | GI-01 | Serie di 4 esercizi di 12 mesi | Tutte le regole con esiti misti; trend; DuPont 3/5, ROI2, Shapley a 3, 5 e 2 fattori; VOLMARGIN; LIV-06 con valore |
 | GI-02 | Serie con un esercizio breve | `annualized`, `period_length_differs`, DuPont annualizzato; esercizi di 365 e 366 giorni equivalenti |
-| GI-03 | Varianti e parametri | `variant_mismatch` (anche `average`; DSCR con `ebitda` diverso); `parameter_differs` transitivo (`nopat_tax_rate` su ROIC); COE-01 con `vat_rate` dal lineage di DSO |
-| GI-04 | Analisi bloccate e versioni | `analysis_blocked`, anche con `t = 0` (prevale `insufficient_history`); `prior_snapshot_differs`; `prior_snapshot_id` NULL |
+| GI-03 | Varianti e parametri | `variant_mismatch` (anche `average`; DSCR con `ebitda` diverso); `parameter_differs` transitivo (`nopat_tax_rate` su ROIC); COE-01 con `vat_rate` dal lineage di DSO, anche con `vat_rate` nullo in un esercizio (= assente, RULES §5.4) |
+| GI-04 | Analisi bloccate e versioni | `analysis_blocked`, anche con `t = 0` (prevale `insufficient_history` nelle regole non iterative); DET-01 con `t = 0` e `a_0` bloccata → `analysis_blocked` (ordine della procedura, RULES §4.4.1); `prior_snapshot_differs`; `prior_snapshot_id` NULL |
 | GI-05 | Schema abbreviato e motivi del motore | `not_computable` propagati; DSCR `missing_parameter` e `requires_forecast_module`; ICR con oneri nulli; DPO con denominatore nullo (messaggio del motore escluso dal test dei termini) |
 | GI-06 | Segni e ponti | EBT ed EBIT negativi (`sign_not_interpretable`), `zero_denominator`, ponte dell'EBITDA nelle tre varianti con `-0.00` canonicalizzato |
-| GI-07 | Gruppo di 5 entity | Membro `not_computable`, mediana pari e dispari, chiusure diverse (`period_differs`) |
+| GI-07 | Gruppo di 5 entity | Membro `not_computable`, mediana pari e dispari, chiusure diverse (`period_differs`); `ref` e ordine delle motivazioni di `CMP.*` (RULES §4.7); attribuzione di `CMP.*` (RULES §15.1); riferimento `not_computable` escluso dalla mediana |
 | GI-08 | Soglie e policy | Valori esattamente sulle soglie, disambiguazione della presentazione, policy di cliente contro illustrativa, `disabled_rules`, `PFN_EBITDA` con `negative_denominator`, DET-03 su soggetti `lower_is_favourable` |
 
 **Confronto con il riferimento.**
@@ -105,13 +105,14 @@ Un test riesegue il motore `fs-1.1.0` sui prospetti e verifica che i risultati c
 | FI-02 | Contratto del lineage (RULES §3.4) su GD-01…GD-16 | Forma di `inputs` di ROE, ROA e degli aggregati dell'EBITDA; voci del lineage uguali a quelle del `Resolver` | M2b.1 |
 | FI-03 | Riproduzione dei fixture dal motore | I risultati congelati dei fixture non `synthetic_view` coincidono con una nuova esecuzione di `fs-1.1.0` | M2b.3 |
 | FI-04 | Identità e additività | Property-based: residuo Shapley entro il vincolo di RULES §10.3.5; simmetria (permutare i fattori permuta i contributi); fattore invariato → contributo 0; ponte per voce con residuo esattamente 0 | M2b.1 |
-| FI-05 | Determinismo | Stessa richiesta → stesso `results_hash` | M2b.1 / M2b.4 |
+| FI-05 | Determinismo | Stessa richiesta → stesso `results_hash`, calcolato con l'ordine canonico di RULES §16.6; stessa richiesta in forma non canonica (chiavi in altro ordine, UUID maiuscoli) → stesso `request_hash` (RULES §5.5) | M2b.1 / M2b.4 |
 | FI-06 | Monotonia delle soglie | Regole di minimo: scatta con `s` ⇒ scatta con ogni `s' > s`; regole di massimo: con ogni `s' < s`; l'uguaglianza non scatta | M2b.2 |
 | FI-07 | Nessuna soglia nel codice | Test AST: nessun letterale numerico di soglia nei sorgenti delle regole | M2b.2 |
-| FI-08 | Termini vietati | RULES §14.5 su registry, nomi, template, nomi delle policy e `message_it` dei golden (esclusi i messaggi del motore); test separato che elenca i messaggi del motore con termini dell'elenco | M2b.2 |
+| FI-08 | Termini vietati | RULES §14.5 (elenco esteso nella revisione 1.2) su registry, nomi, template, nomi delle policy, `provenance.source`, `sector_label` e `message_it` dei golden (esclusi i messaggi del motore); casi di collisione ammessi («giudizio professionale», «capitale investito», «classificazione», «punteggiatura»); test separato che elenca i messaggi del motore con termini dell'elenco | M2b.2 |
 | FI-09 | Purezza e impronta | Contratto import-linter, nessun `float`, `FINGERPRINTS.json` del pacchetto (equivalente di FE-13) | M2b.1 |
-| FI-10 | Policy | Senza policy → 422; policy incompleta o con `forge_illustrative` → 422; policy di un'altra entity → 422 `policy_entity_mismatch`; nome non conforme → 422 | M2b.4 |
-| FI-11 | Isolamento | ISO-01…04 sulle nuove tabelle; ISO-05 e ISO-09 sulle nuove route; confronto tra entity negato (404) senza accesso a tutte le entity | M2b.4 |
+| FI-10 | Policy e richiesta | Ogni codice di RULES §5.6 con il proprio stato e `type` RFC 9457, tra cui: senza policy → 422 `policy_required`; policy incompleta, regola sconosciuta, parametro fuori dominio o con più di 4 decimali, soggetto non ammesso o duplicato, `forge_illustrative`, `source` o `sector_label` non conformi (lunghezza, caratteri di controllo o bidirezionali, termini vietati) → 422 con il codice relativo; policy di un'altra entity **leggibile** → 422 `policy_entity_mismatch`; nome non conforme → 422; più di 10 o 20 analisi, `reference_entity_id` assente o fuori dal gruppo, indicatore non ammesso → 422; digest del formula set diverso → 422 `formula_set_mismatch` | M2b.4 |
+| FI-11 | Isolamento e autorizzazioni | ISO-01…04 sulle nuove tabelle; ISO-05 e ISO-09 sulle nuove route; confronto tra entity: senza lettura su un'entity → 404, con sola lettura → 403 (RULES §8); `GET /entities/{id}/intelligence-runs` omette le esecuzioni con un'entity non leggibile; policy di un'entity non leggibile → 404 `policy_not_found` sia in lettura sia in `alert_evaluation` (mai 422 `policy_entity_mismatch`) e assente da `GET /rule-policies`; creazione di policy di tenant senza ruolo owner/admin → 403 (RULES §12.1.8) | M2b.4 |
+| FI-12 | Nessun aggregato in UI | Test E2E e di componente: nessun conteggio o totale per severità o esito, nessun indicatore sintetico, nessun ordinamento per severità di entity o valutazioni; `provenance.source` e `sector_label` mostrati come «Testo del cliente» (RULES §12.2, §15.2) | M2b.5 |
 
 ## 4. Test di isolamento tenant (bloccanti)
 

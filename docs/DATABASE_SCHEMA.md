@@ -275,33 +275,35 @@ Regole comuni, come per le tabelle di §6 (M3.1):
 Tutti i valori esatti sono testo (`value_exact`), con la stessa regola di `metric_value`.
 
 ### `rule_policy` (immutabile, pianificato)
-`(id, tenant_id, entity_id NULL, name, version int ≥ 1, rule_set, sector_label NULL, parameters jsonb, provenance jsonb, content_hash, created_by, created_at)`
+`(id, tenant_id, entity_id NULL, name, version int ≥ 1, rule_set, sector_label NULL, rules jsonb, content_hash, created_by, created_at)`
 
 - `UNIQUE (tenant_id, name, version)`: una modifica crea una nuova versione.
-- `entity_id` NULL = policy di tenant. Una policy di entity non si usa per un'altra entity (422 `policy_entity_mismatch`, RULES §12.1.4).
-- `parameters`: per ogni regola di `rs-1.0.0`, la policy è completa con `enabled`, `severity` (`info`/`attention`/`significant`) e i valori come stringhe decimali; `subjects` per DET-02 e DET-03.
-- `provenance` per parametro: `kind` ∈ {`client_policy`, `sector_reference`, `professional_judgement`} e `source` di 3–500 caratteri. Un vincolo `CHECK` rifiuta `forge_illustrative`, riservato alla policy illustrativa di sistema, che non è una riga di questa tabella (RULES §12.2, AR-17).
-- `name`: NFKC, 3–80 caratteri, senza caratteri di controllo, di formato o bidirezionali, e controllato contro i termini vietati (RULES §12.1.7, §14.5).
+- `entity_id` NULL = policy di tenant. Una policy di entity non si usa per un'altra entity (422 `policy_entity_mismatch`, RULES §12.1.4), ma solo se l'utente può leggere l'entity della policy; altrimenti 404 `policy_not_found`.
+- Accesso (RULES §12.1.8): creazione delle policy di tenant da owner o admin, di quelle di entity con scrittura sull'entity; una policy di entity è visibile solo a chi legge l'entity, e gli elenchi omettono le altre.
+- **Mappatura con la forma API** (RULES §12.2, verifica V-14): `name`, `rule_set` e `sector_label` sono colonne; l'oggetto `rules` della forma API è salvato **così com'è** nella colonna `rules`, in forma canonica (chiavi ordinate, valori come stringhe decimali), con `enabled`, `severity` (`info`/`attention`/`significant`), `parameters` e `subjects` per regola e la `provenance` annidata in ogni parametro. Non c'è una colonna separata per la provenienza. `content_hash` = SHA-256 del JSON canonico di `{rule_set, sector_label, rules}`.
+- `provenance.kind` ∈ {`client_policy`, `sector_reference`, `professional_judgement`}. Un vincolo `CHECK` (con `jsonb_path_exists` sui `kind` annidati) e la validazione dell'API rifiutano `forge_illustrative`, riservato alla policy illustrativa di sistema, che non è una riga di questa tabella (RULES §12.2, AR-17).
+- Testi liberi (RULES §12.1.7, §12.2, §14.5): `name` (3–80 caratteri), `provenance.source` (3–500) e `sector_label` (2–120 o NULL) sono salvati in forma NFKC, senza caratteri di controllo, di formato o bidirezionali, e controllati contro i termini vietati.
 
 ### `intelligence_run` (immutabile, pianificato)
 `(id, tenant_id, kind ∈ {trend, entity_comparison, decomposition, alert_evaluation}, request jsonb, request_hash, rule_set, rule_set_digest, intelligence_sources_sha256, formula_set, policy_id NULL, policy_version NULL, policy_key NULL, policy_hash NULL, disabled_rules jsonb, results_hash, created_by, created_at)`
 
-- `request` è la richiesta canonica (analisi, indicatori, entity di riferimento).
+- `request` è la richiesta canonica di RULES §5.5 (`kind`, `analysis_ids`, `metrics`, `decompositions`, `reference_entity_id`, `policy`, `disabled_rules`); `request_hash` è lo SHA-256 della sua forma canonica.
 - `policy_key = 'forge-illustrative@rs-1.0.0'` per la policy illustrativa, in alternativa a `policy_id`/`policy_version`. Per `alert_evaluation` serve esattamente una delle due forme (`CHECK`).
 - `disabled_rules` contiene le regole disattivate, nell'ordine del registry (RULES §12.1.6).
-- `results_hash` = SHA-256 del JSON canonico di valori e valutazioni (RULES §16.6).
+- `results_hash` = SHA-256 del JSON canonico di valori e valutazioni, nell'ordine canonico di RULES §16.6.
 
 ### `intelligence_run_input` (immutabile, pianificato)
 `(tenant_id, run_id, ordinal, analysis_id, entity_id, role ∈ {series_period, group_member, group_reference})`
 
 - PK `(run_id, ordinal)`.
 - FK `(tenant_id, entity_id, analysis_id)` → `analysis_run`.
-- La lettura dell'esecuzione richiede la lettura su **tutte** le entity di queste righe; la creazione richiede la scrittura (RULES §8).
+- La lettura dell'esecuzione richiede la lettura su **tutte** le entity di queste righe, altrimenti 404. La creazione richiede la lettura (altrimenti 404) e la scrittura (altrimenti 403) su tutte. L'elenco delle esecuzioni di un'entity omette quelle con almeno un'entity non leggibile (RULES §8).
 
 ### `intelligence_value` (immutabile, pianificato)
 `(tenant_id, run_id, result_id, entity_id, analysis_id, period_end, status ∈ {ok, warning, not_computable}, value_exact text NULL, value numeric(28,10) NULL, unit ∈ {eur, ratio, multiple, days, months, count}, reasons jsonb, inputs jsonb)`
 
-- PK `(run_id, result_id, analysis_id)`. Esempi di `result_id`: `DELTA_REL:ROE`, `DUPONT5.TAX_BURDEN`, `SHAPLEY.DUPONT3.EM`, `BRIDGE:CE.B.7`, `CMP.MEDIAN:ROE`.
+- PK `(run_id, result_id, analysis_id)`; `analysis_id` è sempre valorizzato. Esempi di `result_id`: `DELTA_REL:ROE`, `DUPONT5.TAX_BURDEN`, `SHAPLEY.DUPONT3.EM`, `BRIDGE:CE.B.7`, `TREND.SLOPE:ROE`, `CMP.VALUE:ROE@<entity_id>`, `CMP.MEDIAN:ROE`.
+- Attribuzione (RULES §15.1, verifica V-03), che rende unica la chiave: `TREND.*` all'ultima analisi della serie; `CMP.VALUE` e `CMP.DIFF_REF` all'analisi dell'entity `e`, il cui `entity_id` è anche nel suffisso `@<entity_id>`; `CMP.MEDIAN` all'analisi dell'entity di riferimento (ruolo `group_reference`); gli altri risultati all'esercizio *t*.
 - `reasons`: oggetti `{code, source, ref, message}`, con `ref` array di token canonici (RULES §4.5).
 - `inputs`: riferimenti `{kind, analysis_id, metric_id | result_id, value_exact}` (RULES §15.1).
 

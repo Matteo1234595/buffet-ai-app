@@ -9,6 +9,14 @@
 
 > Convenzione: **[F]** fatto verificato · **[I]** ipotesi da validare · **[O]** raccomandazione.
 
+> **Nota (2026-12-08, verifica V-14).** Dove questa proposta e `docs/RULES_rs-1.0.0.md` divergono **su dettagli tecnici** (schemi, codici, ordinamenti, formati), **prevale la specifica**, che è il documento normativo. Le decisioni del fondatore D-M2b-1…D-M2b-5, il perimetro approvato e i non obiettivi restano vincolanti: una specifica che li modificasse richiede una nuova approvazione (verifica V2-04). In particolare:
+> - tolleranza `1e-20 × max(1, M)`, non `1e-20` assoluto (RULES §2.8, §10.3; qui §4 e §9.2);
+> - termini vietati a inizio di parola, sulle sole forme verbali di «vendere» e «acquistare», con l'elenco esteso di RULES §14.5 (qui §7 cita i prefissi `acquist-` e `vend-`);
+> - EBT o EBIT pari a zero → `not_computable` [`zero_denominator`]; negativi → `warning` [`sign_not_interpretable`] (RULES §9.2; qui §4.4);
+> - colonne di `rule_policy` (DATABASE_SCHEMA §6bis, colonna `rules` con la provenienza annidata; qui §5);
+> - codici di errore, schema della richiesta e autorizzazioni sulle policy (RULES §5.5, §5.6, §8, §12.1.8; qui §6);
+> - nessun conteggio o punteggio nemmeno nella UI (RULES §15.2; qui §9.2).
+
 ## 1. Sintesi e decisione
 
 Oggi Forge calcola e salva un'analisi per volta: 72 indicatori su uno snapshot confermato, con lineage fino alla cella o al concetto XBRL [F: M3.1–M3.4]. Non sa dire come cambia un'azienda da un anno all'altro, perché cambia, né come si confronta con le altre aziende dello stesso cliente. M2b aggiunge questo livello **sopra le analisi salvate**:
@@ -158,7 +166,7 @@ Totale stimato **3–4 settimane**.
 - [ ] Ogni valutazione salvata ha regola e versione, digest, parametri con provenienza, severità e template; il lineage di ogni input raggiunge un `metric_value` esistente e da lì `line_item_value` (test sul 100% delle valutazioni golden).
 - [ ] Nessuna soglia universale: nessun valore di soglia nei sorgenti delle regole (test AST); valutazione senza policy → 422; alert da policy illustrativa marcati.
 - [ ] Additività: residuo Shapley ≤ 1e-20 (property-based); ponte per voce con residuo zero esatto.
-- [ ] Nessun giudizio di insolvenza, rating o raccomandazione: test dei termini vietati verde; nessun punteggio né graduatoria nell'API.
+- [ ] Nessun giudizio di insolvenza, rating o raccomandazione: test dei termini vietati verde; nessun punteggio, conteggio per severità né graduatoria nell'API e nella UI (M2b.5; RULES §15.2).
 - [ ] Isolamento verde per ogni nuova tabella; ISO-05 e ISO-09 sulle nuove route; confronto tra entity negato senza accesso a tutte.
 - [ ] Copertura ≥ 95% sul pacchetto; nessun `float`; test dell'impronta verde.
 - [ ] E2E: analisi di 3 esercizi → trend → policy → alert → "perché" → lineage fino alla cella.

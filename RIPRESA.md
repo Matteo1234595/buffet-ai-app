@@ -170,7 +170,14 @@
    - Specifica v1.1: l'autore ha recepito R-01…R-30 (tabella §19). AR-20, AR-21 e AR-22 restano aperte per scelta dichiarata.
    - La migrazione M2b diventa `0010`, perché `0009` è il lease dei job.
    - Verifica di un agente distinto (`M2b0-rules-spec-recheck`): R-01…R-30 risolti salvo R-02 parziale; tutti i messaggi ricostruiti carattere per carattere; esempi numerici esatti. Ci sono 3 rilievi medi (V-01 ordine delle motivazioni su più esercizi, V-02 `ref` di TREND e CMP, V-03 attribuzione dei risultati TREND e CMP) e 8 bassi. Verdetto: **M2b.1 non può ancora iniziare**.
-   - Revisione v1.2 affidata all'autore; seguirà una verifica mirata.
+   - Specifica v1.2: l'autore ha recepito V-01…V-18 (§20).
+   - Verifica mirata dello stesso agente distinto (`M2b0-rules-spec-recheck2`): nessun rilievo alto o medio; R-02 è chiuso. Verdetto: **M2b.1 può iniziare**. **M2b.0 è chiusa.**
+   - V2-04 è corretto: la nota di precedenza di `M2B_PROPOSAL` vale solo per i dettagli tecnici.
+   - Restano aperti:
+     - V2-01 (`variants` delle analisi bloccate nella mediana), da chiudere prima del riferimento di GI-07 (M2b.3);
+     - V2-02 (ordine dei controlli, 404 prima dei 422 che leggono le analisi), da chiudere prima di M2b.4;
+     - V2-03 (`consigli` contro «Consiglio di amministrazione»), da chiudere prima di M2b.2;
+     - V2-05 e V2-06 (Info).
 6. Gate: `make check` verde (886 superati, 3 xfail, copertura 98%); DB di sviluppo ri-inizializzato con `0009`.
 7. CI GitHub su `9daeaf2`: backend, frontend ed e2e verdi. La prima esecuzione su `de3428d` era fallita per un selettore ambiguo di E2E-01b e per `tail -100`; entrambi sono corretti. Gli E2E sono stati verificati anche in locale con il Chromium già installato, senza scaricare browser.
 
@@ -186,8 +193,8 @@
 
 ## Prossimi passi
 1. **M2b.0**:
-   - far verificare da un agente distinto le correzioni della specifica v1.1 (`RULES_rs-1.0.0.md` §19);
-   - poi **M2b.1…M2b.5** (`docs/M2B_PROPOSAL.md` §9.1), con i golden GI-01…08 scritti da un agente indipendente dall'implementazione.
+   - chiusa (specifica v1.2 verificata); restano V2-01…V2-03 da chiudere negli incrementi indicati;
+   - prossimo: **M2b.1…M2b.5** (`docs/M2B_PROPOSAL.md` §9.1), con i golden GI-01…08 scritti da un agente indipendente dall'implementazione.
 2. **Prima di qualunque dato reale** (residui di M3):
    - D-M3-3 (antimalware);
    - TD-13 (parser isolato, ruolo `forge_worker` ridotto);

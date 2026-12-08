@@ -1,11 +1,11 @@
 # RULES rs-1.0.0 — Specifica normativa del Financial Intelligence Engine
 
-| Versione spec | 1.1 | Data | 2026-12-08 |
+| Versione spec | 1.2 | Data | 2026-12-08 |
 |---|---|---|---|
-| Rule set | `rs-1.0.0` | Stato | Normativa per M2b; review indipendente `docs/security-reviews/M2b0-rules-spec-review-2026-12-08.md` recepita (§19); **non validata** da un professionista abilitato (D-M2b-5) |
+| Rule set | `rs-1.0.0` | Stato | Normativa per M2b; review indipendente `docs/security-reviews/M2b0-rules-spec-review-2026-12-08.md` (§19) e verifica `docs/security-reviews/M2b0-rules-spec-recheck-2026-12-08.md` (§20) recepite; **non validata** da un professionista abilitato (D-M2b-5) |
 | Formula set compatibili | `fs-1.1.0` | Pacchetto | `backend/src/forge/finance/intelligence/` (da scrivere **dopo** questo documento) |
 
-**Storia.** Versione 1.0 (bozza M2b.0, 2026-12-08), mai implementata. La versione 1.1 recepisce la review indipendente R-01…R-30 e le raccomandazioni sulle ambiguità AR-01…AR-19. Il rule set resta `rs-1.0.0`, perché non è mai stato rilasciato. Mappa rilievo → sezione in §19.
+**Storia.** Versione 1.0 (bozza M2b.0, 2026-12-08), mai implementata. La versione 1.1 recepisce la review indipendente R-01…R-30 e le raccomandazioni sulle ambiguità AR-01…AR-19. La versione 1.2 recepisce la verifica indipendente della 1.1 (V-01…V-18). Il rule set resta `rs-1.0.0`, perché non è mai stato rilasciato. Mappa rilievo → sezione in §19 (review) e §20 (verifica).
 
 **Origine.** Questo documento attua `docs/M2B_PROPOSAL.md` (approvata il 2026-12-08, D-M2b-1…D-M2b-5) e copre i requisiti FR-INT-01…FR-INT-08 di PRODUCT_SPEC §5.8:
 - confronti tra esercizi (FR-INT-01), trend (FR-INT-02) e confronto tra entity (FR-INT-03);
@@ -89,7 +89,7 @@ Per ogni `analysis_id` della richiesta la persistenza carica, dopo i controlli d
 
 ### 3.3 Compatibilità del formula set
 
-`rs-1.0.0` dichiara compatibile **solo** `fs-1.1.0`. Un'analisi con un altro `formula_set` fa rifiutare la richiesta (422 `formula_set_mismatch`), senza risultati. Un nuovo formula set richiede una nuova versione del rule set con una dichiarazione di compatibilità (§16).
+`rs-1.0.0` dichiara compatibile **solo** `fs-1.1.0`. Il registry di `rs` registra, per ogni formula set compatibile, l'etichetta e il digest (`FORMULA_SET_DIGEST` di `forge.finance.engine.registry` per `fs-1.1.0`). Un'analisi con un altro `formula_set`, o con un `formula_set_digest` diverso da quello registrato (V-16), fa rifiutare la richiesta (422 `formula_set_mismatch`), senza risultati. Un nuovo formula set richiede una nuova versione del rule set con una dichiarazione di compatibilità (§16).
 
 ### 3.4 Contratto del lineage [F per `fs-1.1.0`]
 
@@ -152,8 +152,8 @@ Le motivazioni del motore si copiano **identiche** (`code` e `message`), con `so
 | `prior_snapshot_differs` | W | `prior_snapshot_id` dell'analisi *t* non NULL e diverso dal `current_snapshot_id` dell'analisi *t−1* | `[analysis:<a_t>]` | "L'analisi dell'esercizio usa una versione del bilancio precedente diversa da quella dell'analisi di quell'esercizio." |
 | `input_warning` | W | input con stato `warning` nel motore (es. `annualized`, `negative_equity`), escluso `negative_denominator` | `[metric:<M>@<a>]` | "L'indicatore di input ha un avviso del motore." (seguito dalle motivazioni del motore) |
 | `sign_not_interpretable` | W | EBT o EBIT negativi in DuPont a 5 fattori (§9.2) | `[metric:<PRE_TAX_INCOME o EBIT>@<a>]` | "Utile ante imposte o EBIT negativi: i fattori sono calcolati ma il loro significato economico non è quello abituale." |
-| `members_excluded` | W | mediana calcolata escludendo membri senza valore | token `entity:` degli esclusi, in ordine crescente di `entity_id` | "Alcune aziende del gruppo non hanno un valore calcolabile e sono escluse dalla mediana." |
-| `period_differs` | W | confronto tra entity con date di fine esercizio diverse (§8) | token `entity:` interessati | "Le aziende confrontate hanno esercizi con date di chiusura diverse." |
+| `members_excluded` | W | mediana calcolata escludendo membri senza valore | token `entity:` degli esclusi, nell'ordine della richiesta (V-02) | "Alcune aziende del gruppo non hanno un valore calcolabile e sono escluse dalla mediana." |
+| `period_differs` | W | confronto tra entity con date di fine esercizio diverse (§8) | token `entity:` interessati, nell'ordine della richiesta (§4.7) | "Le aziende confrontate hanno esercizi con date di chiusura diverse." |
 | `illustrative_policy` | W | valutazione con la policy `forge-illustrative@rs-1.0.0` ed esito diverso da `not_evaluable` (§12.3) | `[]` | "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi." |
 
 [P] Il codice `rs` per un input non calcolabile è `input_not_computable`, per non confondersi con il `missing_input` del motore, che può seguirlo come motivazione `engine` (review R-30).
@@ -162,9 +162,9 @@ Le motivazioni del motore si copiano **identiche** (`code` e `message`), con `so
 
 Diversamente da `fs-1.1.0` §12 (dove l'ordine non è normato, A-16), in `rs-1.0.0` l'**elenco ordinato** delle motivazioni fa parte del risultato ed è confrontato dai golden.
 
-1. `insufficient_history`: se presente, è l'unica motivazione. Mancando l'esercizio precedente non si esegue nessun altro controllo, nemmeno sulle analisi bloccate (review R-03).
-2. `analysis_blocked`: una per analisi bloccata, in ordine cronologico. Se presente, nessun'altra motivazione bloccante.
-3. Altrimenti si raccolgono **tutte** le motivazioni bloccanti, senza fermarsi alla prima, in quest'ordine di controllo:
+1. `insufficient_history`: se presente, è l'unica motivazione. Mancando l'esercizio precedente non si esegue nessun altro controllo, nemmeno sulle analisi bloccate (review R-03). **Eccezione dichiarata** (V-04): nelle regole iterative DET-01 e DET-02 vale l'ordine dei passi della procedura (§13.4). Per esempio, DET-01 con `t = 0` e `a_0` bloccata dà `analysis_blocked`, perché il primo passo esamina `a_0` stessa.
+2. `analysis_blocked`: una per analisi bloccata. Se presente, nessun'altra motivazione bloccante.
+3. Altrimenti si raccolgono **tutte** le motivazioni bloccanti, senza fermarsi alla prima. Codici, in ordine di rango:
    1. `variant_mismatch`;
    2. `period_length_differs`;
    3. `input_not_computable`, con le motivazioni del motore;
@@ -172,9 +172,7 @@ Diversamente da `fs-1.1.0` §12 (dove l'ordine non è normato, A-16), in `rs-1.0
    5. `non_positive_base`;
    6. `zero_denominator`;
    7. `insufficient_members`.
-
-   Dentro ogni controllo si segue l'ordine degli input dichiarato dalla regola o dalla formula (appendice A.2 per le regole) e, a parità di input, l'ordine cronologico.
-4. Avvisi, solo se l'esito non è bloccato, con lo stesso ordinamento interno:
+4. Avvisi, solo se l'esito non è bloccato. Codici, in ordine di rango:
    1. `parameter_differs`;
    2. `prior_snapshot_differs`;
    3. `input_warning`, con le motivazioni del motore;
@@ -182,7 +180,34 @@ Diversamente da `fs-1.1.0` §12 (dove l'ordine non è normato, A-16), in `rs-1.0
    5. `members_excluded`;
    6. `period_differs`;
    7. `illustrative_policy`.
-5. **Deduplicazione** (review R-02): si rimuovono le motivazioni con la stessa quaterna (`code`, `source`, `ref`, `message`), conservando la prima. Motivazioni con `ref` diverso restano distinte: ad esempio `input_not_computable` di ROE in *t−1* e in *t*.
+5. **Regola unica di ordinamento** (verifica V-01). Vale per ogni risultato e ogni valutazione, anche quelli che coinvolgono più esercizi o più entity, **senza altre eccezioni** oltre a quella del punto 1. §7, §8, §10.2 e DET-02 la applicano. Le motivazioni `rs` si ordinano per la chiave:
+   1. **codice**: rango nell'elenco del punto 2, 3 o 4;
+   2. **input**: posizione, nell'elenco degli input dichiarati del risultato o della regola (§4.6), dell'indicatore del primo token `metric:` del `ref`. Le motivazioni senza token `metric:` hanno posizione 0: `analysis_blocked`, `insufficient_history`, `prior_snapshot_differs`, `members_excluded`, `period_differs`, `insufficient_members`, `illustrative_policy`;
+   3. **ordine cronologico**: la tupla delle posizioni delle analisi dei token del `ref`, confrontata lessicograficamente. La posizione è l'indice nella serie (in ordine cronologico) oppure, nei confronti tra entity, l'indice nella richiesta.
+
+   Le motivazioni del motore (`source = engine`) non hanno una chiave propria: seguono subito, nel loro ordine nel `metric_value`, la motivazione `rs` che le introduce. L'unica eccezione è `CMP.VALUE` (§4.7).
+6. **Deduplicazione** (review R-02): si rimuovono le motivazioni con la stessa quaterna (`code`, `source`, `ref`, `message`), conservando la prima dopo l'ordinamento. Motivazioni con `ref` diverso restano distinte, ad esempio `input_not_computable` di ROE in *t−1* e in *t*. Una motivazione `engine` è rimossa insieme alla motivazione `rs` che la introduce.
+
+**Esempio E-04 (V-01).** Serie `a_2023` (posizione 0), `a_2024` (posizione 1).
+
+(a) Valori bloccanti, `SHAPLEY.DUPONT3.NM` per il 2024:
+- `NET_MARGIN` non è calcolabile nel 2023: ricavi negativi, motivo del motore `non_positive_denominator` con messaggio "Indicatore non significativo: i ricavi è negativo.";
+- `ROE` non è calcolabile nel 2024: motivo del motore "Indicatore non significativo: il patrimonio netto medio è negativo.".
+
+Input dichiarati (§4.6): `ROE` (0), `ROA` (1), `NET_MARGIN` (2), `REVENUE` (3). Elenco risultante:
+1. `input_not_computable` [`metric:ROE@<a_2024>`];
+2. engine `non_positive_denominator` [`metric:ROE@<a_2024>`];
+3. `input_not_computable` [`metric:NET_MARGIN@<a_2023>`];
+4. engine `non_positive_denominator` [`metric:NET_MARGIN@<a_2023>`].
+
+L'input prevale sull'ordine cronologico: ROE del 2024 precede NET_MARGIN del 2023.
+
+(b) Avvisi, `SHAPLEY.DUPONT5.INTEREST_BURDEN` per il 2024: EBT ed EBIT negativi in entrambi gli esercizi; `prior_snapshot_id` di `a_2024` diverso dallo snapshot corrente di `a_2023`. Input dichiarati: … `PRE_TAX_INCOME` (4), `EBIT` (5). Elenco risultante:
+1. `prior_snapshot_differs` [`analysis:<a_2024>`];
+2. `sign_not_interpretable` [`metric:PRE_TAX_INCOME@<a_2023>`];
+3. `sign_not_interpretable` [`metric:PRE_TAX_INCOME@<a_2024>`];
+4. `sign_not_interpretable` [`metric:EBIT@<a_2023>`];
+5. `sign_not_interpretable` [`metric:EBIT@<a_2024>`].
 
 ### 4.5 Formato canonico di `ref` (review R-02)
 
@@ -198,7 +223,52 @@ Diversamente da `fs-1.1.0` §12 (dove l'ordine non è normato, A-16), in `rs-1.0
 
 Gli identificativi sono UUID in forma minuscola con trattini; nei fixture sono le stringhe dichiarate dal fixture (§16.4).
 
-Per i confronti tra esercizi i token sono in ordine cronologico. Per i confronti tra entity l'ordine è: membro, poi riferimento (`CMP.DIFF_REF`), oppure l'ordine della richiesta (`CMP.MEDIAN`).
+Dentro un `ref` l'ordine dei token è:
+1. i token `metric:`, `analysis:` ed `entity:` in ordine cronologico (serie) o nell'ordine della richiesta (confronti tra entity, compreso `CMP.DIFF_REF`);
+2. poi i token `param:`, in ordine alfabetico.
+
+### 4.6 Input dichiarati per tipo di risultato (chiave "input" di §4.4.5)
+
+| Risultati | Input dichiarati, in ordine (posizione da 0) |
+|---|---|
+| `DELTA_*:M`, `TREND.*:M`, `CMP.*:M` | `M` |
+| `DUPONT3.*`, `SHAPLEY.DUPONT3.*` | `ROE`, `ROA`, `NET_MARGIN`, `REVENUE` |
+| `DUPONT5.*`, `SHAPLEY.DUPONT5.*` | `ROE`, `ROA`, `NET_MARGIN`, `REVENUE`, `PRE_TAX_INCOME`, `EBIT`, `EBIT_MARGIN` |
+| `ROI2.*`, `SHAPLEY.ROI2.*` | `ROI`, `ROS`, `ASSET_TURNOVER` |
+| `BRIDGE:*`, `BRIDGE.RESIDUAL` | `EBITDA` |
+| `VOLMARGIN.*` | `EBITDA`, `REVENUE`, `EBITDA_MARGIN` |
+| valutazioni di regola | appendice A.2, compresi gli input ausiliari (in coda) |
+
+### 4.7 `ref` e numero delle motivazioni nei risultati multi-esercizio e di gruppo (V-02)
+
+Notazione: `m(x)` = `metric:M@<x>`; `a_i` è la posizione nella serie; `e`, `r` e i membri sono analisi del gruppo, nell'ordine della richiesta; `r` è l'analisi dell'entity di riferimento.
+
+| Risultato | Codice | Quante motivazioni | `ref` |
+|---|---|---|---|
+| `DELTA_*:M` (coppia `a_{t−1}`, `a_t`) | `insufficient_history` | — (non esiste: `t ≥ 1`) | — |
+| | `analysis_blocked` | una per analisi bloccata | `[analysis:a]` |
+| | `variant_mismatch`, `period_length_differs` | una | `[m(a_{t−1}), m(a_t)]` |
+| | `input_not_computable`, `input_not_interpretable`, `input_warning` | una per analisi interessata | `[m(a)]` |
+| | `non_positive_base` | una | `[m(a_{t−1})]` |
+| | `parameter_differs` | una | `[m(a_{t−1}), m(a_t), param:…]` |
+| | `prior_snapshot_differs` | una | `[analysis:a_t]` |
+| `TREND.SLOPE:M`, `TREND.WORSENING_RUN:M` | `insufficient_history` (`T = 2`) | una | `[analysis:a_{T−1}]` |
+| | tutti gli altri | unione delle motivazioni di `DELTA_ABS:M` di **tutte** le coppie `t = 1…T−1` (con le motivazioni del motore), filtrata con §4.4.2–4 (solo `analysis_blocked`, oppure solo bloccanti, oppure solo avvisi; §7), deduplicata (§4.4.6) e ordinata (§4.4.5) | come in `DELTA_*` |
+| `CMP.VALUE:M@e` | motivazioni del motore | le stesse del `metric_value`, nello stesso ordine, copiate senza motivazione `rs` che le introduca (unica eccezione a §4.4.5) | `[m(e)]` |
+| `CMP.DIFF_REF:M@e` | `analysis_blocked` | una per analisi bloccata (`e`, `r`) | `[analysis:x]` |
+| | `variant_mismatch`, `period_length_differs` | una | `[m(e), m(r)]` in ordine di richiesta |
+| | `input_not_computable`, `input_not_interpretable`, `input_warning` | una per analisi interessata | `[m(x)]` |
+| | `parameter_differs` | una | `[m(e), m(r)]` in ordine di richiesta, poi `param:…` |
+| | `period_differs` | una | `[entity:e, entity:r]` in ordine di richiesta |
+| `CMP.MEDIAN:M` | `analysis_blocked` | una, solo se `r` è bloccata (vedi sotto) | `[analysis:r]` |
+| | `variant_mismatch`, `period_length_differs` | una per **membro** `x ≠ r`, esclusi compresi, le cui `variants` (o la cui classe di durata, §5.3) differiscono da quelle di `r`; le `variants` dei membri bloccati non si confrontano (non hanno valori) | `[m(x), m(r)]` in ordine di richiesta |
+| | `insufficient_members` | una | `[]` |
+| | `members_excluded` | una | token `entity:` dei membri esclusi (bloccati, non calcolabili o non interpretabili), in ordine di richiesta |
+| | `parameter_differs` | una per membro incluso `x ≠ r` con parametri di metodo diversi da `r` | `[m(x), m(r)]` in ordine di richiesta, poi `param:…` |
+| | `input_warning` | una per membro incluso con avviso del motore | `[m(x)]` |
+| | `period_differs` | una, se le `period_end` dei membri (tutti) non sono uguali | token `entity:` di tutti i membri, in ordine di richiesta |
+
+Nella mediana i membri bloccati o senza valore non producono `analysis_blocked` né `input_not_computable`: sono esclusi e compaiono solo in `members_excluded`. Fa eccezione l'analisi di riferimento `r`: se è bloccata, `CMP.MEDIAN:M` è `not_computable` con la sola motivazione `analysis_blocked` [`analysis:r`], perché senza le `variants` di `r` la comparabilità del gruppo non è verificabile. Se `r` è solo `not_computable` per `M`, le sue `variants` esistono: `r` è esclusa dalla mediana (`members_excluded`) e resta il termine dei confronti.
 
 ## 5. Serie e comparabilità
 
@@ -212,6 +282,8 @@ Le richieste seguenti sono rifiutate con 422, senza risultati:
 - esercizi non consecutivi, cioè `a_i.period_end + 1 giorno ≠ a_{i+1}.period_start` (`non_consecutive_periods`);
 - un `trend` con `T < 2` (`insufficient_periods`). Una `decomposition` con `T = 1` è ammessa: produce le scomposizioni dell'esercizio (§9.1–§9.3), mentre ponti e attribuzioni (§9.4, §9.5, §10), che richiedono una coppia, non hanno righe.
 
+L'elenco completo dei codici di errore della richiesta è in §5.6 e lo schema canonico della richiesta in §5.5.
+
 ### 5.2 Classi degli indicatori [P]
 
 | Classe | ID | Confronto tra periodi di durata diversa |
@@ -222,11 +294,13 @@ Le richieste seguenti sono rifiutate con 422, senza risultati:
 
 ### 5.3 Durata equivalente
 
-Due analisi hanno durata equivalente se:
-- **entrambe** hanno `is_twelve_months = true` (un esercizio di 365 e uno di 366 giorni sono equivalenti, AR-13), oppure
-- hanno lo stesso `period_days`.
+Ogni analisi ha una **classe di durata**:
+- `12m` se `is_twelve_months = true` (un esercizio di 365 e uno di 366 giorni sono nella stessa classe, AR-13);
+- altrimenti `d<period_days>` (es. `d184`).
 
-Altrimenti, per gli indicatori `flow`, ogni confronto è `not_computable` o `not_evaluable` con `period_length_differs`.
+Due analisi hanno durata equivalente se e solo se hanno la stessa classe. La relazione è transitiva (V-02), quindi una serie è omogenea se lo sono le coppie consecutive. Un periodo di 365 giorni che non è di 12 mesi (classe `d365`) non è equivalente a un esercizio di 12 mesi.
+
+Se la durata non è equivalente, per gli indicatori `flow` ogni confronto è `not_computable` o `not_evaluable` con `period_length_differs`.
 
 ### 5.4 Varianti, parametri e versione del precedente
 
@@ -239,11 +313,88 @@ Altrimenti, per gli indicatori `flow`, ogni confronto è `not_computable` o `not
 2. Per ogni `ref` che è un ID di `fs-1.1.0` con `period = current`, si aggiungono ricorsivamente gli `inputs` del `metric_value` di quell'ID nella stessa analisi (chiusura transitiva, ogni ID visitato una volta).
 3. Si raccolgono le voci `param:<nome>` con `period = current` e `<nome>` nell'insieme `METHOD_PARAMS` = {`vat_rate`, `nopat_tax_rate`, `cost_of_equity`, `capm.risk_free`, `capm.beta`, `capm.market_risk_premium`, `capm.additional_premium`, `cost_of_debt`, `wacc_tax_rate`, `target_debt_weight`}.
 
-Le due mappe differiscono se un nome è presente in una sola o se i valori non sono numericamente uguali (`0.22` = `0.220`). Sono esclusi gli importi propri di ciascun esercizio (`lease_debt`, `prior_*`, `intragroup_financial_debt`, `debt_service.*`, `maintenance_capex`, `ebitda_adjustments[i]`) e `param:period_days`, coperto da §5.3.
+Una voce `param:<nome>` con valore nullo (il motore la registra anche quando il parametro manca, `missing_parameter`) è trattata come **assente** (V-09). Le due mappe differiscono se un nome è presente in una sola o se i valori non sono numericamente uguali (`0.22` = `0.220`). Sono esclusi gli importi propri di ciascun esercizio (`lease_debt`, `prior_*`, `intragroup_financial_debt`, `debt_service.*`, `maintenance_capex`, `ebitda_adjustments[i]`) e `param:period_days`, coperto da §5.3.
 
 [L] Gli `inputs` con `period = prior` non sono seguiti, perché il motore salva solo i risultati dell'esercizio corrente (AR-22).
 
-**`prior_snapshot_differs`**: si verifica per ogni coppia di esercizi consecutivi *t−1*, *t* usata da un risultato tra esercizi. Se `prior_snapshot_id` dell'analisi *t* è NULL non c'è avviso (review R-15): l'assenza del precedente emerge come `variant_mismatch` su `average` negli indicatori che lo usano.
+**`prior_snapshot_differs`**: si verifica per ogni coppia di esercizi consecutivi *t−1*, *t* usata da un risultato tra esercizi. Se `prior_snapshot_id` dell'analisi *t* è NULL non c'è avviso (review R-15). Se *t−1* è `avg_two_point`, la differenza emerge come `variant_mismatch` su `average` negli indicatori che usano le medie. Se entrambe le analisi sono `closing_only` non emerge nulla, ma il confronto è omogeneo (V-15).
+
+### 5.5 Schema canonico della richiesta (V-11)
+
+La richiesta di `POST /api/v1/intelligence-runs` è un oggetto JSON con questi campi:
+
+| Campo | `trend` | `decomposition` | `entity_comparison` | `alert_evaluation` |
+|---|---|---|---|---|
+| `kind` | `"trend"` | `"decomposition"` | `"entity_comparison"` | `"alert_evaluation"` |
+| `analysis_ids` | 2–10, una entity | 1–10, una entity | 2–20, entity diverse | 1–10, una entity |
+| `metrics` | 1–72 ID di `fs-1.1.0`, senza duplicati | — | 1–72 ID di `fs-1.1.0`, senza duplicati | — |
+| `decompositions` | — | sottoinsieme non vuoto di `DUPONT3`, `DUPONT5`, `ROI2`, `BRIDGE`, `VOLMARGIN` | — | — |
+| `reference_entity_id` | — | — | obbligatorio, una delle entity del gruppo (V-17) | — |
+| `policy` | — | — | — | `{"id": "<uuid>", "version": <int>}` oppure `{"key": "forge-illustrative@rs-1.0.0"}` |
+
+Un campo non previsto per il `kind` è un errore (`unexpected_field`).
+
+**Forma canonica** (base di `request_hash` e di `intelligence_run.request`):
+- JSON con chiavi ordinate, separatori compatti, UTF-8 e UUID minuscoli;
+- `analysis_ids` ordinati per `period_end` crescente in una serie; nell'ordine della richiesta in `entity_comparison`, dove l'ordine determina l'ordine di output;
+- `metrics` nell'ordine della richiesta;
+- `decompositions` nell'ordine fisso della tabella;
+- per `alert_evaluation`, si aggiunge `disabled_rules` (§12.1.6) calcolato dalla policy.
+
+Esempi:
+
+```json
+{"kind": "trend", "analysis_ids": ["<a_2022>", "<a_2023>", "<a_2024>"], "metrics": ["ROE", "EBITDA_MARGIN"]}
+{"kind": "decomposition", "analysis_ids": ["<a_2023>", "<a_2024>"], "decompositions": ["DUPONT3", "DUPONT5", "BRIDGE"]}
+{"kind": "entity_comparison", "analysis_ids": ["<a_alfa>", "<a_beta>", "<a_gamma>"], "metrics": ["ROE"], "reference_entity_id": "<beta>"}
+{"kind": "alert_evaluation", "analysis_ids": ["<a_2021>", "<a_2022>", "<a_2023>", "<a_2024>"], "policy": {"key": "forge-illustrative@rs-1.0.0"}}
+```
+
+**Parametri dei fixture.** `analyses[].parameters` dei fixture (§16.4) è la forma canonica di `analysis_run.parameters` scritta dalla persistenza di M3.1 (`forge.finance.persistence`, decimali normalizzati). Il riferimento in `Fraction` non la usa per i calcoli: i parametri che servono si leggono dal lineage (§5.4).
+
+### 5.6 Errori della richiesta e della policy (V-05)
+
+Errori in formato RFC 9457. Il campo `type` termina con il codice indicato; nessun valore di dati compare nel dettaglio.
+
+**Richiesta di esecuzione (`POST /intelligence-runs`)**
+
+| Codice | Stato | Quando |
+|---|---|---|
+| `analysis_not_found` | 404 | un `analysis_id` non esiste, o appartiene a un'entity che l'utente non può leggere (§8) |
+| `entity_write_forbidden` | 403 | l'utente legge tutte le entity coinvolte ma non ha scrittura su almeno una |
+| `unknown_kind` | 422 | `kind` non ammesso |
+| `unexpected_field`, `missing_field` | 422 | campo non previsto o mancante per il `kind` |
+| `formula_set_mismatch` | 422 | etichetta o digest del formula set non compatibili (§3.3) |
+| `too_many_analyses` | 422 | più di 10 analisi (serie) o di 20 (gruppo) |
+| `insufficient_periods` | 422 | `trend` con meno di 2 analisi, `alert_evaluation` o `decomposition` con 0 analisi |
+| `group_too_small` | 422 | `entity_comparison` con meno di 2 analisi |
+| `duplicate_period` | 422 | due analisi dello stesso esercizio |
+| `mixed_entities` | 422 | entity diverse in una serie |
+| `non_consecutive_periods` | 422 | esercizi non consecutivi |
+| `duplicate_entity` | 422 | due analisi della stessa entity in un gruppo |
+| `reference_entity_invalid` | 422 | `reference_entity_id` assente o non nel gruppo |
+| `metric_not_allowed` | 422 | ID non presente in `fs-1.1.0`, o duplicato in `metrics` |
+| `decomposition_not_allowed` | 422 | scomposizione sconosciuta, duplicata o elenco vuoto |
+| `policy_required` | 422 | `alert_evaluation` senza `policy` |
+| `policy_not_found` | 404 | policy inesistente o non visibile all'utente (§12.1.8) |
+| `policy_entity_mismatch` | 422 | policy di un'altra entity, visibile all'utente (§12.1.4) |
+| `rule_set_mismatch` | 422 | policy con `rule_set` diverso da `rs-1.0.0` |
+
+**Creazione di una policy o di una nuova versione (`POST /rule-policies`, `POST …/{id}/versions`)**
+
+| Codice | Stato | Quando |
+|---|---|---|
+| `policy_forbidden` | 403 / 404 | policy di tenant senza ruolo owner o admin (403); policy di entity senza scrittura (403) o senza lettura (404) sull'entity |
+| `rule_set_mismatch` | 422 | `rule_set` diverso da `rs-1.0.0` |
+| `policy_incomplete` | 422 | manca una regola di `rs-1.0.0`, oppure `severity` o un parametro di una regola attiva |
+| `unknown_rule` | 422 | regola non presente in `rs-1.0.0` |
+| `invalid_severity` | 422 | severità fuori da `info`, `attention`, `significant` |
+| `parameter_out_of_domain` | 422 | valore non decimale, non finito, con più di 4 decimali, fuori dal dominio della regola, `k` non intero |
+| `subject_not_allowed`, `duplicate_subject` | 422 | soggetto non ammesso dalla regola (A.1) o ripetuto; `subjects` vuoto |
+| `provenance_not_allowed` | 422 | `kind` di provenienza sconosciuto o `forge_illustrative` |
+| `invalid_provenance_source` | 422 | `source` non conforme (§12.2) |
+| `invalid_sector_label` | 422 | `sector_label` non conforme (§12.2) |
+| `invalid_policy_name` | 422 | nome non conforme (§12.1.7) |
 
 ## 6. Confronto tra esercizi (FR-INT-01)
 
@@ -255,13 +406,13 @@ Richiede `T ≥ 2`. Per ogni indicatore `M` richiesto e ogni *t* = 1…T−1, co
 | `DELTA_REL:M` | `(V_t − V_{t−1}) / V_{t−1}` | `ratio` | come sopra; inoltre `V_{t−1} ≤ 0` → `non_positive_base` |
 
 - Avvisi: `parameter_differs`, `prior_snapshot_differs`, `input_warning` di `M` in *t−1* o *t*.
-- Il risultato è attribuito all'esercizio *t* (`analysis_id` e `period_end` di `a_t`).
+- Il risultato è attribuito all'entity della serie e all'esercizio *t* (`analysis_id` e `period_end` di `a_t`). `ref` e numero delle motivazioni: §4.7.
 - Un valore `PFN_EBITDA` con l'avviso `negative_denominator` del motore rende `not_computable` [`input_not_interpretable`] ogni variazione che lo coinvolge (review R-13).
 
 **Esempio E-06.** `FORGE-TEST-Alfa`: ROE 2023 = `0.2`, ROE 2024 = `0.225`. Entrambi `ok`, `average = avg_two_point`, esercizi di 12 mesi.
 - `DELTA_ABS:ROE` (2024) = `0.025`, `ok`.
 - `DELTA_REL:ROE` (2024) = `0.025 / 0.2` = `0.125`, `ok`.
-- Se ROE 2023 fosse `−0.05`: `DELTA_ABS:ROE` = `0.275`; `DELTA_REL:ROE` `not_computable` [`non_positive_base` (`metric:ROE@<a_2023>`)].
+- Se ROE 2023 fosse `-0.05`: `DELTA_ABS:ROE` = `0.275`; `DELTA_REL:ROE` `not_computable` [`non_positive_base` (`metric:ROE@<a_2023>`)].
 
 ## 7. Trend (FR-INT-02)
 
@@ -281,43 +432,60 @@ Note normative:
 
   `analysis_blocked` segue §4.4.
 - `TREND.WORSENING_RUN:M` esiste solo per gli `M` di §11 ed è `not_computable` se una delle variazioni della serie lo è.
-- Avvisi: come §6, per tutte le coppie, in ordine cronologico.
+- **Motivazioni** (V-01, V-02): per entrambi i risultati si uniscono le motivazioni di `DELTA_ABS:M` di tutte le coppie `t = 1…T−1` e si applicano all'unione i punti 2–4 di §4.4: se c'è almeno un `analysis_blocked` restano solo quelli; altrimenti, se c'è almeno una motivazione bloccante, restano tutte le bloccanti e nessun avviso; altrimenti restano gli avvisi. Il risultato è deduplicato (§4.4.6) e ordinato con la regola unica (§4.4.5). Poiché la classe di durata e l'uguaglianza delle varianti sono transitive (§5.3, §5.4), i controlli sulle coppie consecutive equivalgono a quelli su tutta la serie. Con `T = 2` la sola motivazione è `insufficient_history` [`analysis:a_1`] (§4.7).
+- **Attribuzione** (V-03): `TREND.*` è attribuito all'entity della serie e all'ultima analisi `a_{T−1}` (`analysis_id`, `period_end`).
 - [L] Il CAGR è escluso (M2B_PROPOSAL §3.2): richiede potenze frazionarie non verificabili in `Fraction`.
 
 **Esempio E-07.** ROE 2022, 2023, 2024 = `0.20`, `0.18`, `0.15` (T = 3).
-- Coefficienti `(2t − 2)` = −2, 0, 2; somma = `−0.40 + 0 + 0.30 = −0.10`.
-- `TREND.SLOPE:ROE` = `6 × (−0.10) / (3 × 8)` = `−0.025` (−2,50 punti percentuali per esercizio), `ok`.
-- `TREND.WORSENING_RUN:ROE` = `2`: per il ROE è favorevole il valore più alto, e −0.02 e −0.03 sono entrambe peggiorative.
+- Coefficienti `(2t − 2)` = -2, 0, 2; somma = `-0.40 + 0 + 0.30 = -0.10`.
+- `TREND.SLOPE:ROE` = `6 × (-0.10) / (3 × 8)` = `-0.025` (-2,50 punti percentuali per esercizio), `ok`.
+- `TREND.WORSENING_RUN:ROE` = `2`: per il ROE è favorevole il valore più alto, e -0.02 e -0.03 sono entrambe peggiorative.
 
-Con T = 4 e valori `0.12, 0.10, 0.08, 0.07`: coefficienti −3, −1, 1, 3; somma `−0.36 − 0.10 + 0.08 + 0.21 = −0.17`; `b = 6 × (−0.17) / 60 = −0.017`.
+Con T = 4 e valori `0.12, 0.10, 0.08, 0.07`: coefficienti -3, -1, 1, 3; somma `-0.36 − 0.10 + 0.08 + 0.21 = -0.17`; `b = 6 × (-0.17) / 60 = -0.017`.
 
 ## 8. Confronto tra entity (FR-INT-03)
 
-**Richiesta**: `2 ≤ n ≤ 20` analisi di entity **diverse** dello stesso tenant, una per entity (altrimenti 422 `duplicate_entity`), più un'entity di riferimento `ref` scelta dall'utente nel gruppo (obbligatoria, nessun default).
+**Richiesta** (§5.5): `2 ≤ n ≤ 20` analisi di entity **diverse** dello stesso tenant, una per entity (altrimenti 422 `duplicate_entity`). Il campo `reference_entity_id` indica l'entity di riferimento, scelta dall'utente nel gruppo: è obbligatorio e non ha default (V-17). In questo documento l'analisi dell'entity di riferimento è indicata con `r`.
 
-**Accesso** (review R-19, M2B_PROPOSAL §6):
-- la creazione (`POST`) richiede la scrittura su **ogni** entity coinvolta;
-- la lettura (`GET`) richiede la lettura su **ogni** entity dell'esecuzione, altrimenti 404.
+**Accesso** (review R-19, verifica V-06, M2B_PROPOSAL §6):
+- la creazione (`POST`) richiede la lettura su **ogni** entity coinvolta, altrimenti 404 `analysis_not_found` (non si rivela l'esistenza di analisi altrui), e la scrittura su ognuna, altrimenti 403 `entity_write_forbidden`;
+- la lettura (`GET /intelligence-runs/{id}`) richiede la lettura su **ogni** entity dell'esecuzione, altrimenti 404;
+- l'elenco `GET /entities/{id}/intelligence-runs` restituisce solo le esecuzioni in cui l'utente può leggere **tutte** le entity di `intelligence_run_input`; le altre sono omesse senza indicazione.
 
 | ID risultato | Formula | Unità | `not_computable` |
 |---|---|---|---|
-| `CMP.VALUE:M@e` | `V_e`: copia del valore del motore, con il suo stato e le sue motivazioni (`source = engine`) | unità di `M` | come il motore |
-| `CMP.DIFF_REF:M@e` | `V_e − V_ref` per ogni `e ≠ ref` | unità di `M` | `analysis_blocked`; `variant_mismatch` rispetto a `ref`; `period_length_differs` (`flow`) rispetto a `ref`; `input_not_computable` o `input_not_interpretable` di `e` o di `ref` |
-| `CMP.MEDIAN:M` | mediana dei `V_e` disponibili del gruppo, `ref` compresa. Con `m` valori ordinati `x_1 ≤ … ≤ x_m`: `x_{(m+1)/2}` se `m` è dispari, `(x_{m/2} + x_{m/2+1}) / 2` se è pari | unità di `M` | `variant_mismatch` se le `variants` di `M` non sono identiche in tutto il gruppo; `period_length_differs` (`flow`) se due membri qualunque non hanno durata equivalente; `m < 2` → `insufficient_members` |
+| `CMP.VALUE:M@<entity_id>` | `V_e`: copia del valore del motore, con il suo stato e le sue motivazioni (`source = engine`, `ref` = [`metric:M@<a_e>`]) | unità di `M` | come il motore |
+| `CMP.DIFF_REF:M@<entity_id>` | `V_e − V_r` per ogni `e ≠ r` | unità di `M` | `analysis_blocked`; `variant_mismatch` rispetto a `r`; `period_length_differs` (`flow`) rispetto a `r`; `input_not_computable` o `input_not_interpretable` di `e` o di `r` |
+| `CMP.MEDIAN:M` | mediana dei `V_e` disponibili del gruppo, `r` compresa. Con `m` valori ordinati `x_1 ≤ … ≤ x_m`: `x_{(m+1)/2}` se `m` è dispari, `(x_{m/2} + x_{m/2+1}) / 2` se è pari | unità di `M` | `variant_mismatch` se le `variants` di `M` di un membro differiscono da quelle di `r`; `period_length_differs` (`flow`) se la classe di durata di un membro differisce da quella di `r`; `m < 2` → `insufficient_members` |
+
+Il suffisso `@<entity_id>` è l'`entity_id` (UUID minuscolo, o la stringa del fixture) dell'entity `e` (V-03).
+
+**Attribuzione** (V-03):
+- `CMP.VALUE:M@e` e `CMP.DIFF_REF:M@e` sono attribuiti all'entity `e`, alla sua analisi e al suo `period_end`;
+- `CMP.MEDIAN:M` è attribuito all'entity di riferimento, alla sua analisi `r` e al suo `period_end`.
 
 Avvisi:
-- `members_excluded`, sulla mediana, per i membri esclusi perché `not_computable`, non interpretabili o bloccati;
+- `members_excluded`, sulla mediana, per i membri esclusi perché bloccati, `not_computable` o non interpretabili;
 - `period_differs` (review R-19):
-  - su `CMP.DIFF_REF:M@e` se `e` e `ref` hanno `period_end` diverse, con `ref` = [`entity:<e>`, `entity:<ref>`];
-  - su `CMP.MEDIAN:M` se le `period_end` dei membri non sono tutte uguali, con `ref` = tutti i membri in ordine di richiesta;
+  - su `CMP.DIFF_REF:M@e` se `e` e `r` hanno `period_end` diverse;
+  - su `CMP.MEDIAN:M` se le `period_end` dei membri non sono tutte uguali;
 - `parameter_differs` e `input_warning`.
+
+Il numero delle motivazioni e i loro `ref` sono in §4.7; l'ordine è la regola unica di §4.4.5.
 
 [P] **Nessun punteggio, nessuna graduatoria, nessun ordinamento** delle entity nell'output: l'elenco è restituito nell'ordine della richiesta.
 
-**Esempio E-08.** ROE: Alfa `0.10`, Beta `0.18` (ref), Gamma `0.05`, Delta `not_computable` (`non_positive_denominator` del motore); stesse varianti e stessa chiusura.
-- `CMP.DIFF_REF:ROE@Alfa` = `−0.08`; `@Gamma` = `−0.13`.
-- `@Delta` è `not_computable` [`input_not_computable` (`metric:ROE@<a_Delta>`), engine `non_positive_denominator`].
-- `CMP.MEDIAN:ROE` = `0.10` (`m = 3`), `warning` [`members_excluded` ([`entity:<Delta>`])].
+**Esempio E-08.** Gruppo in ordine di richiesta: Alfa, Beta (riferimento), Gamma, Delta. Valori di ROE:
+- Alfa `0.10`;
+- Beta `0.18`;
+- Gamma `0.05`;
+- Delta `not_computable` (`non_positive_denominator` del motore).
+
+Stesse varianti e stessa chiusura. `<alfa>`, `<delta>`, … indicano gli `entity_id`.
+- `CMP.DIFF_REF:ROE@<alfa>` = `-0.08`; `CMP.DIFF_REF:ROE@<gamma>` = `-0.13`.
+- `CMP.DIFF_REF:ROE@<delta>` è `not_computable` [`input_not_computable` (`metric:ROE@<a_delta>`), engine `non_positive_denominator` (stesso `ref`)].
+- `CMP.VALUE:ROE@<delta>` è `not_computable` con la sola motivazione del motore `non_positive_denominator` [`metric:ROE@<a_delta>`].
+- `CMP.MEDIAN:ROE` = `0.10` (`m = 3`), `warning` [`members_excluded` ([`entity:<delta>`])], attribuito a Beta.
 - Con un quinto membro Epsilon `0.20`: `m = 4`, mediana `(0.10 + 0.18) / 2 = 0.14`.
 
 ## 9. Scomposizioni (FR-INT-04)
@@ -432,7 +600,7 @@ Le voci si leggono dal lineage di `PRODUCTION_VALUE_OPERATING`, `EXTERNAL_COSTS`
 
 Pesi (dall'aritmetica di `fs-1.1.0` §4):
 
-| Variante | Voci con peso +1 | Voci con peso −1 | Altro |
+| Variante | Voci con peso +1 | Voci con peso -1 | Altro |
 |---|---|---|---|
 | `ebitda_reported` | `CE.A.1 CE.A.2 CE.A.3 CE.A.4 CE.A.5` | `CE.B.6 CE.B.7 CE.B.8 CE.B.9 CE.B.11 CE.B.14` | — |
 | `ebitda_core` | `CE.A.1 CE.A.2 CE.A.3 CE.A.4` | `CE.B.6 CE.B.7 CE.B.8 CE.B.9 CE.B.11` | — |
@@ -440,7 +608,7 @@ Pesi (dall'aritmetica di `fs-1.1.0` §4):
 
 | ID risultato | Formula | Unità |
 |---|---|---|
-| `BRIDGE:<codice>` | `w × (X_t − X_{t−1})` per ogni voce, nell'ordine della tabella (prima le voci +1, poi le −1), canonicalizzato (§2.6) | eur |
+| `BRIDGE:<codice>` | `w × (X_t − X_{t−1})` per ogni voce, nell'ordine della tabella (prima le voci +1, poi le -1), canonicalizzato (§2.6) | eur |
 | `BRIDGE:ADJUSTMENTS` | `ADJ_t − ADJ_{t−1}` (solo `ebitda_adjusted`) | eur |
 | `BRIDGE.RESIDUAL` | `(EBITDA_t − EBITDA_{t−1}) − Σ BRIDGE:*`, con la somma nell'ordine della tabella | eur |
 
@@ -456,13 +624,13 @@ Pesi (dall'aritmetica di `fs-1.1.0` §4):
 | `CE.A.1` | 1000000.00 | 1200000.00 | 200000.00 |
 | `CE.A.2` | 0.00 | 10000.00 | 10000.00 |
 | `CE.A.3`, `CE.A.4` | 0.00 | 0.00 | 0.00, 0.00 |
-| `CE.A.5` | 20000.00 | 15000.00 | −5000.00 |
-| `CE.B.6` | 400000.00 | 500000.00 | −100000.00 |
-| `CE.B.7` | 200000.00 | 230000.00 | −30000.00 |
-| `CE.B.8` | 50000.00 | 50000.00 | 0.00 (`−1 × 0.00` = `-0.00`, canonicalizzato in `0.00`) |
-| `CE.B.9` | 250000.00 | 280000.00 | −30000.00 |
-| `CE.B.11` | −10000.00 | 5000.00 | −15000.00 |
-| `CE.B.14` | 10000.00 | 12000.00 | −2000.00 |
+| `CE.A.5` | 20000.00 | 15000.00 | -5000.00 |
+| `CE.B.6` | 400000.00 | 500000.00 | -100000.00 |
+| `CE.B.7` | 200000.00 | 230000.00 | -30000.00 |
+| `CE.B.8` | 50000.00 | 50000.00 | 0.00 (`-1 × 0.00` = `-0.00`, canonicalizzato in `0.00`) |
+| `CE.B.9` | 250000.00 | 280000.00 | -30000.00 |
+| `CE.B.11` | -10000.00 | 5000.00 | -15000.00 |
+| `CE.B.14` | 10000.00 | 12000.00 | -2000.00 |
 | `EBITDA` | 120000.00 | 148000.00 | Δ = 28000.00 |
 
 Σ `BRIDGE` = 28000.00; `BRIDGE.RESIDUAL` = `0.00`.
@@ -520,8 +688,8 @@ Il ponte volume/margine usa gli ID di §9.5.
 
 **Requisiti e motivazioni**:
 - I fattori della scomposizione devono essere calcolabili in **entrambi** gli esercizi, e le `variants` degli indicatori di base (`ROE` e `ROA`, oppure `ROI`, `ROS` e `ASSET_TURNOVER`) devono coincidere (§5.4).
-- Altrimenti ogni `φ_i` e il residuo sono `not_computable`. Le motivazioni sono quelle bloccanti dei fattori, in ordine cronologico (*t−1*, poi *t*) e per fattore, dopo la deduplicazione di §4.4.5.
-- Ogni `φ_i` porta, nell'ordine: gli avvisi di coppia (`parameter_differs` degli indicatori di base, `prior_snapshot_differs`), poi gli avvisi del fattore `i` in *t−1* e in *t* (§9.1).
+- Altrimenti ogni `φ_i` e il residuo sono `not_computable`. Le motivazioni sono l'unione delle motivazioni bloccanti dei fattori in *t−1* e in *t* (§9.1–§9.3) e della coppia (§5.3, §5.4), deduplicata (§4.4.6) e ordinata con la regola unica di §4.4.5: codice, poi input dichiarato (§4.6), poi esercizio. Esempio E-04 (a).
+- Ogni `φ_i` porta gli avvisi di coppia (`parameter_differs` degli indicatori di base, `prior_snapshot_differs`) e gli avvisi del fattore `i` in *t−1* e in *t* (§9.1), ordinati con la stessa regola. Esempio E-04 (b).
 - `RESIDUAL` porta solo gli avvisi di coppia.
 - Fattori negativi o nulli sono ammessi: il prodotto è definito.
 
@@ -544,8 +712,8 @@ Il ponte volume/margine usa gli ID di §9.5.
 
 | ID | Valore Decimal | Valore esatto (`Fraction`) | Presentazione |
 |---|---|---|---|
-| `SHAPLEY.DUPONT3.NM` | `-0.01377083333333333333333333333` | −661/48000 | -1,38 punti percentuali |
-| `SHAPLEY.DUPONT3.AT` | `-0.008708333333333333333333333333` | −209/24000 | -0,87 punti percentuali |
+| `SHAPLEY.DUPONT3.NM` | `-0.01377083333333333333333333333` | -661/48000 | -1,38 punti percentuali |
+| `SHAPLEY.DUPONT3.AT` | `-0.008708333333333333333333333333` | -209/24000 | -0,87 punti percentuali |
 | `SHAPLEY.DUPONT3.EM` | `0.04747916666666666666666666667` | 2279/48000 | +4,75 punti percentuali |
 | `SHAPLEY.DUPONT3.RESIDUAL` | `-1E-29` | 0 | — |
 
@@ -558,9 +726,9 @@ La somma dei contributi esatti è 1/40 = 0,025. Il ROE sale di 2,50 punti: la le
 | ID | Valore Decimal | Esatto |
 |---|---|---|
 | `SHAPLEY.DUPONT5.TAX_BURDEN` | `0E-9`, numericamente 0 (fattore invariato, §10.3.4) | 0 |
-| `SHAPLEY.DUPONT5.INTEREST_BURDEN` | `-0.01377083333333333333333333333` | −661/48000 |
+| `SHAPLEY.DUPONT5.INTEREST_BURDEN` | `-0.01377083333333333333333333333` | -661/48000 |
 | `SHAPLEY.DUPONT5.EBIT_MARGIN` | `0E-9`, numericamente 0 | 0 |
-| `SHAPLEY.DUPONT5.AT` | `-0.008708333333333333333333333333` | −209/24000 |
+| `SHAPLEY.DUPONT5.AT` | `-0.008708333333333333333333333333` | -209/24000 |
 | `SHAPLEY.DUPONT5.EM` | `0.04747916666666666666666666667` | 2279/48000 |
 | `SHAPLEY.DUPONT5.RESIDUAL` | `-1E-29` | 0 |
 
@@ -568,9 +736,9 @@ Il calo del margine netto di E-10a è attribuito interamente all'incidenza degli
 
 ### 10.6 Esempio E-10c — 2 fattori
 
-Il ponte volume/margine di E-09d è la forma chiusa di Shapley con `n = 2`, `c(0) = c(1) = 1` e `n! = 2`: `φ_R = [(R₁−R₀)·m₀ + (R₁−R₀)·m₁] / 2`.
+Il ponte volume/margine di E-09d è la forma chiusa di Shapley con `n = 2`, `c(0) = c(1) = 1` e `n! = 2`: `φ_R = [(R₁·m₀ − R₀·m₀) + (R₁·m₁ − R₀·m₁)] / 2`, cioè l'algoritmo di §10.2 (differenze di prodotti).
 
-Il calcolo normativo resta quello di §9.5. L'ordine delle operazioni è diverso, quindi a 28 cifre le due forme possono differire nell'ultima cifra: `24333.33333333333333333333333` contro `24333.33333333333333333333335`.
+Il calcolo normativo del ponte resta quello di §9.5, che moltiplica prima la differenza `(R₁ − R₀)`. L'ordine delle operazioni è diverso, quindi a 28 cifre le due forme possono differire nell'ultima cifra: §9.5 dà `24333.33333333333333333333333`, la forma di §10.2 dà `24333.33333333333333333333335` (V-12).
 
 ## 11. Direzione di lettura degli indicatori [P]
 
@@ -588,17 +756,24 @@ Una variazione `Δ = V_t − V_{t−1}` è **peggiorativa** se `Δ < 0` per `hig
 ### 12.1 Principi
 
 1. **Nessuna soglia nel codice delle regole**, verificato da un test AST in M2b.2: i valori arrivano solo dalla policy.
-2. Ogni `alert_evaluation` richiede una policy **esplicita**, altrimenti 422. Non esiste una policy di default. La policy si indica in uno di due modi:
+2. Ogni `alert_evaluation` richiede una policy **esplicita**, altrimenti 422 `policy_required`. Non esiste una policy di default. La policy si indica in uno di due modi:
    - id e versione di una `rule_policy` del tenant;
    - la chiave `forge-illustrative@rs-1.0.0`.
 3. Una policy è immutabile: una modifica crea una nuova versione (`rule_policy`, `UNIQUE (tenant_id, name, version)`). Le esecuzioni salvate restano legate alla versione usata: `intelligence_run` registra id, versione e hash della policy.
-4. Una policy di tenant (`entity_id` NULL) o di entity si sceglie per id; non c'è ereditarietà né fusione tra policy. Una policy di entity usata per un'altra entity → 422 `policy_entity_mismatch` (review R-20).
-5. La policy deve essere **completa**: contiene ogni regola di `rs-1.0.0` con `enabled` (true/false) e, per le regole attive, `severity` e tutti i parametri richiesti. Una policy incompleta o con regole sconosciute → 422 alla creazione.
+4. Una policy di tenant (`entity_id` NULL) o di entity si sceglie per id; non c'è ereditarietà né fusione tra policy. Una policy di entity usata per un'altra entity → 422 `policy_entity_mismatch` (review R-20), **solo** se l'utente può leggere l'entity della policy; altrimenti 404 `policy_not_found` (punto 8, V-06).
+5. La policy deve essere **completa**: contiene ogni regola di `rs-1.0.0` con `enabled` (true/false) e, per le regole attive, `severity` e tutti i parametri richiesti. Una policy incompleta o con regole sconosciute → 422 alla creazione (`policy_incomplete`, `unknown_rule`; elenco completo in §5.6).
 6. Le regole disattivate non producono `rule_evaluation`. Il loro elenco, nell'ordine del registry, è salvato nella richiesta canonica dell'esecuzione, restituito dall'API (`disabled_rules`) e mostrato in UI (AR-08).
 7. **Nome della policy** (review R-21), validato alla creazione (422 `invalid_policy_name` se non conforme):
    - normalizzazione NFKC, 3–80 caratteri;
    - nessun carattere di controllo, di formato o bidirezionale;
    - controllo dei termini vietati di §14.5.
+8. **Autorizzazioni e visibilità** (V-06; M2B_PROPOSAL §6; ADR-013: una risorsa invisibile dà 404, mai 403 o 422):
+   - creare una policy di tenant (`entity_id` NULL) o una sua nuova versione: ruolo owner o admin del tenant, altrimenti 403 `policy_forbidden`;
+   - creare una policy di entity o una sua nuova versione: scrittura sull'entity; con la sola lettura → 403 `policy_forbidden`; senza lettura → 404;
+   - leggere o usare una policy di tenant: ogni membro del tenant; la policy illustrativa: ogni utente autenticato;
+   - leggere o usare una policy di entity: lettura sull'entity della policy. Per gli altri utenti la policy **non esiste**: `GET /rule-policies/{id}` e una `alert_evaluation` che la indica rispondono 404 `policy_not_found`, senza distinguere tra policy inesistente e invisibile;
+   - `GET /rule-policies` elenca solo le policy di tenant e quelle delle entity che l'utente può leggere, senza indicare le altre;
+   - ordine dei controlli in `POST /intelligence-runs` con `alert_evaluation`: lettura delle analisi (404 `analysis_not_found`), scrittura sull'entity (403 `entity_write_forbidden`), esistenza e visibilità della policy (404 `policy_not_found`), coerenza con l'entity (422 `policy_entity_mismatch`), `rule_set` (422 `rule_set_mismatch`). Le validazioni di forma della richiesta (422 di §5.6) non usano dati di altre entity e precedono questi controlli.
 
 ### 12.2 Struttura
 
@@ -628,9 +803,16 @@ Una variazione `Δ = V_t − V_{t−1}` è **peggiorativa** se `Δ < 0` per `hig
 - **Severità.** `severity` ∈ {`info`, `attention`, `significant`}, con etichette italiane "Informativa", "Attenzione" e "Rilevante" (AR-09).
   - La severità è una scelta del cliente: non deriva dal valore e non si somma tra regole (nessun punteggio).
   - La UI dichiara chi l'ha scelta (nome della policy).
-- **Provenienza.** `provenance.kind` ∈ {`client_policy`, `sector_reference`, `professional_judgement`} per le policy dei tenant; `source` è obbligatorio, 3–500 caratteri.
+- **Provenienza.** `provenance.kind` ∈ {`client_policy`, `sector_reference`, `professional_judgement`} per le policy dei tenant; `source` è obbligatorio (testo libero, punto successivo).
   - `forge_illustrative` è riservato alla policy illustrativa (AR-17).
   - API e vincolo `CHECK` sul database lo rifiutano in `rule_policy`.
+- **Testi liberi del cliente** (V-07): `provenance.source` (obbligatorio, 3–500 caratteri) e `sector_label` (`null` oppure 2–120 caratteri) sono validati alla creazione come il nome della policy (§12.1.7):
+  - normalizzazione NFKC; si salva la forma normalizzata e la lunghezza si conta su di essa, in code point;
+  - nessun carattere di controllo (categoria Unicode Cc), di formato (Cf, compresi i bidirezionali U+202A…U+202E, U+2066…U+2069 e U+200B…U+200F), né U+2028 e U+2029;
+  - controllo dei termini vietati di §14.5 (es. «rating interno banca» è rifiutato);
+  - errori 422 `invalid_provenance_source` e `invalid_sector_label` (§5.6).
+
+  Anche validati, restano **testo del cliente**: la UI li mostra con l'etichetta "Testo del cliente", tra virgolette e separati dal messaggio di Forge. `message_it` non li contiene mai: la coda (§14.1) usa solo il nome della policy e l'etichetta del `kind`.
 - **Soggetti.** Le regole con soggetto (`DET-02`, `DET-03`) hanno `subjects`: un elenco non vuoto, senza duplicati, di indicatori ammessi dalla regola (appendice A.1), ognuno con i propri parametri. Le valutazioni seguono l'ordine di `subjects`.
 
 ### 12.3 Policy illustrativa `forge-illustrative@rs-1.0.0` [I]
@@ -683,6 +865,8 @@ Ogni regola del registry ha:
 5. Avvisi (§4.4.4); con la policy illustrativa si aggiunge `illustrative_policy` a ogni esito diverso da `not_evaluable` (review R-23).
 6. Messaggio dal template (§14, appendice B).
 
+Le regole iterative DET-01 e DET-02 sostituiscono i passi 1–4 con la propria procedura (§13.4); i passi 5 e 6 valgono anche per loro. L'ordine delle motivazioni è sempre quello di §4.4.5.
+
 **Convenzione di confronto** [P] per le regole **con parametri** (LIV, DET, COE; review R-16): il parametro è il **valore limite ammesso**.
 - Regole di minimo: scattano se `valore < min`.
 - Regole di massimo: scattano se `valore > max`.
@@ -694,8 +878,8 @@ Le regole di fatto (FAT) hanno una propria condizione, che può includere l'ugua
 Conseguenza verificata dai test di monotonia (M2b.2): se una regola di minimo scatta con soglia `s`, scatta con ogni `s' > s`; se una regola di massimo scatta con `s`, scatta con ogni `s' < s`.
 
 **Output** (`rule_evaluation`, §15.2):
-- `inputs`: per ogni input `analysis_id`, `metric_id`, `period_end`, `status`, `value_exact`; solo quelli effettivamente letti, nell'ordine di lettura;
-- `derived`: valori derivati con il loro ID e `value_exact`, presenti solo se calcolati;
+- `inputs`: per ogni input `analysis_id`, `metric_id`, `period_end`, `status`, `value_exact`; solo quelli effettivamente letti, **senza ripetizioni** (un indicatore di un'analisi compare una volta), ordinati per posizione dell'indicatore in A.2 e poi in ordine cronologico (V-10);
+- `derived`: valori derivati con il loro ID e `value_exact`, presenti **solo** se l'esito è `triggered` o `not_triggered`; con `not_evaluable` l'elenco è vuoto, anche se alcuni derivati erano stati calcolati prima del blocco (V-10);
 - `parameters`: nome, valore, unità, provenienza e `illustrative`;
 - `reasons`, `template_id`, `message_it`.
 
@@ -706,7 +890,7 @@ Input: un indicatore dell'esercizio *t*; nessun confronto tra esercizi e nessun 
 | ID | Input | Parametro (unità, dominio) | Scatta se | Note sugli input |
 |---|---|---|---|---|
 | LIV-01 | `CURRENT_RATIO` | `min` (multiple, `0 < min ≤ 10`) | `CURRENT_RATIO < min` | |
-| LIV-02 | `EQUITY_RATIO` | `min` (ratio, `−1 ≤ min ≤ 1`) | `EQUITY_RATIO < min` | l'avviso `negative_equity` del motore diventa `input_warning` e la regola si valuta |
+| LIV-02 | `EQUITY_RATIO` | `min` (ratio, `-1 ≤ min ≤ 1`) | `EQUITY_RATIO < min` | l'avviso `negative_equity` del motore diventa `input_warning` e la regola si valuta |
 | LIV-03 | `ICR` | `min` (multiple, `0 < min ≤ 100`) | `ICR < min` | `ICR` `not_computable` (es. `zero_denominator` con oneri finanziari nulli) → `not_evaluable` (AR-05) |
 | LIV-04 | `DSCR` | `min` (multiple, `0 < min ≤ 10`) | `DSCR < min` | la variante `dscr` è citata nel messaggio; `missing_parameter` e `requires_forecast_module` del motore → `not_evaluable` |
 | LIV-05 | `PFN_EBITDA` | `max` (multiple, `0 < max ≤ 50`) | `PFN_EBITDA > max` | l'avviso `negative_denominator` → `not_evaluable` [`input_not_interpretable`]; un valore negativo con EBITDA positivo (liquidità netta) si valuta e non scatta |
@@ -719,12 +903,12 @@ Input: un indicatore dell'esercizio *t*; nessun confronto tra esercizi e nessun 
 | L1 | `CURRENT_RATIO` = 0.9375 (ok) | triggered, attention | `illustrative_policy` ([]) |
 | L2 | `CURRENT_RATIO` = 1 (ok) | not_triggered | `illustrative_policy` |
 | L3 | `CURRENT_RATIO` not_computable (engine `non_positive_denominator`) | not_evaluable | `input_not_computable` (`metric:CURRENT_RATIO@<a>`); engine `non_positive_denominator` (stesso `ref`) |
-| L4 | `EQUITY_RATIO` = −0.05 (warning `negative_equity`) | triggered, attention | `input_warning` (`metric:EQUITY_RATIO@<a>`); engine `negative_equity`; `illustrative_policy` |
+| L4 | `EQUITY_RATIO` = -0.05 (warning `negative_equity`) | triggered, attention | `input_warning` (`metric:EQUITY_RATIO@<a>`); engine `negative_equity`; `illustrative_policy` |
 | L5 | `ICR` = 1.25 (ok) | triggered, attention | `illustrative_policy` |
 | L6 | `DSCR` = 0.8 (ok, `dscr_historical`) | triggered, attention | `illustrative_policy` |
 | L7 | `PFN_EBITDA` = 4.5 (ok) | triggered, attention | `illustrative_policy` |
-| L8 | `PFN_EBITDA` = −0.8 (ok) | not_triggered | `illustrative_policy` |
-| L9 | `PFN_EBITDA` = −2.5 (warning `negative_denominator`) | not_evaluable | `input_not_interpretable` (`metric:PFN_EBITDA@<a>`) |
+| L8 | `PFN_EBITDA` = -0.8 (ok) | not_triggered | `illustrative_policy` |
+| L9 | `PFN_EBITDA` = -2.5 (warning `negative_denominator`) | not_evaluable | `input_not_interpretable` (`metric:PFN_EBITDA@<a>`) |
 | L10 | `CASH_RUNWAY` = 7.5 (ok) | triggered, attention | `illustrative_policy` |
 | L11 | `CASH_RUNWAY` not_computable (engine `not_burning_cash`) | not_evaluable | `input_not_computable` (`metric:CASH_RUNWAY@<a>`); engine `not_burning_cash` |
 
@@ -743,13 +927,13 @@ Non hanno parametri: sono fatti contabili calcolati dal motore, non soglie. La s
 
 | # | Input | Esito | `reasons` |
 |---|---|---|---|
-| F1 | `EQUITY` = −42000.00 | triggered, significant | `illustrative_policy` |
+| F1 | `EQUITY` = -42000.00 | triggered, significant | `illustrative_policy` |
 | F2 | `EQUITY` = 0.00 | not_triggered | `illustrative_policy` |
 | F3 | `EBITDA` = 0.00 (`ebitda_reported`) | triggered, attention | `illustrative_policy` |
-| F4 | `CF_OPERATING` = −15000.00 | triggered, attention | `illustrative_policy` |
+| F4 | `CF_OPERATING` = -15000.00 | triggered, attention | `illustrative_policy` |
 | F5 | `CF_OPERATING` not_computable (engine `requires_prior_period`) | not_evaluable | `input_not_computable`; engine `requires_prior_period` |
-| F6 | `NET_INCOME` = 50000.00, `CF_OPERATING` = −15000.00 | triggered, info | `illustrative_policy` |
-| F7 | `NET_INCOME` = 0.00, `CF_OPERATING` = −15000.00 | not_triggered | `illustrative_policy` |
+| F6 | `NET_INCOME` = 50000.00, `CF_OPERATING` = -15000.00 | triggered, info | `illustrative_policy` |
+| F7 | `NET_INCOME` = 0.00, `CF_OPERATING` = -15000.00 | not_triggered | `illustrative_policy` |
 
 ### 13.4 Regole di deterioramento
 
@@ -768,7 +952,7 @@ Non hanno parametri: sono fatti contabili calcolati dal motore, non soglie. La s
 - Derivato `DET-01.RUN` (count): numero di perdite consecutive esaminate. Esiste **solo** se l'esito è `triggered` o `not_triggered` (review R-23).
 - `inputs`: i `NET_INCOME` letti, in ordine cronologico.
 
-**Esempio** (`k` = 2): `NET_INCOME` 2021 = 30000.00, 2022 = −10000.00, 2023 = −25000.00, 2024 = 5000.00.
+**Esempio** (`k` = 2): `NET_INCOME` 2021 = 30000.00, 2022 = -10000.00, 2023 = -25000.00, 2024 = 5000.00.
 
 | Esercizio | Esito | `DET-01.RUN` | Nota |
 |---|---|---|---|
@@ -777,7 +961,7 @@ Non hanno parametri: sono fatti contabili calcolati dal motore, non soglie. La s
 | 2023 | triggered, attention | 2 | perdite nel 2022 e nel 2023 |
 | 2024 | not_triggered | 0 | interruzione nel 2024 |
 
-Con una serie che inizia nel 2022: 2022 → `not_evaluable` [`insufficient_history` (`analysis:<a_2022>`)], senza `DET-01.RUN`.
+Con una serie che inizia nel 2022: 2022 → `not_evaluable` [`insufficient_history` (`analysis:<a_2022>`)], senza `DET-01.RUN`. Se in quella serie `a_2022` fosse bloccata, il passo 2 con `j = 0` precede il passo 1 con `j = 1`: 2022 → `not_evaluable` [`analysis_blocked` (`analysis:<a_2022>`)] (eccezione dichiarata di §4.4.1, V-04).
 
 #### DET-02 — Peggioramento di un indicatore per *k* variazioni consecutive
 
@@ -789,15 +973,19 @@ Con una serie che inizia nel 2022: 2022 → `not_evaluable` [`insufficient_histo
   4. altrimenti si prosegue.
 
   Se tutte le `k` variazioni sono peggiorative → `triggered`.
-- Avvisi: quelli delle coppie esaminate, dalla più recente alla meno recente.
-- Derivati: `DELTA_ABS:M` delle coppie esaminate, in ordine cronologico.
+- Motivazioni (V-01):
+  - `not_evaluable` al passo 1: `insufficient_history` [`analysis:<a_t>`];
+  - `not_evaluable` al passo 2: le motivazioni bloccanti della coppia in cui la procedura si ferma, nella forma di §4.7 per `DELTA_*`;
+  - `triggered` o `not_triggered`: gli avvisi di tutte le coppie esaminate (nessuna ha motivazioni bloccanti, altrimenti la procedura si sarebbe fermata), nella forma di §4.7, uniti, deduplicati (§4.4.6) e ordinati con la regola unica di §4.4.5. L'input dichiarato è uno solo (`M`), quindi dentro ogni codice l'ordine è cronologico (dalla coppia meno recente alla più recente), poi `illustrative_policy` (§13.1 passo 5).
+- `inputs`: i valori di `M` letti, **senza ripetizioni** (`M@t−j−1` è comune a due coppie), in ordine cronologico (V-10).
+- Derivati: `DELTA_ABS:M` delle coppie esaminate, in ordine cronologico, **solo** se l'esito è `triggered` o `not_triggered` (V-10).
 
 **Esempio** (ROE, `k` = 3; analisi tutte `avg_two_point`): 2021 `0.12`, 2022 `0.10`, 2023 `0.08`, 2024 `0.07`.
 
 | Esercizio | Esito | Nota |
 |---|---|---|
 | 2021 | not_evaluable [`insufficient_history`] | nessuna variazione |
-| 2022 | not_evaluable [`insufficient_history`] | una sola variazione peggiorativa (−0.02) |
+| 2022 | not_evaluable [`insufficient_history`] | una sola variazione peggiorativa (-0.02) |
 | 2023 | not_evaluable [`insufficient_history`] | due variazioni peggiorative |
 | 2024 | triggered, attention | tre variazioni peggiorative |
 
@@ -815,9 +1003,9 @@ Se ROE 2024 fosse `0.08`, la prima variazione esaminata (Δ = 0) non sarebbe peg
 - Scatta se `−DELTA_REL > p` (`higher_is_favourable`) oppure se `DELTA_REL > p` (`lower_is_favourable`).
 
 **Esempio** (REVENUE, `p` = 0.20): 2023 = 1000000.00, 2024 = 750000.00, entrambi di 12 mesi.
-- `DELTA_REL:REVENUE` = `−0.25`; poiché 0.25 > 0.20 → triggered, attention.
+- `DELTA_REL:REVENUE` = `-0.25`; poiché 0.25 > 0.20 → triggered, attention.
 - Se il 2024 fosse un esercizio di 184 giorni: `not_evaluable` [`period_length_differs`].
-- Con il soggetto `PFN` e PFN 2023 = −50000.00 (liquidità netta): `not_evaluable` [`non_positive_base`].
+- Con il soggetto `PFN` e PFN 2023 = -50000.00 (liquidità netta): `not_evaluable` [`non_positive_base`].
 - Con il soggetto `PFN` (`p` = 0.20), PFN 2023 = 400000.00 e 2024 = 520000.00: `DELTA_REL` = `0.3` > 0.20 → triggered (verso `lower_is_favourable`).
 
 #### DET-04 — Calo dell'EBITDA margin oltre *p* punti
@@ -873,7 +1061,7 @@ Se ROE 2024 fosse `0.08`, la prima variazione esaminata (Δ = 0) non sarebbe peg
 **Esempi** (`n` = 30):
 - COE-03: DSO da 60 a 95.5. `DELTA_ABS` = 35.5 → triggered, info.
 - COE-04: DIO da 40 a 45. `DELTA_ABS` = 5 → not_triggered.
-- COE-05: DPO da 90 a 58, con `param:vat_rate` 0.22 nel 2023 e 0.10 nel 2024. `DELTA_ABS` = −32 → triggered, info. `reasons` = [`parameter_differs` ([`metric:DPO@<a_2023>`, `metric:DPO@<a_2024>`, `param:vat_rate`]), `illustrative_policy`].
+- COE-05: DPO da 90 a 58, con `param:vat_rate` 0.22 nel 2023 e 0.10 nel 2024. `DELTA_ABS` = -32 → triggered, info. `reasons` = [`parameter_differs` ([`metric:DPO@<a_2023>`, `metric:DPO@<a_2024>`, `param:vat_rate`]), `illustrative_policy`].
 - COE-05 con `DPO` 2024 `not_computable` per costi per materie, servizi e godimento di beni di terzi nulli: `not_evaluable` [`input_not_computable`; engine `zero_denominator`]. Il messaggio del motore copiato è "Indicatore non calcolabile: gli acquisti è pari a zero." (vedi §14.5 per il controllo dei termini).
 
 ## 14. Messaggi da template (FR-INT-08)
@@ -942,7 +1130,7 @@ Procedura:
 | multiple | 2 decimali, suffisso `x` | 0.9375 → `0,94x` |
 | days | 1 decimale, suffisso ` giorni` | 95.5 → `95,5 giorni` |
 | months | 1 decimale, suffisso ` mesi` | 12 → `12,0 mesi` |
-| eur | 0 decimali, suffisso ` €` | −42000.00 → `-42.000 €`; −0.00 → `0 €` |
+| eur | 0 decimali, suffisso ` €` | -42000.00 → `-42.000 €`; -0.00 → `0 €` |
 | count | intero, senza separatori | `3` |
 | data | `gg/mm/aaaa` | `31/12/2024` |
 
@@ -959,7 +1147,7 @@ CORPO = `La regola «{nome_regola}» non è valutabile. Motivi: {motivi}.`, con 
 Un test (M2b.2) controlla:
 - i **testi italiani** del registry di `rs-1.0.0`: nomi e definizioni delle regole, template, messaggi delle motivazioni `rs`, etichette di severità e di provenienza;
 - i nomi degli indicatori di A.1;
-- i nomi delle policy (alla creazione, §12.1.7);
+- i nomi delle policy, i `provenance.source` e i `sector_label` (alla creazione, §12.1.7, §12.2);
 - tutti i `message_it` dei golden, **esclusi** i segmenti copiati dai messaggi del motore.
 
 Prima del controllo il testo è normalizzato:
@@ -973,7 +1161,10 @@ Espressioni vietate, sempre a inizio di parola:
 - `\braccomand`, `\bconsigli`, `\bsuggeri`;
 - `\ballerta`, `\ballarm`, `\bcontinuità aziendale`, `\bsolvibil`, `\bdissest`;
 - forme verbali e operative: `\bvend(ere|o|i|e|a|ete|ono|iamo)\b`, `\bvendita di\b`, `\bacquist(are|o|a|ate|ano|iamo|ino)\b`;
-- `\bstrument\w* finanziar`.
+- `\bstrument\w* finanziar`;
+- lessico del punteggio e del giudizio (V-08): `\bcrisi\b`, `\bpunteggi(o)?\b`, `\bscor(e|ing)\b`, `\bgraduatori`, `\bclassific(a|he)\b`, `\baffidabil`, `\bbancabil`, `\binvestir`.
+
+Forme escluse di proposito, perché colpirebbero testi legittimi: `giudizi` (l'etichetta di provenienza «giudizio professionale»), `invest` («capitale investito» nei nomi di `ROI` e `ROIC`), `punteggi` senza fine di parola («punteggiatura») e `classific` senza fine di parola («classificazione» delle voci di bilancio). `\bcrisi\b` comprende anche «crisi d'impresa».
 
 Restano ammessi i sostantivi contabili ("vendite", "acquisti") e i codici macchina: un ID del motore come `CF_OPERATING` contiene `RATING`, ma solo come sottostringa.
 
@@ -988,10 +1179,22 @@ Il caso noto è il messaggio di `DPO` con denominatore nullo ("gli acquisti"), c
 ### 15.1 `intelligence_value` (review R-24)
 
 Campi:
-- `result_id`, `entity_id`, `analysis_id` (dell'esercizio *t* a cui il risultato è attribuito), `period_end`;
+- `result_id`, `entity_id`, `analysis_id`, `period_end`: attribuzione secondo la tabella seguente (V-03);
 - `status`, `value_exact` (testo, NULL se `not_computable`), `unit`;
 - `reasons[]` (§4.3, §4.5);
-- `inputs[]`: ogni elemento è `{kind: "metric", analysis_id, metric_id, value_exact}` oppure `{kind: "result", analysis_id, result_id, value_exact}`, nell'ordine di lettura.
+- `inputs[]`: ogni elemento è `{kind: "metric", analysis_id, metric_id, value_exact}` oppure `{kind: "result", analysis_id, result_id, value_exact}`, nell'ordine di lettura, senza ripetizioni. Per `TREND.*` i valori di `M` della serie in ordine cronologico; per `CMP.DIFF_REF:M@e` `m(e)` poi `m(r)`; per `CMP.MEDIAN:M` i valori dei membri inclusi, nell'ordine della richiesta.
+
+**Attribuzione** (V-03):
+
+| Risultati | `entity_id` | `analysis_id` e `period_end` | Forma di `result_id` |
+|---|---|---|---|
+| `DELTA_*`, `BRIDGE*`, `VOLMARGIN.*`, `SHAPLEY.*` | entity della serie | esercizio *t* della coppia | `DELTA_ABS:M`, `BRIDGE:<codice>`, … |
+| `DUPONT3.*`, `DUPONT5.*`, `ROI2.*` | entity della serie | l'esercizio scomposto | `DUPONT3.NM`, … |
+| `TREND.*` | entity della serie | ultima analisi `a_{T−1}` | `TREND.SLOPE:M` |
+| `CMP.VALUE`, `CMP.DIFF_REF` | entity `e` | analisi di `e` | `CMP.VALUE:M@<entity_id>` |
+| `CMP.MEDIAN` | entity di riferimento | analisi `r` | `CMP.MEDIAN:M` |
+
+`analysis_id` non è mai NULL. In un'esecuzione la coppia (`result_id`, `analysis_id`) è unica: con `run_id` è la chiave primaria di `intelligence_value` (DATABASE_SCHEMA §6bis).
 
 Esempio (`SHAPLEY.DUPONT3.EM`, E-10a):
 
@@ -1051,7 +1254,9 @@ Ordine delle valutazioni in un'esecuzione:
 2. soggetti nell'ordine della policy;
 3. esercizi in ordine cronologico.
 
-Nessun campo aggregato (conteggi per severità, punteggi) nell'output dell'API. L'esecuzione espone `disabled_rules` (§12.1.6).
+Nessun campo aggregato (conteggi per severità o per esito, punteggi) nell'output dell'API. L'esecuzione espone `disabled_rules` (§12.1.6).
+
+**Anche la UI** (V-18, criterio di accettazione di M2b.5) non mostra conteggi o totali di valutazioni per severità o per esito, indicatori sintetici, colori o icone riassuntivi di un'entity o di un'esecuzione, e non ordina entity o valutazioni per severità. Le valutazioni si elencano nell'ordine sopra; i filtri per regola, esito o severità sono ammessi, senza conteggi.
 
 Lineage completo: `rule_evaluation.inputs` → `metric_value (analysis_id, metric_id)` → `metric_value.inputs` → `line_item_value.source_ref` (cella o concetto XBRL).
 
@@ -1078,8 +1283,8 @@ Lineage completo: `rule_evaluation.inputs` → `metric_value (analysis_id, metri
    Per ogni bump: prima questo documento (nuovo file `RULES_rs-<x>.md`), poi il codice; CHANGELOG; golden rigenerati dal riferimento indipendente, con motivazione.
 4. **Fixture dei golden** (review R-12). Ogni GI-xx è un file JSON congelato e versionato in `backend/tests/finance/intelligence/golden/fixtures/GI-xx.json`, con:
    - `fixture`, `formula_set`;
-   - `analyses[]`: ognuna con `analysis_id`, `entity_id`, `period_start`, `period_end`, `blocked`, `current_snapshot_id`, `prior_snapshot_id`, `parameters` e `results`; ogni risultato ha `status`, `value_exact`, `unit`, `variants`, `reasons` (`code`, `message`) e `inputs` (`ref`, `period`, `value`), come in `metric_value`;
-   - `requests[]`: le richieste di esecuzione;
+   - `analyses[]`: ognuna con `analysis_id`, `entity_id`, `period_start`, `period_end`, `blocked`, `current_snapshot_id`, `prior_snapshot_id`, `parameters` (forma canonica di `analysis_run.parameters`, §5.5) e `results`; ogni risultato ha `status`, `value_exact`, `unit`, `variants`, `reasons` (`code`, `message`) e `inputs` (`ref`, `period`, `value`), come in `metric_value`;
+   - `requests[]`: le richieste di esecuzione, nella forma canonica di §5.5, ognuna con un `request_id` del fixture;
    - `policies[]`: le policy dei tenant usate, in forma §12.2 con `name` e `version`.
 
    Gli identificativi sono stringhe `FORGE-TEST-GIxx-…`.
@@ -1099,14 +1304,20 @@ Lineage completo: `rule_evaluation.inputs` → `metric_value (analysis_id, metri
 |---|---|
 | GI-01 | serie di 4 esercizi di 12 mesi: tutte le regole con esiti misti; trend; DuPont 3/5, ROI2, Shapley a 3, 5 e 2 fattori; VOLMARGIN; LIV-06 con valore |
 | GI-02 | esercizio breve nella serie: `annualized`, `period_length_differs`, DuPont annualizzato (E-09b); esercizi di 12 mesi di 365 e 366 giorni (equivalenti) |
-| GI-03 | varianti diverse (`variant_mismatch`, compreso `average` e DSCR con `ebitda` diverso, AR-20) e parametri di metodo diversi (`parameter_differs`, anche transitivo, es. `nopat_tax_rate` su `ROIC`; COE-01 con `vat_rate` dal lineage di `DSO`) |
-| GI-04 | analisi bloccata nella serie (`analysis_blocked`), anche con `t = 0` (prevale `insufficient_history`); `prior_snapshot_differs` e `prior_snapshot_id` NULL |
+| GI-03 | varianti diverse (`variant_mismatch`, compreso `average` e DSCR con `ebitda` diverso, AR-20) e parametri di metodo diversi (`parameter_differs`, anche transitivo, es. `nopat_tax_rate` su `ROIC`; COE-01 con `vat_rate` dal lineage di `DSO`, anche con `vat_rate` nullo in un esercizio, trattato come assente, V-09) |
+| GI-04 | analisi bloccata nella serie (`analysis_blocked`), anche con `t = 0` (prevale `insufficient_history` nelle regole non iterative; DET-01 con `t = 0` e `a_0` bloccata dà `analysis_blocked`, V-04); `prior_snapshot_differs` e `prior_snapshot_id` NULL |
 | GI-05 | schema abbreviato: indicatori `not_computable` del motore propagati; DSCR con `missing_parameter` e `dscr_forward_12m_budget` (`requires_forecast_module`); ICR con oneri finanziari nulli; DPO con denominatore nullo (messaggio del motore "gli acquisti") |
 | GI-06 | EBT ed EBIT negativi (`sign_not_interpretable`), denominatori nulli (`zero_denominator`), ponti dell'EBITDA nelle tre varianti, con `-0.00` canonicalizzato |
-| GI-07 | gruppo di 5 entity: membro `not_computable`, mediana pari e dispari, esercizi con chiusure diverse (`period_differs`) |
+| GI-07 | gruppo di 5 entity: membro `not_computable`, mediana pari e dispari, esercizi con chiusure diverse (`period_differs`), attribuzione di `CMP.*` (§15.1), riferimento `not_computable` (escluso dalla mediana) |
 | GI-08 | valori esattamente sulle soglie (l'uguaglianza non scatta), disambiguazione della presentazione, policy di cliente contro illustrativa, regole disattivate (`disabled_rules`), `PFN_EBITDA` con `negative_denominator` in LIV-05, DELTA e TREND; DET-03 su soggetti `lower_is_favourable` |
 
-6. **Riproducibilità**: rieseguire un'esecuzione (stesse analisi, stessa versione di policy, stesso `RULE_SET`) produce lo stesso `results_hash`, cioè lo SHA-256 del JSON canonico di valori e valutazioni nell'ordine di §15.2.
+6. **Riproducibilità**: rieseguire un'esecuzione (stesse analisi, stessa versione di policy, stesso `RULE_SET`) produce lo stesso `results_hash`. È lo SHA-256 del JSON canonico (chiavi ordinate, separatori compatti, UTF-8 senza escape dei caratteri non ASCII) dell'oggetto `{"evaluations": […], "values": […]}` (V-10):
+   - `values`: le righe `intelligence_value` nella forma di §15.1, ordinate per:
+     1. famiglia, nell'ordine `DELTA_ABS`, `DELTA_REL`, `TREND.SLOPE`, `TREND.WORSENING_RUN`, `CMP.VALUE`, `CMP.DIFF_REF`, `CMP.MEDIAN`, `DUPONT3`, `DUPONT5`, `ROI2`, `BRIDGE`, `VOLMARGIN`, `SHAPLEY.DUPONT3`, `SHAPLEY.DUPONT5`, `SHAPLEY.ROI2`;
+     2. posizione dell'indicatore `M` in `metrics` della richiesta (0 per i risultati senza `M`);
+     3. posizione della componente nell'ordine delle tabelle di §9 e degli ID di §10.2 (per `BRIDGE`: voci nell'ordine della tabella dei pesi, poi `ADJUSTMENTS`, poi `RESIDUAL`; ogni `RESIDUAL` o `CHECK` per ultimo);
+     4. posizione dell'analisi di attribuzione (§15.1): indice nella serie oppure nella richiesta;
+   - `evaluations`: le `rule_evaluation` nella forma di §15.2, nell'ordine di §15.2.
 
 ## 17. Non obiettivi
 
@@ -1114,7 +1325,7 @@ Lineage completo: `rule_evaluation.inputs` → `metric_value (analysis_id, metri
 - **Nessuna raccomandazione** su strumenti finanziari (azioni, obbligazioni, fondi) né su azioni da intraprendere; nessun consiglio di investimento (CLAUDE.md §2.12, FR-AI-06).
 - **Nessun calcolo o testo da LLM**: valori, esiti e messaggi sono deterministici. L'assistente (M6) potrà solo citare valutazioni salvate.
 - **Nessun giudizio** di insolvenza, crisi d'impresa, continuità aziendale o merito creditizio. Sono esclusi gli indici di allerta CNDCEC, lo Z-Score, l'EM-Score, il rating MCC e qualunque verifica degli artt. 2446–2447 o 2086 c.c.
-- **Nessun punteggio, aggregato o graduatoria** tra regole o tra entity.
+- **Nessun punteggio, aggregato o graduatoria** tra regole o tra entity, né nell'API né nella UI (§15.2, V-18).
 - Sono esclusi anche (M2B_PROPOSAL §3.2):
   - benchmark esterni di settore (FR-FIN-12);
   - anomaly detection statistica o ML e CAGR;
@@ -1150,13 +1361,15 @@ Ogni AR riporta l'esito della review indipendente del 2026-12-08. "Accettata" si
 | AR-20 | Chiavi di variante statiche per indicatore nel registry del motore (es. DSCR storico con `ebitda` e `pfn`): confronti rifiutati anche quando la chiave non è usata (review R-18) | Confronto dell'intera mappa `variants` [L] | Nuova (review); scelta prudente | Revisione al prossimo formula set |
 | AR-21 | Disponibilità liquide non positive non hanno una regola propria: con `non_positive_cash` LIV-06 è solo `not_evaluable` (review R-26) | Nessuna regola in `rs-1.0.0` | Nuova (review); candidata per `rs-1.1.0` | Fondatore / revisione professionale |
 | AR-22 | La chiusura transitiva dei parametri (§5.4) non segue gli input del periodo `prior`, perché il motore salva solo i risultati dell'esercizio corrente | [L] dichiarato | Nuova (revisione 1.1) | Revisione della specifica |
+| AR-23 | Il controllo dei termini vietati sui testi liberi del cliente (`provenance.source`, `sector_label`, nome della policy) può rifiutare testi legittimi (es. una delibera che cita il «rating» di un fornitore) | Controllo applicato; il testo resta comunque marcato come «Testo del cliente» | Nuova (revisione 1.2, V-07) | Parere legale M7 |
+| AR-24 | Mediana di un gruppo con l'analisi di riferimento bloccata: la comparabilità non è verificabile | `CMP.MEDIAN` `not_computable` [`analysis_blocked`] (§4.7) | Nuova (revisione 1.2, V-02) | Revisione della specifica |
 
 ## 19. Recepimento della review indipendente (2026-12-08)
 
 | Rilievo | Risoluzione | Sezione |
 |---|---|---|
 | R-01 | Composizione esatta di `message_it`, regola della coda, segnaposto, template completi per regola × esito, nomi italiani di tutti gli ID ammessi dal registry | §14.1–§14.4, appendici A e B |
-| R-02 | Formato canonico di `ref` (array di token), `ref` delle motivazioni del motore, deduplicazione sulla quaterna con `message` | §4.3, §4.4.5, §4.5 |
+| R-02 | Formato canonico di `ref` (array di token), `ref` delle motivazioni del motore, deduplicazione sulla quaterna con `message`. Giudicato parziale dalla verifica; completato nella 1.2 (V-02) | §4.3, §4.4.6, §4.5, §4.7 |
 | R-03 | `insufficient_history` prima di `analysis_blocked`, ovunque | §4.4, §13.1, GI-04 |
 | R-04 | Tabella normativa fattore → motivazioni; annualizzazione da `ROA`; E-09b corretto | §9.1, §9.2, §10.2 |
 | R-05 | Chiusura transitiva e `METHOD_PARAMS`; COE-01 con `vat_rate` dal lineage di `DSO` | §5.4, §13.5, AR-18 |
@@ -1185,6 +1398,31 @@ Ogni AR riporta l'esito della review indipendente del 2026-12-08. "Accettata" si
 | R-28 | `traceability.csv`: virgolette sulla riga FE-M1, stato `not_started` per le righe M2b | `docs/traceability.csv` |
 | R-29 | Tabelle pianificate in DATABASE_SCHEMA §6bis e piano GI in TEST_PLAN §2.2 e §3bis | `docs/DATABASE_SCHEMA.md`, `docs/TEST_PLAN.md` |
 | R-30 | Codice `rs` rinominato `input_not_computable` | §4.3 |
+
+## 20. Recepimento della verifica indipendente (2026-12-08)
+
+La verifica della revisione 1.1 (`docs/security-reviews/M2b0-rules-spec-recheck-2026-12-08.md`) giudica risolti R-01 e R-03…R-30 e parziale R-02, completato qui con V-02. Tutti i numeri nuovi o modificati sono ricalcolati con `Decimal` a precisione 28.
+
+| Rilievo | Severità | Risoluzione | Sezione |
+|---|---|---|---|
+| V-01 | Media | Regola unica di ordinamento delle motivazioni (codice, input dichiarato, ordine cronologico o di richiesta), senza eccezioni oltre alle regole iterative; input dichiarati per tipo di risultato; esempio E-04 con due esercizi e due codici. §7, §10.2 e DET-02 rinviano alla regola; tolto «dalla più recente alla meno recente» | §4.4.5, §4.6, E-04, §7, §10.2, §13.4 (DET-02) |
+| V-02 | Media | Tabella codice → numero → `ref` per `DELTA_*`, `TREND.*`, `CMP.VALUE`, `CMP.DIFF_REF`, `CMP.MEDIAN`; `insufficient_history` con `T = 2` su `a_{T−1}`; `TREND.*` ereditano l'unione deduplicata delle motivazioni delle coppie; `CMP.VALUE` copia le motivazioni del motore con `ref` = [`metric:M@<a_e>`] (unica eccezione dichiarata); `members_excluded` e `period_differs` nell'ordine della richiesta; membri esclusi nella mediana; riferimento bloccato (AR-24) | §4.3, §4.4.5, §4.5, §4.7, §7, §8 |
+| V-03 | Media | Attribuzione: `TREND.*` all'ultima analisi `a_{T−1}`; `CMP.VALUE` e `CMP.DIFF_REF` all'entity `e` e alla sua analisi, con suffisso `@<entity_id>`; `CMP.MEDIAN` all'entity e all'analisi di riferimento. `analysis_id` mai NULL; (`run_id`, `result_id`, `analysis_id`) resta chiave primaria, con la nota in DATABASE_SCHEMA | §7, §8, §15.1; DATABASE_SCHEMA §6bis |
+| V-04 | Bassa | Eccezione dichiarata per DET-01 e DET-02 (ordine della procedura); esempio DET-01 con `t = 0` bloccata; caso in GI-04 | §4.4.1, §13.1, §13.4, §16.5; TEST_PLAN GI-04 |
+| V-05 | Bassa | Elenco dei codici di errore (RFC 9457) della richiesta e della policy | §5.6, §12.1 |
+| V-06 | Bassa | Chi crea, vede e usa le policy; 404 `policy_not_found` prima di 422 `policy_entity_mismatch`; ordine dei controlli; POST di confronto con sola lettura → 403, senza lettura → 404; filtro degli elenchi | §8, §12.1.4, §12.1.8; FR-INT-03, FR-INT-06; TEST_PLAN FI-10, FI-11 |
+| V-07 | Bassa | `provenance.source` e `sector_label`: NFKC, lunghezze, divieto di caratteri di controllo, di formato e bidirezionali, termini vietati; in UI come «Testo del cliente», mai in `message_it` (AR-23) | §12.2, §14.5 |
+| V-08 | Bassa | Termini aggiunti: `crisi`, `punteggio`, `score`/`scoring`, `graduatori-`, `classifica`, `affidabil-`, `bancabil-`, `investir-`; collisioni escluse dichiarate (`giudizi`, `invest`, «punteggiatura», «classificazione»). Controllo rieseguito: nessuna occorrenza nei testi `rs` | §14.5 |
+| V-09 | Bassa | `param:<nome>` con valore nullo = assente; caso in GI-03 | §5.4, §16.5; TEST_PLAN GI-03 |
+| V-10 | Bassa | `inputs` senza ripetizioni (ordine A.2, poi cronologico); `derived` vuoti con `not_evaluable`; ordine canonico dei valori in `results_hash` | §13.1, §13.4 (DET-02), §16.6 |
+| V-11 | Bassa | Schema canonico della richiesta per i quattro `kind`, con esempi; `parameters` dei fixture = forma canonica di `analysis_run.parameters` | §5.5, §16.4 |
+| V-12 | Info | Formula di §10.6 scritta come differenze di prodotti, cioè il calcolo che dà `…335` | §10.6 |
+| V-13 | Info | `-` ASCII in tutti i valori letterali (45 sostituzioni, compresa la presentazione di E-07); il segno «−» resta negli operatori delle formule | §6, §7, §9.4, §10.4, §13.2–§13.5, §14.3 |
+| V-14 | Info | Nota in M2B_PROPOSAL: la specifica prevale (tolleranza, termini vietati, EBT/EBIT); mappatura tra forma API della policy e colonne | M2B_PROPOSAL §4, §7, §9; DATABASE_SCHEMA §6bis |
+| V-15 | Info | Frase sul precedente corretta (`closing_only` in entrambe: nessun avviso) | §5.4 |
+| V-16 | Info | Controllo del `formula_set_digest` contro quello registrato per `fs-1.1.0` (422 `formula_set_mismatch`) | §3.3, §5.6 |
+| V-17 | Info | Entity di riferimento rinominata `reference_entity_id` (analisi `r`), obbligatoria e senza default | §5.5, §8 |
+| V-18 | Info | Divieto di aggregati esteso alla UI; criterio di accettazione di M2b.5 | §15.2, §17; TEST_PLAN FI-12 |
 
 ---
 
