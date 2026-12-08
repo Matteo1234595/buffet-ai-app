@@ -142,6 +142,12 @@
 4. Test: 866 superati, 3 `xfail`; copertura 98% globale, `ingestion` 92–99%. `make check` verde; DB di sviluppo ri-inizializzato e `0008` riapplicata. Criteri M3: 7/10.
 5. Team di agenti: review di sicurezza, direzione di design (`DESIGN.md`), audit dei test sui file malevoli (piano in M3.5), proposta M2b (`docs/M2B_PROPOSAL.md`).
 
+## Sessione 2026-12-08 (seconda parte) — redesign dell'interfaccia
+1. Nel mandato di autonomia: design system "carta di lavoro vidimata" (`DESIGN.md`) applicato a login, organizzazioni, aziende, azienda (coda di lavoro) e documento (revisione a due colonne, segni a margine, totali a doppia riga, sigillo dello snapshot, "Vai alla voce", layout mobile). Componenti condivisi in `frontend/src/app/ui.tsx`; `ReviewLineOut.total` nell'API. Nessuna nuova dipendenza.
+2. Verificato nel browser integrato a 1440 px e 375 px (nessuno scorrimento orizzontale). Review UI indipendente (agente distinto): 2 rilievi bloccanti di accessibilità e 8 da correggere, tutti corretti e riverificati nel browser (focus, annunci, contrasto della scheda, pannello scorrevole); P2 applicati salvo il breadcrumb nella barra superiore (regole morte rimosse).
+4. **M3.5 avviato**: test dei file malformati o malevoli completati (criterio spuntato, M3 8/10); decisione sui concetti XBRL sconosciuti documentata in `XBRL_PCI.md`. Restano l'E2E completo nella CI e la security review di chiusura di M3. Playwright non ha i browser installati in locale (il download richiede autorizzazione): l'E2E si verifica nella CI.
+3. Nota sul DB di sviluppo: un documento confermato prima della riapplicazione di `0008` ha perso la sua correzione (la tabella è stata ricreata) e mostra di nuovo l'errore V-02; è un residuo del downgrade, non un difetto del prodotto.
+
 ## Decisioni pendenti
 - **Licenza della tassonomia XBRL PCI** (azione del fondatore): chiedere a XBRL Italia una conferma scritta delle condizioni d'uso prima di qualunque uso commerciale.
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
@@ -149,10 +155,11 @@
 - **Revisione professionale delle definizioni** (FORMULAS_fs-1.1.0 §13, review R-10, piano dei conti C-01…C-03): incarico a un dottore commercialista o revisore legale. È un exit criterion di M2 e richiede spesa.
 
 ## Prossimi passi
-1. **M3.5** (`docs/M3_PROPOSAL.md` §9.1), da avviare con l'approvazione del fondatore: chiusura di M3. E2E completo nella CI (upload → revisione → correzione → conferma → analisi → lineage fino alla cella o al concetto); verifica raccolta dei file malformati o malevoli contro il criterio §9.2; misura della copertura su `ingestion`; security review indipendente di M3 nel suo insieme; residui delle review in TD.
-2. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
-3. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5, TD-08) dopo la scelta dell'IdP, con review indipendente; rimozione di `app_user.idp_subject`.
-4. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.
+1. **M3.5** (`docs/M3_PROPOSAL.md` §9.1), avviato nel mandato del 2026-12-08: test dei file malevoli fatti; restano E2E completo nella CI (upload → revisione → correzione → conferma → analisi → lineage fino alla cella o al concetto), security review indipendente di M3 nel suo insieme, residui delle review in TD.
+2. **M2b** (`docs/M2B_PROPOSAL.md`): M2b.0 specifica `RULES_rs-1.0.0.md` prima del codice, con review di un agente distinto.
+3. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
+4. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5, TD-08) dopo la scelta dell'IdP, con review indipendente; rimozione di `app_user.idp_subject`.
+5. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.
 
 ## Come riprendere
 1. `git checkout claude/forge-os-architecture-10fv8d && git pull`

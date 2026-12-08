@@ -316,6 +316,7 @@ class ReviewLineOut(BaseModel):
     corrected: bool
     correction_id: UUID | None
     source_ref: dict[str, str] | None
+    total: bool  # a node of the chart with components (shown with a double rule)
 
 
 class CorrectionOut(BaseModel):

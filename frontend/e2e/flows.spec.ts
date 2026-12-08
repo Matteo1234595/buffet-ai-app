@@ -53,7 +53,10 @@ test("E2E-01a: login, create organisation and entity, list it", async ({ page })
   }
   await shot(page, "03-aziende");
 
-  await page.getByRole("link", { name: "← Organizzazioni" }).click();
+  await page
+    .getByRole("navigation", { name: "Percorso" })
+    .getByRole("link", { name: "Organizzazioni" })
+    .click();
   await expect(page.getByText(`FORGE-TEST Studio Rossi ${run}`)).toBeVisible();
   await shot(page, "04-organizzazioni");
 });

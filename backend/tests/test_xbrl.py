@@ -34,7 +34,14 @@ from forge.ingestion.documents import (
 from forge.ingestion.parsed import DocumentRejectedError, ParsedStatement
 from forge.ingestion.storage import LocalDocumentStore
 from tests.conftest import Actor
-from tests.test_documents import _document, _drain, _owner, _statement, _workbook
+from tests.test_documents import (
+    _assert_no_partial_effect,
+    _document,
+    _drain,
+    _owner,
+    _statement,
+    _workbook,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures" / "xbrl"
 CASES = sorted(p.name.removesuffix(".expected.json") for p in FIXTURES.glob("*.expected.json"))
@@ -550,37 +557,102 @@ def test_fixture_through_upload_and_job(
     assert doc["status"] in ("needs_confirmation", "needs_review")
 
 
+JOB_REJECTIONS = {
+    "value_precision": _instance(_fact(REVENUE, "1.005")),
+    "value_not_numeric:exponent": _instance(_fact(REVENUE, "1e3")),
+    "value_not_numeric:nan": _instance(_fact(REVENUE, "NaN")),
+    "value_not_numeric:comma": _instance(_fact(REVENUE, "1,5")),
+    "concept_unknown:case_variant": _instance(
+        _fact(REVENUE, "1"), _fact(PROFIT[0].lower() + PROFIT[1:], "2")
+    ),
+    "consolidated_not_supported": _instance(
+        _fact(REVENUE, "1"), entry="itcc-ci-cons-2018-11-04.xsd"
+    ),
+    "period_type_invalid": _instance(_fact(REVENUE, "1"), _fact(TOTAL_ASSETS, "5")),
+}
+
+
+@pytest.mark.parametrize("case", sorted(JOB_REJECTIONS))
 def test_xbrl_content_errors_reject_the_document(
+    new_actor: Any, worker_engine: Engine, document_store: LocalDocumentStore, case: str
+) -> None:
+    """M3.5: errors found only by the job end in ``rejected`` with no partial effect."""
+    code = case.split(":", maxsplit=1)[0]
+    owner, entity = _owner(new_actor)
+    resp = _upload_xbrl(owner, entity, JOB_REJECTIONS[case])
+    assert resp.status_code == 202, resp.text
+    _drain(worker_engine, document_store)
+    doc = _document(owner, resp.json()["id"])
+    found = [i["code"] for i in doc["extraction"]["issues"]] + [doc["extraction"].get("error_code")]
+    assert code in found, (code, doc["extraction"])
+    _assert_no_partial_effect(owner, entity, doc, worker_engine)
+    assert "1.005" not in json.dumps(doc)
+
+
+def test_unknown_concepts_are_skipped_and_missing_lines_surface(
     new_actor: Any, worker_engine: Engine, document_store: LocalDocumentStore
 ) -> None:
+    """M3.5, documented in XBRL_PCI.md: a concept outside the table is not an error (real
+    filings carry hundreds of note concepts), but a statement line lost that way does not
+    pass unnoticed: the mapped total no longer matches its components (V-02)."""
+    total, part, lost = _concept("SP.B.I"), _concept("SP.B.I.1"), _concept("SP.B.I.7")
+    misspelled = lost + "ForgeTest"
+    assert misspelled not in pci.MAPPED and misspelled.lower() not in {
+        c.lower() for c in pci.MAPPED
+    }
+    data = _instance(
+        _fact(REVENUE, "1"),
+        _fact(total, "100", "i2025"),
+        _fact(part, "40", "i2025"),
+        _fact(misspelled, "60", "i2025"),
+    )
+    parsed = _read(data)
+    assert not parsed.issues
+    assert parsed.values == {
+        "CE.A.1": Decimal("1.00"),
+        "SP.B.I": Decimal("100.00"),
+        "SP.B.I.1": Decimal("40.00"),
+    }
     owner, entity = _owner(new_actor)
-    for data, code in [
-        (_instance(_fact(REVENUE, "1.005")), "value_precision"),
-        (
-            _instance(_fact(REVENUE, "1"), entry="itcc-ci-cons-2018-11-04.xsd"),
-            "consolidated_not_supported",
-        ),
-        (_instance(_fact(REVENUE, "1"), _fact(TOTAL_ASSETS, "5")), "period_type_invalid"),
-    ]:
-        resp = _upload_xbrl(owner, entity, data)
-        assert resp.status_code == 202, resp.text
-        _drain(worker_engine, document_store)
-        doc = _document(owner, resp.json()["id"])
-        assert doc["status"] == "rejected", (code, doc)
-        found = [i["code"] for i in doc["extraction"]["issues"]] + [
-            doc["extraction"].get("error_code")
-        ]
-        assert code in found, (code, doc["extraction"])
-        assert "1.005" not in json.dumps(doc)
+    resp = _upload_xbrl(owner, entity, data)
+    assert resp.status_code == 202, resp.text
+    _drain(worker_engine, document_store)
+    doc = _document(owner, resp.json()["id"])
+    assert doc["status"] == "needs_review"
+    mismatches = [v for v in doc["review"]["validation"] if v["code"] == "V-02"]
+    assert any("SP.B.I" in v["refs"] for v in mismatches), doc["review"]["validation"]
+    assert doc["review"]["blocking"] is True
+
+
+_VALID = _instance(_fact(REVENUE, "1"))
 
 
 @pytest.mark.parametrize(
     ("data", "code"),
     [
         (b"<?xml version='1.0'?><!DOCTYPE x [<!ENTITY a 'b'>]><x>&a;</x>", "xml_dtd"),
+        (
+            _VALID.replace(
+                b"<xbrli:xbrl ",
+                b'<!DOCTYPE xbrli:xbrl [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><xbrli:xbrl ',
+            ).replace(b"FORGE-TEST-X", b"&xxe;"),
+            "xml_dtd",
+        ),
+        (
+            _VALID.replace(
+                b"<xbrli:xbrl ",
+                b'<!DOCTYPE xbrli:xbrl [<!ENTITY a "aaaaaaaaaa">'
+                b'<!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">'
+                b'<!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">'
+                b'<!ENTITY d "&c;&c;&c;&c;&c;&c;&c;&c;&c;&c;">]><xbrli:xbrl ',
+            ).replace(b"FORGE-TEST-X", b"&d;"),
+            "xml_dtd",
+        ),
+        (_VALID[: len(_VALID) // 2], "xml_malformed"),
         (b'<html xmlns="http://www.w3.org/1999/xhtml"/>', "not_xbrl"),
         (b"PK\x03\x04 FORGE-TEST", "xml_malformed"),
     ],
+    ids=["internal_entity", "xxe", "billion_laughs", "truncated", "xhtml", "zip"],
 )
 def test_xbrl_upload_refusals_leave_nothing_behind(
     new_actor: Any, document_store: LocalDocumentStore, data: bytes, code: str
@@ -588,6 +660,7 @@ def test_xbrl_upload_refusals_leave_nothing_behind(
     owner, entity = _owner(new_actor)
     resp = _upload_xbrl(owner, entity, data)
     assert resp.status_code == 422, resp.text
+    assert resp.headers["content-type"].startswith("application/problem+json")
     assert resp.json()["code"] == code
     assert owner.request("GET", f"/api/v1/entities/{entity}/documents").json() == []
     assert not (Path(document_store._root) / str(owner.tenant_id)).exists()

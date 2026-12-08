@@ -96,6 +96,7 @@ export interface ReviewLine {
   corrected: boolean;
   correction_id: string | null;
   source_ref: Record<string, string> | null;
+  total: boolean; // a total of the chart: shown with a double rule
 }
 
 export interface Correction {

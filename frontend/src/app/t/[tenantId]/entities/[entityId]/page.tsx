@@ -2,31 +2,45 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Shell } from "../../../../Shell";
+import { formatDate, PageHeader, Panel, Seal, Skeleton, StatusBadge } from "../../../../ui";
 import {
   api,
   ApiError,
+  type DocumentStatus,
   type Entity,
   KIND_LABELS,
   type Snapshot,
   type SourceDocument,
-  STATUS_LABELS,
   uploadType,
 } from "@/lib/api";
 
 const PENDING = new Set(["uploaded", "extracting"]);
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
-}
+// Work queue: what needs the user first (DESIGN.md §7.5).
+const QUEUE_ORDER: Record<DocumentStatus, number> = {
+  needs_review: 0,
+  needs_confirmation: 1,
+  extracting: 2,
+  uploaded: 3,
+  confirmed: 4,
+  rejected: 5,
+};
+
+const SOURCE_LABELS: Record<string, string> = {
+  excel: "Excel",
+  xbrl: "XBRL",
+  manual: "Inserimento di prova",
+  pdf: "PDF",
+};
 
 export default function EntityPage() {
   const { tenantId, entityId } = useParams<{ tenantId: string; entityId: string }>();
   const router = useRouter();
   const [entity, setEntity] = useState<Entity | null>(null);
   const [docs, setDocs] = useState<SourceDocument[] | null>(null);
-  const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
+  const [snapshots, setSnapshots] = useState<Snapshot[] | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +54,7 @@ export default function EntityPage() {
     [router],
   );
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (clearError = false) => {
     try {
       const [e, d, s] = await Promise.all([
         api.getEntity(tenantId, entityId),
@@ -50,6 +64,7 @@ export default function EntityPage() {
       setEntity(e);
       setDocs(d);
       setSnapshots(s);
+      if (clearError) setError(null);
     } catch (err) {
       fail(err);
     }
@@ -68,17 +83,30 @@ export default function EntityPage() {
     const timer = setInterval(() => {
       ticks += 1;
       if (ticks > 150) clearInterval(timer);
-      else void load();
+      else void load(true);
     }, 2000);
     return () => clearInterval(timer);
   }, [pending, load]);
+
+  const queue = useMemo(
+    () =>
+      [...(docs ?? [])].sort(
+        (a, b) =>
+          QUEUE_ORDER[a.status] - QUEUE_ORDER[b.status] ||
+          b.uploaded_at.localeCompare(a.uploaded_at),
+      ),
+    [docs],
+  );
+  const toDo = queue.filter((d) => d.status === "needs_review" || d.status === "needs_confirmation");
 
   async function upload(event: React.FormEvent) {
     event.preventDefault();
     if (!file) return;
     const type = uploadType(file.name);
     if (!type) {
-      setError("Formato non accettato: carica un file .xlsx del modello Forge o un'istanza XBRL (.xbrl, .xml).");
+      setError(
+        "Formato non accettato: carica un file .xlsx del modello Forge o un'istanza XBRL (.xbrl, .xml).",
+      );
       return;
     }
     setBusy(true);
@@ -111,42 +139,52 @@ export default function EntityPage() {
   }
 
   const canWrite = entity?.access_level === "write";
+  const meta = entity
+    ? [
+        { label: "Chiusura esercizio", value: entity.fiscal_year_end },
+        ...(entity.tax_code ? [{ label: "Codice fiscale", value: entity.tax_code }] : []),
+        ...(entity.ateco_code ? [{ label: "ATECO", value: entity.ateco_code }] : []),
+        { label: "Accesso", value: canWrite ? "Scrittura" : "Lettura" },
+      ]
+    : undefined;
 
   return (
     <Shell>
-      <div className="breadcrumb">
-        <Link href={`/t/${tenantId}/entities`}>← Aziende</Link>
-      </div>
-      <h1>{entity?.legal_name ?? "Azienda"}</h1>
-      <p className="subtitle">
-        Bilanci caricati, revisione e conferma
-        {entity && (
-          <>
-            {" · "}chiusura esercizio {entity.fiscal_year_end}
-          </>
-        )}
-      </p>
+      <PageHeader
+        crumbs={[
+          { label: "Organizzazioni", href: "/tenants" },
+          { label: "Aziende", href: `/t/${tenantId}/entities` },
+          { label: entity?.legal_name ?? "Azienda" },
+        ]}
+        title={entity?.legal_name ?? "Azienda"}
+        meta={meta}
+      />
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
 
       {canWrite && (
-        <div className="card">
-          <h2>Carica un bilancio</h2>
-          <p className="hint">
-            File Excel compilato sul modello Forge (<code>.xlsx</code>) oppure istanza XBRL del
-            bilancio depositato (<code>.xbrl</code>, <code>.xml</code>, tassonomia PCI
-            2018-11-04). Massimo 20 MB; solo dati sintetici in questo ambiente.
-          </p>
-          <form onSubmit={upload}>
-            <label htmlFor="file">File del bilancio</label>
-            <input
-              id="file"
-              ref={input}
-              type="file"
-              accept=".xlsx,.xbrl,.xml"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            />
-            <div className="actions">
+        <Panel title="Carica un bilancio">
+          <form onSubmit={upload} className="panel-body">
+            <p className="hint">
+              Modello Excel Forge (<code>.xlsx</code>) oppure istanza XBRL del bilancio
+              depositato (<code>.xbrl</code>, <code>.xml</code>, tassonomia PCI 2018-11-04).
+              Massimo 20 MB; in questo ambiente solo dati sintetici.
+            </p>
+            <div className="upload-row">
+              <div className="field">
+                <label htmlFor="file">File del bilancio</label>
+                <input
+                  id="file"
+                  ref={input}
+                  type="file"
+                  accept=".xlsx,.xbrl,.xml"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                />
+              </div>
               <button type="submit" disabled={busy || !file}>
                 {busy ? "Caricamento…" : "Carica"}
               </button>
@@ -155,76 +193,95 @@ export default function EntityPage() {
               </button>
             </div>
           </form>
-        </div>
+        </Panel>
       )}
 
-      <div className="card">
-        <h2>Documenti</h2>
-        {docs === null && !error && <p className="empty">Caricamento…</p>}
-        {docs !== null && docs.length === 0 && <p className="empty">Nessun documento caricato.</p>}
-        {docs !== null && docs.length > 0 && (
-          <table>
-            <thead>
-              <tr>
-                <th>File</th>
-                <th>Formato</th>
-                <th>Caricato</th>
-                <th>Stato</th>
-              </tr>
-            </thead>
-            <tbody>
-              {docs.map((d) => (
-                <tr key={d.id}>
-                  <td>
-                    <Link href={`/t/${tenantId}/documents/${d.id}`}>{d.original_name}</Link>
-                  </td>
-                  <td>{KIND_LABELS[d.kind]}</td>
-                  <td>{formatDate(d.uploaded_at)}</td>
-                  <td>
-                    <span className={`badge status-${d.status}`}>{STATUS_LABELS[d.status]}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      <div className="card">
-        <h2>Prospetti confermati</h2>
-        {snapshots.length === 0 && (
+      <Panel
+        title="Documenti"
+        count={
+          docs === null
+            ? undefined
+            : toDo.length > 0
+              ? `${toDo.length} da lavorare su ${docs.length}`
+              : docs.length
+        }
+      >
+        {docs === null && !error && <Skeleton />}
+        {docs !== null && docs.length === 0 && (
           <p className="empty">
-            Nessun prospetto confermato: le analisi sono possibili solo dopo la conferma di un
-            documento.
+            Nessun documento caricato.
+            {canWrite ? " Carica un bilancio Excel o XBRL per iniziare la revisione." : ""}
           </p>
         )}
-        {snapshots.length > 0 && (
-          <table>
-            <thead>
-              <tr>
-                <th>Esercizio</th>
-                <th>Versione</th>
-                <th>Schema</th>
-                <th>Origine</th>
-                <th>Confermato</th>
-              </tr>
-            </thead>
-            <tbody>
-              {snapshots.map((s) => (
-                <tr key={s.id}>
-                  <td>
-                    {s.period_start} – {s.period_end}
-                  </td>
-                  <td>v{s.version}</td>
-                  <td>{s.schema}</td>
-                  <td>{s.source_kind}</td>
-                  <td>{formatDate(s.confirmed_at)}</td>
+        {docs !== null && docs.length > 0 && (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stato</th>
+                  <th>File</th>
+                  <th className="col-optional">Formato</th>
+                  <th>Caricato</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {queue.map((d) => (
+                  <tr key={d.id}>
+                    <td>
+                      <StatusBadge status={d.status} />
+                    </td>
+                    <td className="file">
+                      <Link href={`/t/${tenantId}/documents/${d.id}`}>{d.original_name}</Link>
+                    </td>
+                    <td className="col-optional">{KIND_LABELS[d.kind]}</td>
+                    <td>{formatDate(d.uploaded_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </div>
+      </Panel>
+
+      <Panel title="Prospetti confermati" count={snapshots?.length || undefined}>
+        {snapshots === null && !error && <Skeleton rows={2} />}
+        {snapshots !== null && snapshots.length === 0 && (
+          <p className="empty">
+            Nessun prospetto confermato. Le analisi partono da un prospetto confermato: rivedi e
+            conferma un documento.
+          </p>
+        )}
+        {snapshots !== null && snapshots.length > 0 && (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Esercizio</th>
+                  <th>Sigillo</th>
+                  <th className="col-optional">Schema</th>
+                  <th className="col-optional">Origine</th>
+                  <th>Confermato il</th>
+                </tr>
+              </thead>
+              <tbody>
+                {snapshots.map((s) => (
+                  <tr key={s.id}>
+                    <td className="period">
+                      <span>{s.period_start}</span> – <span>{s.period_end}</span>
+                    </td>
+                    <td>
+                      <Seal snapshotId={s.id} version={s.version} small />
+                    </td>
+                    <td className="col-optional">{s.schema}</td>
+                    <td className="col-optional">{SOURCE_LABELS[s.source_kind] ?? s.source_kind}</td>
+                    <td>{formatDate(s.confirmed_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
     </Shell>
   );
 }

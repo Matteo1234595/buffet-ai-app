@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Shell } from "../../../Shell";
+import { PageHeader, Panel, Skeleton } from "../../../ui";
 import { api, ApiError, type Entity, type Me, ROLE_LABELS } from "@/lib/api";
 
 const EMPTY_FORM = { legal_name: "", tax_code: "", legal_form: "", ateco_code: "", fiscal_year_end: "" };
@@ -80,88 +81,96 @@ export default function EntitiesPage() {
 
   return (
     <Shell>
-      <div className="breadcrumb">
-        <Link href="/tenants">← Organizzazioni</Link>
-      </div>
-      <h1>{membership?.tenant_name ?? "Aziende analizzate"}</h1>
-      <p className="subtitle">
-        Aziende analizzate
-        {membership && (
-          <>
-            {" · "}il tuo ruolo: <span className="badge">{ROLE_LABELS[membership.role]}</span>
-          </>
-        )}
-      </p>
+      <PageHeader
+        crumbs={[{ label: "Organizzazioni", href: "/tenants" }, { label: membership?.tenant_name ?? "Aziende" }]}
+        title={membership?.tenant_name ?? "Aziende analizzate"}
+        badge={
+          membership && <span className="badge plain">{ROLE_LABELS[membership.role]}</span>
+        }
+        lede="Aziende analizzate"
+      />
 
-      {error && entities === null && <p className="error">{error}</p>}
+      {error && entities === null && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+
+      {entities === null && !error && (
+        <section className="panel">
+          <Skeleton />
+        </section>
+      )}
 
       {entities !== null && (
-      <div className="card">
-        <h2>Elenco aziende</h2>
-        {entities.length === 0 && (
-          <p className="empty">
-            Nessuna azienda visibile. Gli Analyst vedono solo le aziende assegnate.
-          </p>
-        )}
-        {entities.length > 0 && (
-          <table>
-            <thead>
-              <tr>
-                <th>Ragione sociale</th>
-                <th>Codice fiscale</th>
-                <th>Forma</th>
-                <th>ATECO</th>
-                <th>Chiusura esercizio</th>
-                <th>Accesso</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entities.map((e) => (
-                <tr key={e.id}>
-                  <td>
-                    <Link href={`/t/${tenantId}/entities/${e.id}`}>
-                      <strong>{e.legal_name}</strong>
-                    </Link>
-                  </td>
-                  <td>{e.tax_code ?? "—"}</td>
-                  <td>{e.legal_form ?? "—"}</td>
-                  <td>{e.ateco_code ?? "—"}</td>
-                  <td>{e.fiscal_year_end}</td>
-                  <td>
-                    <span className={`badge ${e.access_level}`}>
-                      {e.access_level === "write" ? "Scrittura" : "Lettura"}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        {cursor && (
-          <div className="actions">
-            <button type="button" className="secondary" onClick={() => void loadMore()}>
-              Carica altre
-            </button>
-          </div>
-        )}
-      </div>
+        <Panel title="Elenco aziende" count={entities.length}>
+          {entities.length === 0 && (
+            <p className="empty">
+              Nessuna azienda visibile. Gli Analyst vedono solo le aziende assegnate
+              {canCreate ? "; aggiungine una qui sotto." : "."}
+            </p>
+          )}
+          {entities.length > 0 && (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ragione sociale</th>
+                    <th>Codice fiscale</th>
+                    <th>Forma</th>
+                    <th>ATECO</th>
+                    <th>Chiusura esercizio</th>
+                    <th>Accesso</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {entities.map((e) => (
+                    <tr key={e.id}>
+                      <td>
+                        <Link href={`/t/${tenantId}/entities/${e.id}`}>
+                          <strong>{e.legal_name}</strong>
+                        </Link>
+                      </td>
+                      <td className="mono">{e.tax_code ?? "—"}</td>
+                      <td>{e.legal_form ?? "—"}</td>
+                      <td className="mono">{e.ateco_code ?? "—"}</td>
+                      <td>{e.fiscal_year_end}</td>
+                      <td>
+                        <span className={`badge ${e.access_level}`}>
+                          {e.access_level === "write" ? "Scrittura" : "Lettura"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {cursor && (
+            <div className="panel-body">
+              <button type="button" className="secondary" onClick={() => void loadMore()}>
+                Carica altre aziende
+              </button>
+            </div>
+          )}
+        </Panel>
       )}
-      {entities === null && !error && <p className="empty">Caricamento…</p>}
 
       {canCreate && entities !== null && (
-        <div className="card">
-          <h2>Nuova azienda</h2>
-          <form onSubmit={create}>
-            <label htmlFor="legal_name">Ragione sociale *</label>
-            <input
-              id="legal_name"
-              value={form.legal_name}
-              maxLength={300}
-              onChange={(e) => setForm({ ...form, legal_name: e.target.value })}
-              required
-            />
+        <Panel title="Nuova azienda">
+          <form onSubmit={create} className="panel-body">
+            <div className="field">
+              <label htmlFor="legal_name">Ragione sociale *</label>
+              <input
+                id="legal_name"
+                value={form.legal_name}
+                maxLength={300}
+                onChange={(e) => setForm({ ...form, legal_name: e.target.value })}
+                required
+              />
+            </div>
             <div className="row">
-              <div>
+              <div className="field">
                 <label htmlFor="tax_code">Codice fiscale / P.IVA</label>
                 <input
                   id="tax_code"
@@ -170,7 +179,7 @@ export default function EntitiesPage() {
                   onChange={(e) => setForm({ ...form, tax_code: e.target.value })}
                 />
               </div>
-              <div>
+              <div className="field">
                 <label htmlFor="legal_form">Forma giuridica</label>
                 <input
                   id="legal_form"
@@ -180,7 +189,7 @@ export default function EntitiesPage() {
                   onChange={(e) => setForm({ ...form, legal_form: e.target.value })}
                 />
               </div>
-              <div>
+              <div className="field">
                 <label htmlFor="ateco_code">Codice ATECO</label>
                 <input
                   id="ateco_code"
@@ -189,7 +198,7 @@ export default function EntitiesPage() {
                   onChange={(e) => setForm({ ...form, ateco_code: e.target.value })}
                 />
               </div>
-              <div>
+              <div className="field">
                 <label htmlFor="fiscal_year_end">Chiusura esercizio (MM-GG) *</label>
                 <input
                   id="fiscal_year_end"
@@ -202,6 +211,11 @@ export default function EntitiesPage() {
                 />
               </div>
             </div>
+            {error && entities !== null && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
             <div className="actions">
               <button
                 type="submit"
@@ -211,9 +225,13 @@ export default function EntitiesPage() {
               </button>
             </div>
           </form>
-        </div>
+        </Panel>
       )}
-      {error && entities !== null && <p className="error">{error}</p>}
+      {error && entities !== null && !canCreate && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </Shell>
   );
 }

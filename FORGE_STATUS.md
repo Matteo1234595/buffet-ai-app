@@ -14,7 +14,7 @@
 | M1 Platform Skeleton | ✅ chiusa 2026-12-05 (perimetro locale) | 8/8 exit criteria = **100%** | ROADMAP §2 M1. Le verifiche di produzione (IdP reale, cloud, WORM) sono fuori perimetro e restano aperte |
 | M2 Financial Engine Core | 🟡 in corso | 7/7 deliverable, 3/5 exit criteria = **10/12 = 83%** | Vedi §2 |
 | M2b Financial Intelligence | ⏳ | 0% | Non avviata |
-| M3 Ingestione XBRL/Excel | 🟡 avviata 2026-12-07 | 7/10 exit criteria = **70%** | M3_PROPOSAL §9.2: valori esatti XBRL ed Excel; nessuna analisi su dati non confermati; audit; immutabilità; ricalcolo riproducibile; isolamento e copertura. M3.1…M3.4 completati; resta la chiusura M3.5 (file malevoli, E2E completo, review finale) |
+| M3 Ingestione XBRL/Excel | 🟡 avviata 2026-12-07 | 8/10 exit criteria = **80%** | M3_PROPOSAL §9.2: valori esatti XBRL ed Excel; file malformati o malevoli; nessuna analisi su dati non confermati; audit; immutabilità; ricalcolo riproducibile; isolamento e copertura. M3.1…M3.4 completati, M3.5 in corso (restano E2E completo e review finale) |
 | M4 Ingestione PDF con AI | ⏳ | 0% | Dipende da D-04 |
 | M5 / M5b Forecasting, Valuation | ⏳ | 0% | Non avviate |
 | M6 AI CFO, Digital Twin | ⏳ | 0% | Non avviata |
@@ -70,6 +70,7 @@ I test automatici riducono il rischio ma non dimostrano che il software sia sicu
 | Aziende | Creazione con esercizio obbligatorio, elenco, scoping | ✅ |
 | Motore finanziario | Validazioni, riclassificazioni, 72 indicatori, rendiconto, lineage | ✅ libreria, API e persistenza su snapshot confermati (M3.1); ⏳ interfaccia delle analisi |
 | Ingestione | Excel con modello Forge e XBRL dei bilanci depositati: upload controllato, storage locale, estrazione esatta nel worker, validazione del motore, revisione con correzioni motivate, conferma che crea lo snapshot con lineage | 🟡 Excel (M3.2), XBRL PCI 2018-11-04 (M3.3), revisione e conferma (M3.4) collaudati in locale, anche nel browser; PDF (M4) da fare; antimalware assente (D-M3-3) |
+| Interfaccia | Design system "carta di lavoro vidimata" (`DESIGN.md`): coda di lavoro dell'azienda, revisione a due colonne con sigillo dello snapshot, layout mobile a 375 px | ✅ redesign del 2026-12-08 con review UI indipendente; ⏳ pagine delle analisi (M2b/M5) |
 | AI | Gateway, assistente | ⏳ (nessuna chiamata LLM nel codice) |
 
 ## 5. Debito tecnico
@@ -119,10 +120,9 @@ Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12
 
 ## 10. Prossime attività
 
-1. Design system "carta di lavoro vidimata" (`DESIGN.md`) applicato a tutte le pagine.
-2. M3.5: test sui file malformati e malevoli (piano dell'audit), E2E completo nella CI, review indipendente di chiusura M3.
-3. M2b (`docs/M2B_PROPOSAL.md`, approvata nel mandato del 2026-12-08): specifica `RULES_rs-1.0.0.md`, poi pacchetto `forge.finance.intelligence`.
-4. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5) quando l'IdP sarà scelto, con review indipendente.
+1. M3.5: test sui file malformati e malevoli (piano dell'audit), E2E completo nella CI, review indipendente di chiusura M3.
+2. M2b (`docs/M2B_PROPOSAL.md`, approvata nel mandato del 2026-12-08): specifica `RULES_rs-1.0.0.md`, poi pacchetto `forge.finance.intelligence`.
+3. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5) quando l'IdP sarà scelto, con review indipendente.
 
 ## 11. Prontezza commerciale
 

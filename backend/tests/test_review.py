@@ -19,6 +19,7 @@ import pytest
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
 
+from forge.finance.engine.chart import NODES
 from forge.ingestion import documents as documents_module
 from forge.ingestion import review
 from forge.ingestion.storage import LocalDocumentStore
@@ -132,6 +133,9 @@ def test_corrections_clear_blocking_errors_then_confirm(
     assert fixed["review"]["blocking"] is False
     line = _lines(fixed)[leaf]
     assert line["corrected"] is True
+    assert line["total"] is False
+    totals = {ln["code"] for ln in fixed["review"]["lines"] if ln["total"]}
+    assert totals and all(not NODES[code].is_leaf for code in totals)
     assert Decimal(line["value"]) == Decimal(good)
     assert Decimal(line["extracted_value"]) == Decimal(statement["values"][leaf])
     assert line["source_ref"]["sheet"] == "Bilancio"

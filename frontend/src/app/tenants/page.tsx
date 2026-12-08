@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Shell } from "../Shell";
+import { PageHeader, Panel, Skeleton } from "../ui";
 import { api, ApiError, type Me, ROLE_LABELS } from "@/lib/api";
 
 export default function TenantsPage() {
@@ -41,49 +42,56 @@ export default function TenantsPage() {
 
   return (
     <Shell>
-      <h1>Organizzazioni</h1>
-      <p className="subtitle">Scegli lo studio o l&apos;azienda su cui lavorare.</p>
-      <div className="card">
-        <h2>Le tue organizzazioni</h2>
-        {me === null && !error && <p className="empty">Caricamento…</p>}
+      <PageHeader
+        title="Organizzazioni"
+        lede="Scegli lo studio o l'azienda su cui lavorare."
+      />
+      <Panel title="Le tue organizzazioni" count={me ? me.memberships.length : undefined}>
+        {me === null && !error && <Skeleton rows={3} />}
         {me !== null && me.memberships.length === 0 && (
-          <p className="empty">Non appartieni ancora a nessuna organizzazione: creane una.</p>
+          <p className="empty">Non appartieni ancora a nessuna organizzazione: creane una qui sotto.</p>
         )}
         {me !== null && me.memberships.length > 0 && (
-          <ul className="tenant-list">
+          <ul className="list">
             {me.memberships.map((m) => (
               <li key={m.tenant_id}>
                 <div>
-                  <strong>{m.tenant_name}</strong>{" "}
-                  <span className="badge">{ROLE_LABELS[m.role] ?? m.role}</span>
+                  <Link href={`/t/${m.tenant_id}/entities`}>
+                    <strong>{m.tenant_name}</strong>
+                  </Link>
                 </div>
-                <Link href={`/t/${m.tenant_id}/entities`}>Apri →</Link>
+                <span className="badge plain">{ROLE_LABELS[m.role] ?? m.role}</span>
               </li>
             ))}
           </ul>
         )}
-      </div>
-      <div className="card">
-        <h2>Nuova organizzazione</h2>
-        <form onSubmit={create}>
-          <label htmlFor="tenant-name">Nome</label>
-          <input
-            id="tenant-name"
-            value={name}
-            maxLength={200}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="FORGE-TEST Studio Rossi & Associati"
-            required
-          />
+      </Panel>
+      <Panel title="Nuova organizzazione">
+        <form onSubmit={create} className="panel-body">
+          <div className="field">
+            <label htmlFor="tenant-name">Nome</label>
+            <input
+              id="tenant-name"
+              value={name}
+              maxLength={200}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="FORGE-TEST Studio Rossi & Associati"
+              required
+            />
+          </div>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="actions">
             <button type="submit" disabled={busy || name.trim() === ""}>
               Crea organizzazione
             </button>
-            <span className="hint">Diventerai Owner (MFA richiesta).</span>
+            <span className="hint">Ne diventi Owner; serve l&apos;autenticazione a più fattori.</span>
           </div>
         </form>
-        {error && <p className="error">{error}</p>}
-      </div>
+      </Panel>
     </Shell>
   );
 }

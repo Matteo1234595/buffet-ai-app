@@ -30,45 +30,61 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-wrap">
-      <div className="card">
-        <h1>Forge OS</h1>
-        <p className="subtitle">Accedi per analizzare le aziende del tuo studio.</p>
-        {mode === "oidc" ? (
-          <>
-            <button type="button" disabled={!oidcConfigured()} onClick={() => void startOidcLogin()}>
-              Accedi con il provider di identità
-            </button>
-            {!oidcConfigured() && (
-              <p className="error">
-                Provider di identità non configurato (NEXT_PUBLIC_OIDC_AUTHORITY,
-                NEXT_PUBLIC_OIDC_CLIENT_ID). La scelta dell&apos;IdP è la decisione D-08.
-              </p>
-            )}
-          </>
-        ) : (
-          <form onSubmit={devLogin}>
-            <p className="hint">
-              <strong>Accesso di sviluppo (solo locale).</strong> Genera un token con{" "}
-              <code>make token SUBJECT=FORGE-TEST-alice MFA=1</code> e incollalo qui.
-            </p>
-            <label htmlFor="token">Token di sviluppo</label>
-            <textarea
-              id="token"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              placeholder="eyJ…"
-              required
-            />
-            <div className="actions">
-              <button type="submit" disabled={busy || token.trim() === ""}>
-                Accedi
+    <main className="login-wrap">
+      <section className="panel">
+        <div className="panel-body">
+          <h1>Forge OS</h1>
+          <p className="lede">
+            Bilanci verificati voce per voce, analisi con l&apos;origine di ogni numero.
+          </p>
+        </div>
+        <div className="panel-body">
+          {mode === "oidc" ? (
+            <>
+              <button
+                type="button"
+                disabled={!oidcConfigured()}
+                onClick={() => void startOidcLogin()}
+              >
+                Accedi con il provider di identità
               </button>
-            </div>
-            {error && <p className="error">{error}</p>}
-          </form>
-        )}
-      </div>
-    </div>
+              {!oidcConfigured() && (
+                <p className="error">
+                  Provider di identità non configurato (NEXT_PUBLIC_OIDC_AUTHORITY,
+                  NEXT_PUBLIC_OIDC_CLIENT_ID). La scelta dell&apos;IdP è la decisione D-08.
+                </p>
+              )}
+            </>
+          ) : (
+            <form onSubmit={devLogin}>
+              <p className="warn">
+                Accesso di sviluppo, solo in locale. Genera un token con{" "}
+                <code>make token SUBJECT=FORGE-TEST-alice MFA=1</code> e incollalo qui.
+              </p>
+              <div className="field">
+                <label htmlFor="token">Token di sviluppo</label>
+                <textarea
+                  id="token"
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                  placeholder="eyJ…"
+                  required
+                />
+              </div>
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <div className="actions">
+                <button type="submit" disabled={busy || token.trim() === ""}>
+                  {busy ? "Verifica in corso…" : "Accedi"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </section>
+    </main>
   );
 }

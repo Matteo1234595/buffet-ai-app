@@ -48,6 +48,7 @@ from forge.api.schemas import (
     SnapshotOut,
     ValidationOut,
 )
+from forge.finance.engine.chart import NODES
 from forge.finance.persistence import snapshots
 from forge.finance.persistence.codec import amount_text
 from forge.ingestion import documents, excel_template, review
@@ -284,6 +285,7 @@ def _review_out(r: review.Review) -> ReviewOut:
                 corrected=ln.correction_id is not None,
                 correction_id=ln.correction_id,
                 source_ref=ln.source_ref,
+                total=not NODES[ln.code].is_leaf,
             )
             for ln in r.lines
         ],

@@ -4,6 +4,17 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 
 ## [Non rilasciato] — M3 Ingestione XBRL/Excel (in corso)
 
+### Aggiunto (M3.5, 2026-12-08)
+- Test dei file malformati o malevoli (criterio M3_PROPOSAL §9.2 spuntato, 8/10): dopo ogni rifiuto nel job nessuna voce estratta, nessuno snapshot, conferma impossibile (verificato anche sul DB); DTD con entità esterne, annidate e parametriche nel foglio; dimensione dichiarata falsa di una parte dell'archivio; limite complessivo dell'archivio; XXE, entità annidate e file troncati via HTTP anche per XBRL, con risposta `application/problem+json`; valori XBRL con esponente, `NaN`, virgola, concetti con maiuscole diverse.
+- `XBRL_PCI.md`: i concetti fuori dalla tabella sono ignorati per scelta, e una voce di prospetto persa così emerge come errore V-02 (test dedicato).
+
+### Modificato (redesign, 2026-12-08)
+- Nuovo design system "carta di lavoro vidimata" (`DESIGN.md`) su tutte le pagine: intestazione con percorso e metadati, pannelli, badge a timbro, sigillo dello snapshot confermato, tabelle numeriche con intestazione fissa, totali a doppia riga, segni a margine ✓ Δ + ! con legenda, scheletri di caricamento, stati vuoti che indicano l'azione successiva.
+- Pagina del documento a due colonne da 1100 px con pannello di revisione fisso; "Vai alla voce" dal report anomalie evidenzia la riga; schede per esercizio con navigazione da tastiera; layout mobile senza scorrimento orizzontale (375 px).
+- Pagina dell'azienda come coda di lavoro: documenti da correggere e da confermare in cima, conteggio "da lavorare".
+- Accessibilità (review UI indipendente): errore d'importo annunciato e focus spostato dopo il rendering; "Vai alla voce" porta il focus sulla riga; area di stato sempre presente; pannello di revisione scorrevole entro lo schermo; scheda selezionata con contrasto 3:1; Home/Fine sulle schede; bersagli dei link ad almeno 24 px (44 su mobile); requisiti minimi delle motivazioni dichiarati; caricamento dei prospetti confermati con scheletro; errori del polling che si azzerano al caricamento riuscito.
+- API: `ReviewLineOut.total` indica le voci di totale (non foglia del piano dei conti) per la resa a doppia riga.
+
 ### Aggiunto (M3.4, 2026-12-08)
 - Revisione e conferma dei documenti estratti (`forge.ingestion.review`): `POST /api/v1/documents/{id}/corrections` (imposta, aggiunge o rimuove una voce con motivazione obbligatoria), `POST …/confirm` (crea lo snapshot e conferma il documento nella stessa transazione), `POST …/reject` (definitivo, con motivazione). Il dettaglio del documento mostra voci effettive in ordine di prospetto, valore estratto, origine, correzioni e report anomalie del motore, ricalcolato a ogni correzione. Audit `document.correct` (valore precedente e nuovo), `document.confirm`, `snapshot.create`, `document.reject`.
 - Migrazione `0008`: `document_correction` append-only con RLS forzata e inserimento ammesso solo in revisione; `line_item_value.source_ref` con il lineage di ogni valore confermato (cella, concetto e contesto, oppure correzione), esposto come `sources` in `GET /snapshots/{id}`; un documento diventa `confirmed` solo con uno snapshot che lo referenzia.

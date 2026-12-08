@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import json
 import logging
+import os
 import struct
 import threading
 import zipfile
@@ -31,7 +32,7 @@ from forge.config import ConfigError
 from forge.finance.engine.analysis import analyze
 from forge.finance.engine.chart import Schema
 from forge.finance.engine.model import AnalysisParameters, Statement
-from forge.ingestion import excel_template, safe_xml
+from forge.ingestion import excel_template, safe_xml, xlsx
 from forge.ingestion.documents import XLSX_MEDIA_TYPE, normalize_filename
 from forge.ingestion.storage import (
     LocalDocumentStore,
@@ -137,6 +138,28 @@ def _process(
     assert resp.json()["status"] == "uploaded"
     _drain(worker_engine, store)
     return _document(actor, resp.json()["id"])
+
+
+def _assert_no_partial_effect(
+    actor: Actor, entity: str, doc: dict[str, Any], engine: Engine
+) -> None:
+    """M3.5 (M3_PROPOSAL §9.2): a rejected file leaves no value anywhere a later step could
+    use: no extracted item, no snapshot, and the document can never be confirmed."""
+    assert doc["status"] == "rejected"
+    assert doc["snapshot_id"] is None
+    assert doc["extraction"]["items"] == []
+    assert actor.request("GET", f"/api/v1/entities/{entity}/snapshots").json() == []
+    confirm = actor.request(
+        "POST", f"/api/v1/documents/{doc['id']}/confirm", json={"review_token": "0" * 64}
+    )
+    assert confirm.status_code == 409, confirm.text
+    assert actor.tenant_id is not None
+    with tenant_transaction(engine, UUID(actor.tenant_id)) as conn:
+        items = conn.execute(
+            text("SELECT count(*) FROM extracted_item WHERE document_id = :d"),
+            {"d": doc["id"]},
+        ).scalar_one()
+    assert items == 0
 
 
 # --- exactness (exit criterion: ≥ 4 synthetic Excel files) ----------------------------------
@@ -334,23 +357,38 @@ def test_content_errors_reject_the_document(
     ]
     assert extraction["items"] == []
     assert extraction["period_start"] is None
+    _assert_no_partial_effect(owner, entity, doc, worker_engine)
     # No value of the statement appears anywhere in the response.
     raw = json.dumps(doc)
     assert all(v not in raw for v in statement["values"].values() if len(v) > 4)
 
 
+SHEET_DOCTYPES = {
+    "xxe": '<!DOCTYPE worksheet [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>',
+    "billion_laughs": (
+        '<!DOCTYPE worksheet [<!ENTITY lol "lol">'
+        '<!ENTITY lol2 "&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;">'
+        '<!ENTITY lol3 "&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;">'
+        '<!ENTITY lol4 "&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;">]>'
+    ),
+    "parameter_entity": (
+        '<!DOCTYPE worksheet [<!ENTITY % ext SYSTEM "http://forge-test.invalid/x.dtd"> %ext;]>'
+    ),
+}
+
+
+@pytest.mark.parametrize("case", sorted(SHEET_DOCTYPES))
 def test_dtd_inside_a_sheet_is_refused_by_the_job(
-    new_actor: Any, worker_engine: Engine, document_store: LocalDocumentStore
+    new_actor: Any, worker_engine: Engine, document_store: LocalDocumentStore, case: str
 ) -> None:
+    """The sheet is read only by the job: a DTD there (external entity, entity expansion,
+    parameter entity) ends in ``rejected`` before any entity is resolved or expanded."""
     data = _workbook(_statement("GD-03"))
-    sheet = _sheet(data).replace(
-        "<worksheet ",
-        '<!DOCTYPE worksheet [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><worksheet ',
-    )
+    sheet = _sheet(data).replace("<worksheet ", SHEET_DOCTYPES[case] + "<worksheet ", 1)
     owner, entity = _owner(new_actor)
     doc = _process(owner, entity, _rewrite(data, {SHEET: sheet}), worker_engine, document_store)
-    assert doc["status"] == "rejected"
     assert doc["extraction"]["error_code"] == "xml_dtd"
+    _assert_no_partial_effect(owner, entity, doc, worker_engine)
 
 
 def test_altered_stored_file_is_an_integrity_incident(
@@ -410,6 +448,7 @@ def test_corrupt_sheet_and_bad_shared_string_are_rejected_by_the_job(
     for code, document_id in ids.items():
         doc = _document(owner, document_id)
         assert (doc["status"], doc["extraction"]["error_code"]) == ("rejected", code)
+        _assert_no_partial_effect(owner, entity, doc, worker_engine)
     refused = [
         r.error_code  # type: ignore[attr-defined]
         for r in caplog.records
@@ -688,6 +727,53 @@ def test_upload_refusals_leave_nothing_behind(
     assert not (Path(document_store._root) / str(owner.tenant_id)).exists()
 
 
+def _lie_about_size(data: bytes, name: str, declared: int) -> bytes:
+    """Patch the uncompressed size of one entry in both the central directory and the
+    local header: the archive claims a small part that inflates to much more."""
+    raw = bytearray(data)
+    target = name.encode()
+    pos = raw.find(b"PK\x01\x02")
+    while pos != -1:
+        (name_len,) = struct.unpack_from("<H", raw, pos + 28)
+        if bytes(raw[pos + 46 : pos + 46 + name_len]) == target:
+            (local,) = struct.unpack_from("<I", raw, pos + 42)
+            struct.pack_into("<I", raw, pos + 24, declared)
+            struct.pack_into("<I", raw, local + 22, declared)
+            return bytes(raw)
+        pos = raw.find(b"PK\x01\x02", pos + 46)
+    raise AssertionError(f"{name} not in the archive")  # pragma: no cover
+
+
+def test_lying_uncompressed_size_is_refused(
+    new_actor: Any, worker_engine: Engine, document_store: LocalDocumentStore
+) -> None:
+    """M3.5: a sheet that declares 100 bytes and inflates to 4 MiB passes the declared-size
+    checks at upload; the job inflates at most what was declared, the checksum of the
+    truncated part fails and the file is refused as a corrupt archive."""
+    data = _workbook(_statement("GD-03"))
+    padded = _sheet(data).replace("</worksheet>", " " * (4 * 1024 * 1024) + "</worksheet>")
+    lying = _lie_about_size(_rewrite(data, {SHEET: padded}), SHEET, 100)
+    owner, entity = _owner(new_actor)
+    doc = _process(owner, entity, lying, worker_engine, document_store)
+    assert doc["extraction"]["error_code"] == "corrupt_archive"
+    _assert_no_partial_effect(owner, entity, doc, worker_engine)
+
+
+def test_archive_total_uncompressed_limit(
+    new_actor: Any, monkeypatch: pytest.MonkeyPatch, document_store: LocalDocumentStore
+) -> None:
+    """M3.5: the sum of the declared sizes is bounded (64 MiB in production; lowered here
+    so the test stays small). Random content keeps every part under the ratio check."""
+    monkeypatch.setattr(xlsx, "MAX_TOTAL_UNCOMPRESSED", 200 * 1024)
+    data = _workbook(_statement("GD-03"))
+    parts = {f"xl/media/forge-test-{n}.png": os.urandom(50 * 1024).hex() for n in range(3)}
+    owner, entity = _owner(new_actor)
+    resp = _upload(owner, entity, _rewrite(data, parts))
+    assert (resp.status_code, resp.json()["code"]) == (422, "archive_too_large")
+    assert owner.request("GET", f"/api/v1/entities/{entity}/documents").json() == []
+    assert not (Path(document_store._root) / str(owner.tenant_id)).exists()
+
+
 def test_security_relevant_refusals_are_logged(
     new_actor: Any, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -762,6 +848,7 @@ def test_upload_request_checks(new_actor: Any, document_store: LocalDocumentStor
     too_big = _upload(owner, entity, b"PK\x03\x04" + b"\x00" * (21 * 1024 * 1024))
     assert too_big.status_code == 413
     assert owner.request("GET", f"/api/v1/entities/{entity}/documents").json() == []
+    assert not (Path(document_store._root) / str(owner.tenant_id)).exists()
     # The display name is normalised: last path segment, no control characters.
     resp = _upload(owner, entity, data, name="..%2F..%2Fetc%2FFORGE-TEST%09bil%0Aancio.xlsx")
     assert resp.status_code == 202, resp.text
