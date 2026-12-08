@@ -151,6 +151,9 @@ class SnapshotOut(BaseModel):
 class SnapshotDetailOut(SnapshotOut):
     values: dict[str, str]
     comparative: dict[str, str] | None
+    # "<column>:<code>" → lineage: document, extraction run, and the cell or concept of
+    # the extracted value or the correction that set it (M3.4). Empty for manual input.
+    sources: dict[str, dict[str, str]] = Field(default_factory=dict)
 
 
 class EbitdaAdjustmentIn(StrictModel):
@@ -304,5 +307,65 @@ class ExtractionOut(BaseModel):
     items: list[ExtractedItemOut]
 
 
+class ReviewLineOut(BaseModel):
+    column: str
+    code: str
+    label: str
+    value: str
+    extracted_value: str | None  # None: added by a correction
+    corrected: bool
+    correction_id: UUID | None
+    source_ref: dict[str, str] | None
+
+
+class CorrectionOut(BaseModel):
+    id: UUID
+    column: str
+    code: str
+    value: str | None  # None: the line was removed
+    reason: str
+    created_by: UUID
+    created_at: datetime
+
+
+class ReviewOut(BaseModel):
+    """The statement under review: extracted values with the corrections applied, and the
+    engine validation of that statement (the anomaly report)."""
+
+    lines: list[ReviewLineOut]
+    removed: list[str]  # "<column>:<code>" of extracted lines removed by a correction
+    corrections: list[CorrectionOut]
+    validation: list[ValidationOut]
+    blocking: bool
+    # Digest of this review: /confirm requires it, so a confirmation is bound to what the
+    # user saw (review M3.4 F-01).
+    token: str
+
+
 class DocumentDetailOut(DocumentOut):
     extraction: ExtractionOut | None
+    review: ReviewOut | None = None
+    snapshot_id: UUID | None = None
+
+
+Reason = Annotated[str, Field(min_length=3, max_length=500, pattern=PRINTABLE_PATTERN)]
+
+
+class CorrectionCreate(StrictModel):
+    column: Literal["current", "comparative"]
+    code: CanonicalCode
+    value: Money | None  # null removes the line
+    reason: Reason
+
+
+class RejectCreate(StrictModel):
+    reason: Reason
+
+
+class ConfirmCreate(StrictModel):
+    review_token: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class ConfirmOut(BaseModel):
+    document: DocumentOut
+    snapshot: SnapshotOut

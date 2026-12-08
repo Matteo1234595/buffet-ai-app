@@ -2,7 +2,7 @@
 
 Il modello serve a caricare un bilancio civilistico in Forge senza ambiguità. È un file `.xlsx` con un solo foglio da leggere, `Bilancio`, e un prospetto per file: la colonna dell'esercizio e, se presente, quella dell'esercizio precedente così come pubblicata nello stesso bilancio (comparativo).
 
-Un modello vuoto, o compilato a partire da dati sintetici, si genera con `forge.ingestion.excel_template.build_workbook`. L'endpoint per scaricarlo dall'interfaccia arriverà con la revisione e conferma (M3.4).
+Un modello vuoto, o compilato a partire da dati sintetici, si genera con `forge.ingestion.excel_template.build_workbook`. Dall'interfaccia (pagina dell'azienda, "Scarica il modello Excel") o da `GET /api/v1/documents/excel-template` (utente autenticato con un tenant; file `forge-bilancio-v1.xlsx`, M3.4).
 
 ## Struttura del foglio `Bilancio`
 
@@ -50,6 +50,6 @@ Il documento è rifiutato anche se il foglio è danneggiato o contiene costrutti
 
 Una formula con il risultato salvato è accettata e segnalata come avviso (`formula_cached_value`): si usa il valore calcolato da Excel.
 
-Superato il controllo di contenuto, il motore verifica quadrature e coerenze (V-01…V-08). Il documento passa a `needs_confirmation`, oppure a `needs_review` se ci sono errori bloccanti. Nessun dato è usato per le analisi prima della conferma (M3.4).
+Superato il controllo di contenuto, il motore verifica quadrature e coerenze (V-01…V-08). Il documento passa a `needs_confirmation`, oppure a `needs_review` se ci sono errori bloccanti. Nessun dato è usato per le analisi prima della conferma: le voci si correggono in revisione, con motivazione, e solo la conferma crea lo snapshot analizzabile (M3.4, `docs/ARCHITECTURE.md` §4.1).
 
 I messaggi riportano codici e posizioni, mai importi.

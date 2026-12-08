@@ -119,7 +119,9 @@ export default function EntitiesPage() {
               {entities.map((e) => (
                 <tr key={e.id}>
                   <td>
-                    <strong>{e.legal_name}</strong>
+                    <Link href={`/t/${tenantId}/entities/${e.id}`}>
+                      <strong>{e.legal_name}</strong>
+                    </Link>
                   </td>
                   <td>{e.tax_code ?? "—"}</td>
                   <td>{e.legal_form ?? "—"}</td>

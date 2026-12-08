@@ -114,6 +114,14 @@ Il dettaglio dei permessi (es. un `viewer` può leggere analisi ma non crearle) 
 - il contenitore è controllato in modo sincrono all'upload, così un file pericoloso è rifiutato subito e non viene mai salvato; la lettura del contenuto avviene nel job, con limite di righe e di tempo;
 - `extracted_item` è immutabile: le correzioni manuali di M3.4 saranno record separati con audit, non un `user_override` sulla riga.
 
+**Note M3.4** (scelte tecniche reversibili, nel perimetro approvato):
+- le correzioni sono righe di `document_correction` (append-only, motivazione obbligatoria), non modifiche di `extracted_item`. L'API è `POST /api/v1/documents/{id}/corrections` con `{column, code, value, reason}`, al posto del `PATCH …/items/{item}` del §6: una correzione può anche **aggiungere** una voce che l'estrazione non ha trovato (es. la ripartizione entro/oltre di C.II.5-ter, TD-07 C-05) o **rimuoverla** (`value = null`), e un'operazione su una riga esistente non lo permetterebbe. Il valore effettivo è l'ultima correzione, altrimenti il valore estratto;
+- dopo ogni correzione il motore ricalcola il report anomalie (resta l'unico validatore) e il documento passa tra `needs_review` (errori bloccanti) e `needs_confirmation`;
+- la conferma blocca la riga del documento, crea lo snapshot con il lineage di ogni valore (`line_item_value.source_ref`: cella, concetto e contesto, oppure la correzione) e porta il documento a `confirmed` nella stessa transazione. Un trigger impedisce `confirmed` senza uno snapshot del documento;
+- "nessuna analisi su dati non confermati": le analisi accettano solo id di snapshot, e uno snapshot da documento esiste solo dopo la conferma. Un id di documento o di uno snapshot inesistente risponde 404, la conferma di un documento con errori bloccanti risponde **409** (`not_confirmable`), come ogni operazione su un documento non in revisione (`not_under_review`);
+- non si correggono le intestazioni (esercizio, schema, completezza): un documento con l'intestazione sbagliata si rifiuta e si ricarica corretto;
+- il modello Excel si scarica da `GET /api/v1/documents/excel-template`.
+
 **Nota M3.1:** snapshot e analisi usano il livello di accesso all'entity (lettura/scrittura, con il tetto del ruolo), come le route di `entities.py`; non sono stati introdotti permessi `analysis.*` separati perché non distinguerebbero nessun caso in più. I permessi `document.*` saranno valutati con M3.2.
 
 ## 7. Sicurezza dell'upload e del parsing (PR sensibile: review §10 obbligatoria)
@@ -160,11 +168,11 @@ Totale stimato **3–4 settimane**, coerente con la ROADMAP. Agenti: autore e re
 - [x] 100% di corrispondenza tra valori attesi e importati su almeno 6 istanze XBRL sintetiche (ordinario, abbreviato, micro, esercizio breve, con comparativo, con voci mancanti) costruite secondo la tassonomia. — M3.3: 7 istanze in `backend/tests/fixtures/xbrl` scritte da un agente indipendente dal parser, 7/7 con il 100% dei valori, anche attraverso upload e job (`test_xbrl.py`).
 - [x] Stessa verifica su almeno 4 file Excel sintetici dal template. — M3.2: 6 file dal template costruiti dai golden dataset GD-01, 03, 06, 07, 08, 14 (indipendenti dal parser), letti esattamente attraverso upload e job (`test_documents.py::test_template_values_extracted_exactly`).
 - [ ] Test sui file malformati o malevoli: XXE, billion laughs, zip bomb, macro, formule senza valore, file troncati, codici sconosciuti, valori non numerici o con più di 2 decimali. Tutti rifiutati con un errore RFC 9457 e nessun effetto parziale.
-- [ ] Nessuna analisi possibile su un documento non confermato (test API, 409).
-- [ ] Audit per upload, correzioni manuali, conferma, rifiuto e avvio delle analisi.
-- [ ] Snapshot e valori immutabili a livello DB (test di UPDATE/DELETE rifiutati).
-- [ ] Ricalcolo riproducibile: stessa analisi, stessi valori, stesso digest.
-- [ ] Test di isolamento verdi per ogni nuova tabella; copertura ≥ 80% su `ingestion`.
+- [x] Nessuna analisi possibile su un documento non confermato (test API, 409). — M3.4: le analisi accettano solo snapshot, creati solo dalla conferma (trigger DB); 404 sull'id del documento, 409 sulla conferma con errori bloccanti e su ogni operazione fuori revisione (`test_review.py`). Vedi le note M3.4 al §6.
+- [x] Audit per upload, correzioni manuali, conferma, rifiuto e avvio delle analisi. — `document.upload` (`test_documents.py`), `document.correct` con valore precedente e nuovo, `document.confirm`, `snapshot.create`, `document.reject` (`test_review.py`), `analysis.create` (`test_finance_persistence.py`).
+- [x] Snapshot e valori immutabili a livello DB (test di UPDATE/DELETE rifiutati). — Snapshot e valori dal M3.1 (`test_finance_persistence.py`); correzioni append-only e documento confermato in stato finale dal M3.4 (`test_review.py::test_database_guards`).
+- [x] Ricalcolo riproducibile: stessa analisi, stessi valori, stesso digest. — `test_finance_persistence.py::test_rerun_is_reproducible_and_runs_are_recorded`.
+- [x] Test di isolamento verdi per ogni nuova tabella; copertura ≥ 80% su `ingestion`. — ISO-01…05 su tutte le tabelle di M3.1, M3.2 e M3.4 (`document_correction`); copertura dei moduli di `forge.ingestion` 92–99% (`make check` del 2026-12-08).
 - [ ] E2E: upload → revisione → conferma → analisi → lettura del lineage fino alla cella o al concetto.
 - [ ] Security review indipendente completata con la checklist §10.
 

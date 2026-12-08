@@ -891,7 +891,8 @@ def test_document_records_are_protected(
         admin.execute(
             "UPDATE source_document SET sha256 = repeat('0', 64) WHERE id = %s", (doc["id"],)
         )
-    admin.execute("UPDATE source_document SET status = 'confirmed' WHERE id = %s", (doc["id"],))
+    # 'confirmed' needs a snapshot of the document (M3.4); 'rejected' is final as well.
+    admin.execute("UPDATE source_document SET status = 'rejected' WHERE id = %s", (doc["id"],))
     # A final state accepts no UPDATE at all, not even one that keeps the status.
     for status in ("needs_review", "rejected", "uploaded", "confirmed"):
         with pytest.raises(psycopg.errors.CheckViolation):

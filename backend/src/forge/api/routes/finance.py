@@ -197,11 +197,13 @@ def get_snapshot(snapshot_id: UUID, engine: EngineDep, ctx: TenantDep) -> Snapsh
         if snap is None or entities.access_level(conn, ctx, snap.entity_id) is None:
             raise HTTPException(status_code=404)
         values = snapshots.snapshot_values(conn, snapshot_id)
+        sources = snapshots.snapshot_sources(conn, snapshot_id)
     base = _snapshot_out(snap).model_dump()
     return SnapshotDetailOut(
         **base,
         values={k: amount_text(v) for k, v in values["current"].items()},
         comparative={k: amount_text(v) for k, v in values["comparative"].items()} or None,
+        sources={k: {n: str(x) for n, x in v.items()} for k, v in sources.items()},
     )
 
 

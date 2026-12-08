@@ -4,6 +4,22 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 
 ## [Non rilasciato] — M3 Ingestione XBRL/Excel (in corso)
 
+### Aggiunto (M3.4, 2026-12-08)
+- Revisione e conferma dei documenti estratti (`forge.ingestion.review`): `POST /api/v1/documents/{id}/corrections` (imposta, aggiunge o rimuove una voce con motivazione obbligatoria), `POST …/confirm` (crea lo snapshot e conferma il documento nella stessa transazione), `POST …/reject` (definitivo, con motivazione). Il dettaglio del documento mostra voci effettive in ordine di prospetto, valore estratto, origine, correzioni e report anomalie del motore, ricalcolato a ogni correzione. Audit `document.correct` (valore precedente e nuovo), `document.confirm`, `snapshot.create`, `document.reject`.
+- Migrazione `0008`: `document_correction` append-only con RLS forzata e inserimento ammesso solo in revisione; `line_item_value.source_ref` con il lineage di ogni valore confermato (cella, concetto e contesto, oppure correzione), esposto come `sources` in `GET /snapshots/{id}`; un documento diventa `confirmed` solo con uno snapshot che lo referenzia.
+- La ripartizione entro/oltre di C.II.5-ter mancante negli XBRL si inserisce in revisione (TD-07 C-05).
+- `GET /api/v1/documents/excel-template`: download del modello Excel.
+- Interfaccia: pagina dell'azienda (upload, modello, documenti, prospetti confermati) e pagina del documento (segnalazioni, report anomalie, voci con importi in formato italiano, correzione, storico, conferma, rifiuto); design system minimo (badge di stato e gravità, tabelle numeriche).
+- Spuntati in M3_PROPOSAL §9.2 i criteri "nessuna analisi su dati non confermati", audit, immutabilità, ricalcolo riproducibile, isolamento e copertura (7/10).
+- `DESIGN.md`: direzione del design system "carta di lavoro vidimata" (token, componenti, pagine); `docs/M2B_PROPOSAL.md`: proposta M2b approvata nel mandato del 2026-12-08.
+
+### Sicurezza (M3.4, review indipendente `docs/security-reviews/M3.4-review-confirm-2026-12-08.md`)
+- La conferma presenta il token della revisione mostrata: se il prospetto è cambiato nel frattempo, 409 `review_changed` (F-01).
+- Correzioni ordinate da una sequenza per documento assegnata sotto lock, non dall'orologio (F-02).
+- Motivazioni contate dopo la normalizzazione: 422 `reason_too_long` invece di un errore del DB (F-03).
+- Errori bloccanti alla conferma → 409 e ritorno a `needs_review`; eccezione dedicata per i codici sconosciuti (F-04).
+- Guardie del DB anche per sessioni senza tenant, autore della correzione legato alla sessione, un solo snapshot per documento e solo da `needs_confirmation` (F-05). `reason_sha256` negli eventi di correzione (F-06). Id validati e codificati nei percorsi del frontend, polling limitato (F-08).
+
 ### Aggiunto (M3.3, 2026-12-08)
 - Ingestione XBRL dei bilanci d'esercizio con tassonomia PCI 2018-11-04 (`docs/XBRL_PCI.md`): stesso endpoint di upload con `Content-Type` XML e estensione `.xbrl`/`.xml`; schema dall'entry point (ordinario, abbreviato, micro), esercizio e comparativo dai contesti, importi esatti in euro; consolidato, iXBRL e altre tassonomie rifiutati. Voci estratte con `source_ref = {concept, context}`, `method = xbrl`, snapshot con `source_kind = xbrl`.
 - `forge.ingestion.pci_2018_11_04`: tabella derivata concetto → codice canonico (179 mappati, 70 dettagli, 4 senza equivalente) con fonte, versione e SHA-256 del pacchetto. Nessun file, etichetta o linkbase della tassonomia nel repository (D-M3-2, "solo tabella di mapping"); licenza non trovata, conferma di XBRL Italia da chiedere prima dell'uso commerciale.

@@ -396,7 +396,7 @@ def _insert_run(
     return run_id
 
 
-def _set_status(conn: Connection, document_id: UUID, status: str) -> None:
+def set_status(conn: Connection, document_id: UUID, status: str) -> None:
     conn.execute(
         text("UPDATE source_document SET status = :s, updated_at = now() WHERE id = :id"),
         {"s": status, "id": document_id},
@@ -421,7 +421,7 @@ def _parse(data: bytes, kind: str) -> tuple[ParsedStatement | None, str | None]:
         return None, "internal_error"
 
 
-def _validation(statement: Statement) -> tuple[list[dict[str, Any]], bool]:
+def validation_report(statement: Statement) -> tuple[list[dict[str, Any]], bool]:
     report = analyze(statement, None, AnalysisParameters()).validation
     items = [
         {
@@ -440,7 +440,7 @@ def _checked_validation(statement: Statement) -> tuple[list[dict[str, Any]], boo
     """The validation report, or None if the engine fails on what the parser accepted:
     the document must still reach a final state (review M3.3 F-08)."""
     try:
-        return _validation(statement)
+        return validation_report(statement)
     except Exception as exc:
         security_log.error(
             "document validation failure: %s",
@@ -577,7 +577,7 @@ def extract_document(conn: Connection, job: ClaimedJob, store: DocumentStore) ->
     )
     if outcome == "succeeded" and parsed is not None:
         _insert_items(conn, job, document, run_id, parsed)
-    _set_status(conn, document.id, status)
+    set_status(conn, document.id, status)
     record_event(
         conn,
         tenant_id=job.tenant_id,

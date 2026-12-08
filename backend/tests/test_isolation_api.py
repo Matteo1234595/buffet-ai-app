@@ -37,6 +37,14 @@ BODIES: dict[tuple[str, str], dict[str, Any]] = {
     ("PATCH", "/api/v1/entities/{entity_id}"): {"legal_name": "FORGE-TEST hacked"},
     ("PUT", "/api/v1/entities/{entity_id}/access/{user_id}"): {"access_level": "write"},
     ("POST", "/api/v1/entities/{entity_id}/snapshots"): _statement_body(),
+    ("POST", "/api/v1/documents/{document_id}/corrections"): {
+        "column": "current",
+        "code": "SP.C.IV",
+        "value": "1.00",
+        "reason": "FORGE-TEST intrusione",
+    },
+    ("POST", "/api/v1/documents/{document_id}/reject"): {"reason": "FORGE-TEST intrusione"},
+    ("POST", "/api/v1/documents/{document_id}/confirm"): {"review_token": "0" * 64},
 }
 
 
@@ -170,6 +178,7 @@ FINANCE_TABLES = (
     "source_document",
     "extraction_run",
     "extracted_item",
+    "document_correction",
 )
 
 

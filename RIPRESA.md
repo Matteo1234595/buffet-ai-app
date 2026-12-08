@@ -7,7 +7,7 @@
 | Campo | Valore |
 |---|---|
 | Data ultimo aggiornamento | 2026-12-08 |
-| Milestone corrente | **M3 — Ingestione XBRL/Excel** (approvata 2026-12-07, D-M3-1…D-M3-3; incrementi **M3.1, M3.2 e M3.3 completati**, prossimo M3.4). **M2** resta aperta in parallelo (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale collaudato |
+| Milestone corrente | **M3 — Ingestione XBRL/Excel** (approvata 2026-12-07, D-M3-1…D-M3-3; incrementi **M3.1…M3.4 completati**, prossimo M3.5 di chiusura). **M2** resta aperta in parallelo (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale collaudato |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
 | Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `frontend/` (Next.js), `scripts/`, CI GitHub Actions |
 | Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
@@ -135,6 +135,13 @@
 4. Security review indipendente: `docs/security-reviews/M3.3-xbrl-2026-12-07.md`, esito "approvabile con correzioni", 9 rilievi (F-01 memoria del job, F-02 un periodo successivo spostava l'esercizio). F-01…F-08 sono stati corretti con test di regressione, compresi F-03…F-05 rinviabili. I residui sono in TD-04 (deduplicazione, equità della coda) e TD-07 C-05 (5-ter senza ripartizione).
 5. Test: 843 superati, 3 `xfail` stretti; copertura 97% globale, 99% su `xbrl`. `make check` verde; DB di sviluppo ri-inizializzato (TD-01). CI GitHub su `c687119`: backend, frontend ed e2e verdi.
 
+## Sessione 2026-12-08 — M3.4 (revisione e conferma)
+1. Avvio da parte del fondatore ("Start M3.4"), poi mandato di autonomia completa con team di agenti e revisione della grafica (registro approvazioni).
+2. Implementazione, senza nuove dipendenze: migrazione `0008` (`document_correction` append-only con sequenza, `line_item_value.source_ref`, conferma solo con snapshot e viceversa), `forge.ingestion.review`, route di correzione, conferma (con token della revisione) e rifiuto, download del modello Excel, pagine azienda e documento nel frontend. Verificato nel browser integrato il percorso upload XBRL → revisione → correzione della ripartizione 5-ter → conferma → snapshot.
+3. Security review indipendente: `docs/security-reviews/M3.4-review-confirm-2026-12-08.md`, "approvabile con correzioni", 9 rilievi (F-01 conferma non legata alla revisione vista). F-01…F-05 e la parte frontend di F-08 corretti con test di regressione; F-06/F-07 in TD-09, TD-04, TD-12.
+4. Test: 866 superati, 3 `xfail`; copertura 98% globale, `ingestion` 92–99%. `make check` verde; DB di sviluppo ri-inizializzato e `0008` riapplicata. Criteri M3: 7/10.
+5. Team di agenti: review di sicurezza, direzione di design (`DESIGN.md`), audit dei test sui file malevoli (piano in M3.5), proposta M2b (`docs/M2B_PROPOSAL.md`).
+
 ## Decisioni pendenti
 - **Licenza della tassonomia XBRL PCI** (azione del fondatore): chiedere a XBRL Italia una conferma scritta delle condizioni d'uso prima di qualunque uso commerciale.
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
@@ -142,7 +149,7 @@
 - **Revisione professionale delle definizioni** (FORMULAS_fs-1.1.0 §13, review R-10, piano dei conti C-01…C-03): incarico a un dottore commercialista o revisore legale. È un exit criterion di M2 e richiede spesa.
 
 ## Prossimi passi
-1. **M3.4** (`docs/M3_PROPOSAL.md` §9.1), da avviare con l'approvazione del fondatore: revisione e correzione delle voci estratte, compresa la ripartizione entro/oltre di C.II.5-ter (TD-07 C-05); conferma che crea lo snapshot; report anomalie; interfaccia; nessuna analisi su documenti non confermati (409). Review indipendente §10.
+1. **M3.5** (`docs/M3_PROPOSAL.md` §9.1), da avviare con l'approvazione del fondatore: chiusura di M3. E2E completo nella CI (upload → revisione → correzione → conferma → analisi → lineage fino alla cella o al concetto); verifica raccolta dei file malformati o malevoli contro il criterio §9.2; misura della copertura su `ingestion`; security review indipendente di M3 nel suo insieme; residui delle review in TD.
 2. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
 3. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5, TD-08) dopo la scelta dell'IdP, con review indipendente; rimozione di `app_user.idp_subject`.
 4. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.
@@ -178,3 +185,5 @@
 | 2026-12-07 | D-M3-2, verifica: download della tassonomia PCI 2018-11-04 in una cartella temporanea, fuori dal repo | approvato | Risposta "Download and verify (Recommended)" |
 | 2026-12-07 | D-M3-2, licenza non trovata: nel repo solo la tabella derivata concetto → codice canonico, con fonte, versione e SHA-256; conferma scritta di XBRL Italia a carico del fondatore prima dell'uso commerciale | approvato | Risposta "Mapping table only (Recommended)" |
 | 2026-12-07 | Identità (issuer, subject) e mappatura dei claim (ADR-015 §6.2–6.3) | presa in autonomia | Primo dei prossimi passi; nessuna spesa né servizio esterno; review indipendente eseguita |
+| 2026-12-08 | Avvio M3.4 (revisione, correzioni con motivazione, conferma che crea lo snapshot, report anomalie, interfaccia) | approvato | Risposta "Start M3.4"; nessuna nuova dipendenza; review indipendente eseguita |
+| 2026-12-08 | Mandato di autonomia completa: proseguire fino al completamento, team di agenti, deleghe sulle scelte, revisione della grafica dell'applicativo | approvato | Messaggio del fondatore ("procedi completamente in autonomia … ti delego tutte le scelte … sistema anche la parte di graphic design"). Limiti invariati di CLAUDE.md §4bis: nessuna spesa, servizio a pagamento, deployment pubblico, dato reale o dipendenza nuova senza scheda e approvazione esplicita; i controlli di sicurezza restano obbligatori |

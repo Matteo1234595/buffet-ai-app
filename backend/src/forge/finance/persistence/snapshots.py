@@ -7,6 +7,7 @@ Correcting a statement means creating a new version, never updating a row.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -141,10 +142,14 @@ def create_snapshot(
     entity_id: UUID,
     statement: Statement,
     source_document_id: UUID | None = None,
+    sources: dict[tuple[str, str], dict[str, str]] | None = None,
 ) -> Snapshot:
     """Periods are not tied to the entity's current fiscal year end: a short year is
     exactly what a change of year end produces (V-07 warns about it). What is refused is
-    a period that overlaps a different, already registered period of the same entity."""
+    a period that overlaps a different, already registered period of the same entity.
+
+    ``sources`` maps (column, code) to the lineage of each value (document, extracted
+    item or correction), stored in ``line_item_value.source_ref``."""
     report = analyze(statement, None, AnalysisParameters()).validation
     if report.blocking:
         raise SnapshotRejectedError(report.items)
@@ -222,7 +227,14 @@ def create_snapshot(
         },
     )
     rows = [
-        {"column": column, "code": code, "value": value}
+        {
+            "column": column,
+            "code": code,
+            "value": value,
+            "ref": None
+            if sources is None or (column, code) not in sources
+            else json.dumps(sources[(column, code)], sort_keys=True),
+        }
         for column, mapping in (
             ("current", statement.values),
             ("comparative", statement.comparative or {}),
@@ -233,7 +245,8 @@ def create_snapshot(
         conn.execute(
             text(
                 "INSERT INTO line_item_value (tenant_id, entity_id, snapshot_id, column_kind, "
-                "canonical_code, value) VALUES (:t, :e, :s, :column, :code, :value)"
+                "canonical_code, value, source_ref) VALUES (:t, :e, :s, :column, :code, "
+                ":value, CAST(:ref AS jsonb))"
             ),
             [{"t": ctx.tenant_id, "e": entity_id, "s": snapshot_id, **row} for row in rows],
         )
@@ -273,6 +286,19 @@ def snapshot_values(conn: Connection, snapshot_id: UUID) -> dict[str, dict[str, 
     return out
 
 
+def snapshot_sources(conn: Connection, snapshot_id: UUID) -> dict[str, dict[str, Any]]:
+    """Lineage of each confirmed value, keyed ``"<column>:<code>"`` (rows without one are
+    left out: manual development input has none)."""
+    rows = conn.execute(
+        text(
+            "SELECT column_kind, canonical_code, source_ref FROM line_item_value "
+            "WHERE snapshot_id = :s AND source_ref IS NOT NULL"
+        ),
+        {"s": snapshot_id},
+    ).mappings()
+    return {f"{r['column_kind']}:{r['canonical_code']}": dict(r["source_ref"]) for r in rows}
+
+
 def load_statement(conn: Connection, snapshot: Snapshot) -> Statement:
     """Rebuild the engine statement and check it against the recorded content hash."""
     values = snapshot_values(conn, snapshot.id)
@@ -303,5 +329,6 @@ __all__ = [
     "get_snapshot",
     "list_snapshots",
     "load_statement",
+    "snapshot_sources",
     "snapshot_values",
 ]

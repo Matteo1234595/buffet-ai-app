@@ -8,33 +8,49 @@ multipart, so no extra dependency. Access is checked before the body is read; th
 checked before any database transaction and before anything is stored, with at most
 ``UPLOAD_CHECK_SLOTS`` checks at a time per process (review M3.2 F-01); extraction runs
 in the worker (202).
+
+Review (M3.4): ``POST /documents/{id}/corrections`` (one line, mandatory reason),
+``/confirm`` (creates the snapshot) and ``/reject``, all with write access on the
+entity, audited, and refused with 409 outside the review states. The detail of a
+document carries the statement under review with the engine's anomaly report.
 """
 
 from __future__ import annotations
 
+import hashlib
 import threading
+from decimal import Decimal
 from functools import partial
 from typing import Annotated
 from urllib.parse import unquote
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
-from sqlalchemy import Connection, Engine
+from fastapi.responses import JSONResponse, Response
+from sqlalchemy import Connection, Engine, text
 from starlette.concurrency import run_in_threadpool
 
 from forge.api.deps import EngineDep, TenantDep, deny
 from forge.api.errors import problem
 from forge.api.schemas import (
+    ConfirmCreate,
+    ConfirmOut,
+    CorrectionCreate,
+    CorrectionOut,
     DocumentDetailOut,
     DocumentOut,
     ExtractedItemOut,
     ExtractionIssueOut,
     ExtractionOut,
+    RejectCreate,
+    ReviewLineOut,
+    ReviewOut,
+    SnapshotOut,
     ValidationOut,
 )
+from forge.finance.persistence import snapshots
 from forge.finance.persistence.codec import amount_text
-from forge.ingestion import documents
+from forge.ingestion import documents, excel_template, review
 from forge.ingestion.parsed import DocumentRejectedError
 from forge.ingestion.storage import DocumentStore
 from forge.ingestion.xlsx import MAX_UPLOAD_BYTES
@@ -256,11 +272,281 @@ def _extraction_out(conn: Connection, document_id: UUID) -> ExtractionOut | None
     )
 
 
+def _review_out(r: review.Review) -> ReviewOut:
+    return ReviewOut(
+        lines=[
+            ReviewLineOut(
+                column=ln.column,
+                code=ln.code,
+                label=ln.label,
+                value=amount_text(ln.value),
+                extracted_value=None if ln.extracted is None else amount_text(ln.extracted),
+                corrected=ln.correction_id is not None,
+                correction_id=ln.correction_id,
+                source_ref=ln.source_ref,
+            )
+            for ln in r.lines
+        ],
+        removed=[f"{column}:{code}" for column, code in r.removed],
+        corrections=[
+            CorrectionOut(
+                id=c.id,
+                column=c.column,
+                code=c.code,
+                value=None if c.value is None else amount_text(c.value),
+                reason=c.reason,
+                created_by=c.created_by,
+                created_at=c.created_at,
+            )
+            for c in r.corrections
+        ],
+        validation=[ValidationOut(**v) for v in r.validation],
+        blocking=r.blocking,
+        token=r.token,
+    )
+
+
+def _snapshot_of(conn: Connection, document_id: UUID) -> UUID | None:
+    found = conn.execute(
+        text("SELECT id FROM statement_snapshot WHERE source_document_id = :d"),
+        {"d": document_id},
+    ).scalar_one_or_none()
+    return None if found is None else UUID(str(found))
+
+
+def _detail(conn: Connection, document: documents.Document) -> DocumentDetailOut:
+    current = review.review(conn, document)
+    return DocumentDetailOut(
+        **_document_out(document).model_dump(),
+        extraction=_extraction_out(conn, document.id),
+        review=None if current is None else _review_out(current),
+        snapshot_id=_snapshot_of(conn, document.id),
+    )
+
+
+@router.get("/documents/excel-template")
+def excel_template_file(ctx: TenantDep) -> Response:
+    """The empty Forge Excel template (docs/EXCEL_TEMPLATE.md); synthetic content only."""
+    del ctx  # authentication and tenant membership are the only requirements
+    return Response(
+        content=excel_template.build_workbook(),
+        media_type=documents.XLSX_MEDIA_TYPE,
+        headers={"Content-Disposition": 'attachment; filename="forge-bilancio-v1.xlsx"'},
+    )
+
+
 @router.get("/documents/{document_id}")
 def get_document(document_id: UUID, engine: EngineDep, ctx: TenantDep) -> DocumentDetailOut:
     with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
         document = documents.get_document(conn, document_id)
         if document is None or entities.access_level(conn, ctx, document.entity_id) is None:
             raise HTTPException(status_code=404)
-        extraction = _extraction_out(conn, document.id)
-    return DocumentDetailOut(**_document_out(document).model_dump(), extraction=extraction)
+        return _detail(conn, document)
+
+
+_STATE_DETAIL = {
+    "not_under_review": "Il documento non è in revisione",
+    "not_confirmable": "Il documento ha errori bloccanti: correggerli prima di confermare",
+    "no_change": "La correzione non cambia il valore della voce",
+    "too_many_corrections": "Troppe correzioni per un documento: rifiutarlo e ricaricarlo",
+    "review_changed": (
+        "Il prospetto è cambiato dopo l'ultima lettura: rileggerlo prima di confermare"
+    ),
+}
+
+MAX_REASON = 500
+
+
+def _reason(raw: str, what: str) -> str | JSONResponse:
+    """The reason as stored: display text, 3 to 500 characters counted after the
+    normalisation (NFC can lengthen the text: review M3.4 F-03)."""
+    reason = excel_template.display_text(raw)
+    if len(reason) < 3:
+        return problem(422, f"Motivazione {what} mancante", code="reason_missing")
+    if len(reason) > MAX_REASON:
+        return problem(422, f"Motivazione {what} troppo lunga", code="reason_too_long")
+    return reason
+
+
+def _conflict(exc: review.ReviewStateError) -> JSONResponse:
+    return problem(409, _STATE_DETAIL.get(exc.code, "Operazione non consentita"), code=exc.code)
+
+
+def _writable(conn: Connection, ctx: TenantContext, document_id: UUID) -> documents.Document | None:
+    """The document if the user may change it; 404 if invisible; None for read-only."""
+    document = documents.get_document(conn, document_id)
+    if document is None:
+        raise HTTPException(status_code=404)
+    level = entities.access_level(conn, ctx, document.entity_id)
+    if level is None:
+        raise HTTPException(status_code=404)
+    return document if level == "write" else None
+
+
+def _audit(
+    conn: Connection,
+    ctx: TenantContext,
+    action: str,
+    document: documents.Document,
+    payload: dict[str, object],
+) -> None:
+    record_event(
+        conn,
+        tenant_id=ctx.tenant_id,
+        actor_type="user",
+        actor_id=str(ctx.user_id),
+        action=action,
+        target_type="source_document",
+        target_id=str(document.id),
+        payload={"entity_id": str(document.entity_id), **payload},
+    )
+
+
+@router.post("/documents/{document_id}/corrections", status_code=201, response_model=None)
+def correct_document(
+    document_id: UUID, body: CorrectionCreate, engine: EngineDep, ctx: TenantDep
+) -> DocumentDetailOut | JSONResponse:
+    reason = _reason(body.reason, "della correzione")
+    if isinstance(reason, JSONResponse):
+        return reason
+    value = None if body.value is None else Decimal(body.value)
+    out: DocumentDetailOut | None = None
+    try:
+        with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
+            document = _writable(conn, ctx, document_id)
+            if document is not None:
+                correction, previous, _ = review.add_correction(
+                    conn,
+                    ctx,
+                    document.id,
+                    column=body.column,
+                    code=body.code,
+                    value=value,
+                    reason=reason,
+                )
+                # The correction row keeps the reason; the event keeps both values and the
+                # digest of the reason, so the audit chain alone shows what changed and
+                # proves the stored reason (M3_PROPOSAL §5, review M3.4 F-06).
+                _audit(
+                    conn,
+                    ctx,
+                    "document.correct",
+                    document,
+                    {
+                        "correction_id": str(correction.id),
+                        "column": correction.column,
+                        "code": correction.code,
+                        "previous_value": None if previous is None else amount_text(previous),
+                        "new_value": None
+                        if correction.value is None
+                        else amount_text(correction.value),
+                        "reason_sha256": hashlib.sha256(reason.encode()).hexdigest(),
+                    },
+                )
+                refreshed = documents.get_document(conn, document.id)
+                out = _detail(conn, refreshed or document)
+    except review.ReviewStateError as exc:
+        return _conflict(exc)
+    except review.UnknownLineError:
+        return problem(
+            422, "Codice della voce non presente nel piano dei conti", code="code_unknown"
+        )
+    if out is None:
+        deny(engine, ctx, "entity.write", str(document_id))
+    return out
+
+
+@router.post("/documents/{document_id}/confirm", status_code=201, response_model=None)
+def confirm_document(
+    document_id: UUID, body: ConfirmCreate, engine: EngineDep, ctx: TenantDep
+) -> ConfirmOut | JSONResponse:
+    out: ConfirmOut | None = None
+    try:
+        with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
+            document = _writable(conn, ctx, document_id)
+            if document is not None:
+                snapshot, current = review.confirm(conn, ctx, document.id, token=body.review_token)
+                if snapshot is None:
+                    # Back to needs_review; returning commits it (review M3.4 F-04).
+                    return problem(409, _STATE_DETAIL["not_confirmable"], code="not_confirmable")
+                _audit(
+                    conn,
+                    ctx,
+                    "document.confirm",
+                    document,
+                    {
+                        "snapshot_id": str(snapshot.id),
+                        "corrections": len(current.corrections),
+                    },
+                )
+                record_event(
+                    conn,
+                    tenant_id=ctx.tenant_id,
+                    actor_type="user",
+                    actor_id=str(ctx.user_id),
+                    action="snapshot.create",
+                    target_type="statement_snapshot",
+                    target_id=str(snapshot.id),
+                    payload={
+                        "entity_id": str(snapshot.entity_id),
+                        "period_end": snapshot.period_end.isoformat(),
+                        "version": snapshot.version,
+                        "source_kind": snapshot.source_kind,
+                        "source_document_id": str(document.id),
+                        "content_hash": snapshot.content_hash,
+                    },
+                )
+                confirmed = documents.get_document(conn, document.id)
+                out = ConfirmOut(
+                    document=_document_out(confirmed or document),
+                    snapshot=_snapshot_out(snapshot),
+                )
+    except review.ReviewStateError as exc:
+        return _conflict(exc)
+    except snapshots.PeriodConflictError:
+        return problem(
+            422,
+            "Il periodo si sovrappone a un altro esercizio già registrato per l'azienda",
+            code="period_conflict",
+        )
+    if out is None:
+        deny(engine, ctx, "entity.write", str(document_id))
+    return out
+
+
+@router.post("/documents/{document_id}/reject", response_model=None)
+def reject_document(
+    document_id: UUID, body: RejectCreate, engine: EngineDep, ctx: TenantDep
+) -> DocumentOut | JSONResponse:
+    reason = _reason(body.reason, "del rifiuto")
+    if isinstance(reason, JSONResponse):
+        return reason
+    out: DocumentOut | None = None
+    try:
+        with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
+            document = _writable(conn, ctx, document_id)
+            if document is not None:
+                rejected = review.reject(conn, document.id)
+                _audit(conn, ctx, "document.reject", document, {"reason": reason})
+                out = _document_out(rejected)
+    except review.ReviewStateError as exc:
+        return _conflict(exc)
+    if out is None:
+        deny(engine, ctx, "entity.write", str(document_id))
+    return out
+
+
+def _snapshot_out(snap: snapshots.Snapshot) -> SnapshotOut:
+    return SnapshotOut(
+        id=snap.id,
+        entity_id=snap.entity_id,
+        period_start=snap.period_start,
+        period_end=snap.period_end,
+        version=snap.version,
+        schema_=snap.schema,
+        complete=snap.complete,
+        source_kind=snap.source_kind,
+        content_hash=snap.content_hash,
+        confirmed_by=snap.confirmed_by,
+        confirmed_at=snap.confirmed_at,
+    )

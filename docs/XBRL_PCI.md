@@ -35,7 +35,7 @@ Gli errori portano il documento in `rejected`, con codice e posizione (concetto 
 - `UNMAPPED` (4): voci senza equivalente canonico che cambiano un totale. Se non nulle generano l'avviso `concept_unmapped`; il totale depositato resta, e la validazione del motore (V-02) segnala la differenza.
 
 **Residui noti.**
-- **Imposte anticipate (C.II.5-ter):** la tassonomia ne riporta solo il totale, senza la ripartizione entro/oltre che il piano canonico prevede per lo schema ordinario. In un ordinario con 5-ter non nullo l'avviso `breakdown_missing` accompagna l'errore bloccante V-02 del motore: il documento va in `needs_review` e la ripartizione si inserisce nella revisione (M3.4). Registrato come TD-07 C-05.
+- **Imposte anticipate (C.II.5-ter):** la tassonomia ne riporta solo il totale, senza la ripartizione entro/oltre che il piano canonico prevede per lo schema ordinario. In un ordinario con 5-ter non nullo l'avviso `breakdown_missing` accompagna l'errore bloccante V-02 del motore: il documento va in `needs_review` e la ripartizione si inserisce nella revisione: due correzioni `SP.C.II.5ter.E` e `SP.C.II.5ter.O` con motivazione (es. dalla nota integrativa), dopo le quali V-02 si risolve e il documento si può confermare (M3.4, `test_review.py::test_xbrl_deferred_tax_split_is_entered_in_review`). Registrato come TD-07 C-05.
 - **Immobilizzazioni materiali destinate alla vendita, attività finanziarie per la gestione accentrata della tesoreria, perdita ripianata nell'esercizio:** nessuna voce canonica (`concept_unmapped`).
 - **Abbreviato, A.2 + A.3 in un'unica voce:** nessuna voce canonica che li unisca (`concept_unmapped`); il totale A resta.
 
