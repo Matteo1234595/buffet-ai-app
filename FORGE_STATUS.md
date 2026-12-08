@@ -13,7 +13,7 @@
 | M0 Fondamenta documentali | ✅ approvata 2026-12-05 | 100% | Pacchetto documentale approvato |
 | M1 Platform Skeleton | ✅ chiusa 2026-12-05 (perimetro locale) | 8/8 exit criteria = **100%** | ROADMAP §2 M1. Le verifiche di produzione (IdP reale, cloud, WORM) sono fuori perimetro e restano aperte |
 | M2 Financial Engine Core | 🟡 in corso | 7/7 deliverable, 3/5 exit criteria = **10/12 = 83%** | Vedi §2 |
-| M2b Financial Intelligence | 🟡 avviata 2026-12-08 | M2b.0 specifica v1.1: review indipendente "approvabile con correzioni", i 30 rilievi sono recepiti dall'autore; manca la verifica delle correzioni da parte di un agente distinto | `docs/RULES_rs-1.0.0.md`; nessun codice prima della verifica |
+| M2b Financial Intelligence | 🟡 avviata 2026-12-08 | M2b.0 specifica v1.1: review indipendente "approvabile con correzioni", la verifica di un agente distinto chiude R-01…R-30 salvo R-02 parziale e apre 3 rilievi medi (V-01…V-03) che bloccano M2b.1; revisione v1.2 in corso | `docs/RULES_rs-1.0.0.md`; nessun codice prima della verifica |
 | M3 Ingestione XBRL/Excel | ✅ chiusa 2026-12-08 (perimetro di sviluppo locale) | 10/10 exit criteria = **100%** | M3_PROPOSAL §9.2: tutti i criteri, compresi E2E-01b in CI e la security review di chiusura (`M3-closing` e `M3-closing-fixes`). Restano bloccanti per i dati reali D-M3-3, TD-04, TD-09, TD-11, TD-12, TD-13 e la CSP |
 | M4 Ingestione PDF con AI | ⏳ | 0% | Dipende da D-04 |
 | M5 / M5b Forecasting, Valuation | ⏳ | 0% | Non avviate |
@@ -56,7 +56,7 @@ Fuori dagli exit criteria ma necessario per l'uso: dal 2026-12-07 (M3.1) il moto
 | ruff, format, mypy strict, import-linter, bandit, pip-audit, secret scan | verdi |
 | Frontend: type check, build, npm audit | verdi |
 | E2E Playwright | verdi in CI (job `e2e`) |
-| CI GitHub (ultimo commit di codice verificato) | `c687119` (M3.3, XBRL): backend, frontend, e2e verdi |
+| CI GitHub (ultimo commit di codice verificato) | `9daeaf2` (chiusura M3, design v2): backend, frontend, e2e verdi, con worker ed E2E-01b |
 
 I test automatici riducono il rischio ma non dimostrano che il software sia sicuro o conforme in senso assoluto.
 
@@ -121,7 +121,7 @@ Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12
 
 ## 10. Prossime attività
 
-1. M2b.0: verifica da parte di un agente distinto che la specifica v1.1 di `RULES_rs-1.0.0.md` risolva R-01…R-30.
+1. M2b.0: revisione v1.2 di `RULES_rs-1.0.0.md` per V-01…V-03 (e i bassi V-04…V-11), poi verifica mirata da parte di un agente distinto.
 2. M2b.1…M2b.5 (`docs/M2B_PROPOSAL.md`): pacchetto `forge.finance.intelligence`, golden GI-01…08 indipendenti, migrazione `0010`.
 3. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5) quando l'IdP sarà scelto, con review indipendente.
 

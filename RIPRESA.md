@@ -169,8 +169,10 @@
    - Review indipendente (`M2b0-rules-spec-review`): "approvabile con correzioni", con R-01 e R-02 alti e R-03…R-12 medi. Gli esempi numerici sono tutti riprodotti.
    - Specifica v1.1: l'autore ha recepito R-01…R-30 (tabella §19). AR-20, AR-21 e AR-22 restano aperte per scelta dichiarata.
    - La migrazione M2b diventa `0010`, perché `0009` è il lease dei job.
-   - Nessun codice M2b prima della verifica delle correzioni da parte di un agente distinto.
+   - Verifica di un agente distinto (`M2b0-rules-spec-recheck`): R-01…R-30 risolti salvo R-02 parziale; tutti i messaggi ricostruiti carattere per carattere; esempi numerici esatti. Ci sono 3 rilievi medi (V-01 ordine delle motivazioni su più esercizi, V-02 `ref` di TREND e CMP, V-03 attribuzione dei risultati TREND e CMP) e 8 bassi. Verdetto: **M2b.1 non può ancora iniziare**.
+   - Revisione v1.2 affidata all'autore; seguirà una verifica mirata.
 6. Gate: `make check` verde (886 superati, 3 xfail, copertura 98%); DB di sviluppo ri-inizializzato con `0009`.
+7. CI GitHub su `9daeaf2`: backend, frontend ed e2e verdi. La prima esecuzione su `de3428d` era fallita per un selettore ambiguo di E2E-01b e per `tail -100`; entrambi sono corretti. Gli E2E sono stati verificati anche in locale con il Chromium già installato, senza scaricare browser.
 
 ## Decisioni pendenti
 - **D-M3-5, doppio controllo sulla conferma** (review M3 chiusura F-07):
