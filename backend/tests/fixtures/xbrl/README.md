@@ -1,0 +1,186 @@
+# Fixture XBRL sintetici (tassonomia PCI 2018-11-04)
+
+Istanze XBRL 2.1 usate per verificare il parser XBRL di Forge OS (M3.3) e il mapping
+concetto PCI → codice canonico di `backend/src/forge/finance/engine/chart.py`.
+
+## Natura dei dati
+- **Dati interamente sintetici.** Nessun bilancio reale, nessuna azienda identificabile:
+  denominazioni e identificativi iniziano con `FORGE-TEST-`, lo schema dell'identificativo è
+  `http://www.infocamere.it`.
+- **Scritti in modo indipendente dal parser.** L'autore non ha letto il codice di
+  `backend/src/forge/ingestion/` né le tabelle di mapping del parser. Struttura e corrispondenze
+  sono state ricavate dagli alberi di presentazione e calcolo della tassonomia e dalle etichette e
+  dai riferimenti al Codice civile del piano canonico (`chart.py`).
+- **Tassonomia:** PCI (principi contabili italiani) versione **2018-11-04**, namespace
+  `http://www.infocamere.it/itnn/fr/itcc/ci/2018-11-04`, punti di ingresso
+  `itcc-ci-ese-2018-11-04.xsd` (ordinario), `itcc-ci-abb-2018-11-04.xsd` (abbreviato),
+  `itcc-ci-micr-2018-11-04.xsd` (micro), referenziati con un solo `link:schemaRef`.
+- **Nulla è copiato dalla tassonomia.** Il repository non contiene file xsd, linkbase o etichette
+  della tassonomia: dalle istanze compaiono solo i *nomi locali* dei concetti, usati come nomi di
+  elemento. Le istanze non sono validabili offline senza la tassonomia scaricata a parte.
+
+## Casi
+| File | Schema | Periodo | Cosa verifica |
+|---|---|---|---|
+| `ordinario-full` | ordinario | 2025-01-01 / 2025-12-31 | manifatturiera, dettaglio completo: crediti e debiti entro/oltre, proventi e oneri finanziari, imposte, perdite portate a nuovo, B.11 e C.17-bis negativi, dettagli "di cui" da non elencare, dato anagrafico monetario (capitale sociale) senza codice |
+| `abbreviato` | abbreviato | 2025 | schema abbreviato: crediti e debiti entro/oltre complessivi, imposte anticipate separate, voci aggregate 2)+3), c)+d)+e), a)+b)+c) |
+| `micro` | micro | 2025 | schema micro, aggregato 2)+3) riportato senza componenti |
+| `short-year` | abbreviato | 2025-04-15 / 2025-12-31 | primo esercizio breve in perdita, crediti verso soci |
+| `comparative` | ordinario | 2025 e 2024 | esercizio corrente e precedente (durata che termina il giorno prima dell'inizio corrente e istante a quella data) |
+| `missing-lines` | ordinario | 2025 | molte voci e sezioni intere assenti (non riportate, non zero) |
+| `decimals-and-nil` | ordinario | 2025 | `decimals` 0/2/INF, centesimi, un fatto `xsi:nil="true"`, segni espliciti (`-` e un `+`), fatto a zero riportato |
+
+Ogni caso ha `<caso>.xbrl` e `<caso>.expected.json` con `schema`, `period_start`, `period_end`,
+`values` (codice canonico → importo a 2 decimali), `comparative` e `notes` (scelte non ovvie,
+indicizzate per concetto). Regole: si elencano solo i fatti monetari riportati; i dettagli più fini
+del piano (es. singole riserve, controparti dei proventi finanziari, entro/oltre dei crediti
+immobilizzati) non sono elencati; i totali con figli nel piano sono elencati col valore riportato;
+le voci assenti o nil restano assenti; i concetti senza equivalente canonico sono spiegati in `notes`.
+
+Convenzioni delle istanze: radice `xbrli:xbrl`; un contesto di durata per esercizio e un contesto
+istantaneo per data di chiusura; nessun segment o scenario; unità `iso4217:EUR`; voci dello stato
+patrimoniale su contesti istantanei, voci del conto economico su contesti di durata; alcuni fatti
+non monetari dei dati anagrafici. Totali e sottototali quadrano, Attivo = Passivo e l'utile del
+conto economico coincide con quello dello stato patrimoniale.
+
+## Nomi dei concetti usati (nomi locali, 138)
+```
+AttivitaFinanziarieNonCostituisconoImmobilizzazioniAltriTitoli
+AttivoRateiRisconti
+CostiProduzioneAccantonamentiRischi
+CostiProduzioneAmmortamentiSvalutazioniAmmortamentoImmobilizzazioniImmateriali
+CostiProduzioneAmmortamentiSvalutazioniAmmortamentoImmobilizzazioniImmaterialiMaterialiAltreSvalutazioniImmobilizzazioni
+CostiProduzioneAmmortamentiSvalutazioniAmmortamentoImmobilizzazioniMateriali
+CostiProduzioneAmmortamentiSvalutazioniSvalutazioniCreditiCompresiAttivoCircolanteDisponibilitaLiquide
+CostiProduzioneAmmortamentiSvalutazioniTotaleAmmortamentiSvalutazioni
+CostiProduzioneGodimentoBeniTerzi
+CostiProduzioneMateriePrimeSussidiarieConsumoMerci
+CostiProduzioneOneriDiversiGestione
+CostiProduzionePersonaleAltriCosti
+CostiProduzionePersonaleOneriSociali
+CostiProduzionePersonaleSalariStipendi
+CostiProduzionePersonaleTotaleCostiPersonale
+CostiProduzionePersonaleTrattamentoFineRapporto
+CostiProduzionePersonaleTrattamentoFineRapportoTrattamentoQuiescenzaAltriCostiPersonale
+CostiProduzioneServizi
+CostiProduzioneVariazioniRimanenzeMateriePrimeSussidiarieConsumoMerci
+CreditiCreditiTributariEsigibiliEntroEsercizioSuccessivo
+CreditiCreditiTributariEsigibiliOltreEsercizioSuccessivo
+CreditiCreditiTributariTotaleCreditiTributari
+CreditiEsigibiliEntroEsercizioSuccessivo
+CreditiEsigibiliOltreEsercizioSuccessivo
+CreditiImposteAnticipateTotaleImposteAnticipate
+CreditiVersoAltriEsigibiliEntroEsercizioSuccessivo
+CreditiVersoAltriEsigibiliOltreEsercizioSuccessivo
+CreditiVersoAltriTotaleCreditiVersoAltri
+CreditiVersoClientiEsigibiliEntroEsercizioSuccessivo
+CreditiVersoClientiEsigibiliOltreEsercizioSuccessivo
+CreditiVersoClientiTotaleCreditiVersoClienti
+CreditiVersoControllantiEsigibiliEntroEsercizioSuccessivo
+CreditiVersoControllantiTotaleCreditiVersoControllanti
+CreditiVersoImpreseControllateEsigibiliEntroEsercizioSuccessivo
+CreditiVersoImpreseControllateTotaleCreditiVersoImpreseControllate
+DatiAnagraficiCapitaleSociale
+DatiAnagraficiCodiceFiscale
+DatiAnagraficiDenominazione
+DatiAnagraficiFormaGiuridica
+DatiAnagraficiSede
+DebitiAccontiEsigibiliEntroEsercizioSuccessivo
+DebitiAccontiTotaleAcconti
+DebitiAltriDebitiEsigibiliEntroEsercizioSuccessivo
+DebitiAltriDebitiEsigibiliOltreEsercizioSuccessivo
+DebitiAltriDebitiTotaleAltriDebiti
+DebitiDebitiTributariEsigibiliEntroEsercizioSuccessivo
+DebitiDebitiTributariTotaleDebitiTributari
+DebitiDebitiVersoBancheEsigibiliEntroEsercizioSuccessivo
+DebitiDebitiVersoBancheEsigibiliOltreEsercizioSuccessivo
+DebitiDebitiVersoBancheTotaleDebitiVersoBanche
+DebitiDebitiVersoFornitoriEsigibiliEntroEsercizioSuccessivo
+DebitiDebitiVersoFornitoriTotaleDebitiVersoFornitori
+DebitiDebitiVersoIstitutiPrevidenzaSicurezzaSocialeEsigibiliEntroEsercizioSuccessivo
+DebitiDebitiVersoIstitutiPrevidenzaSicurezzaSocialeTotaleDebitiVersoIstitutiPrevidenzaSicurezzaSociale
+DebitiDebitiVersoSociFinanziamentiEsigibiliOltreEsercizioSuccessivo
+DebitiDebitiVersoSociFinanziamentiTotaleDebitiVersoSociFinanziamenti
+DebitiEsigibiliEntroEsercizioSuccessivo
+DebitiEsigibiliOltreEsercizioSuccessivo
+DifferenzaValoreCostiProduzione
+DisponibilitaLiquideAssegni
+DisponibilitaLiquideDanaroValoriCassa
+DisponibilitaLiquideDepositiBancariPostali
+FondiRischiOneriAltri
+FondiRischiOneriImposteAncheDifferite
+ImmobilizzazioniFinanziarieAltriTitoli
+ImmobilizzazioniFinanziarieCreditiTotaleCrediti
+ImmobilizzazioniFinanziarieCreditiVersoAltriEsigibiliEntroEsercizioSuccessivo
+ImmobilizzazioniFinanziarieCreditiVersoAltriEsigibiliOltreEsercizioSuccessivo
+ImmobilizzazioniFinanziarieCreditiVersoAltriTotaleCreditiVersoAltri
+ImmobilizzazioniFinanziariePartecipazioniAltreImprese
+ImmobilizzazioniFinanziariePartecipazioniImpreseCollegate
+ImmobilizzazioniFinanziariePartecipazioniImpreseControllate
+ImmobilizzazioniFinanziariePartecipazioniTotalePartecipazioni
+ImmobilizzazioniImmaterialiAltre
+ImmobilizzazioniImmaterialiAvviamento
+ImmobilizzazioniImmaterialiConcessioniLicenzeMarchiDirittiSimili
+ImmobilizzazioniImmaterialiCostiImpiantoAmpliamento
+ImmobilizzazioniImmaterialiDirittiBrevettoIndustrialeDirittiUtilizzazioneOpereIngegno
+ImmobilizzazioniMaterialiAltriBeni
+ImmobilizzazioniMaterialiAttrezzatureIndustrialiCommerciali
+ImmobilizzazioniMaterialiImmobilizzazioniCorsoAcconti
+ImmobilizzazioniMaterialiImpiantiMacchinario
+ImmobilizzazioniMaterialiTerreniFabbricati
+ImposteRedditoEsercizioCorrentiDifferiteAnticipateImposteCorrenti
+ImposteRedditoEsercizioCorrentiDifferiteAnticipateImposteDifferiteAnticipate
+ImposteRedditoEsercizioCorrentiDifferiteAnticipateTotaleImposteRedditoEsercizioCorrentiDifferiteAnticipate
+PassivoRateiRisconti
+PatrimonioNettoAltreRiserveDistintamenteIndicateRiservaStraordinaria
+PatrimonioNettoAltreRiserveDistintamenteIndicateTotaleAltreRiserve
+PatrimonioNettoAltreRiserveDistintamenteIndicateVersamentiContoCapitale
+PatrimonioNettoCapitale
+PatrimonioNettoRiservaLegale
+PatrimonioNettoRiservaNegativaAzioniPropriePortafoglio
+PatrimonioNettoUtilePerditaEsercizio
+PatrimonioNettoUtiliPerditePortatiNuovo
+ProventiOneriFinanziariAltriProventiFinanziariProventiDiversiPrecedentiAltri
+ProventiOneriFinanziariAltriProventiFinanziariProventiDiversiPrecedentiTotaleProventiDiversiPrecedenti
+ProventiOneriFinanziariAltriProventiFinanziariTotaleAltriProventiFinanziari
+ProventiOneriFinanziariInteressiAltriOneriFinanziariAltri
+ProventiOneriFinanziariInteressiAltriOneriFinanziariTotaleInteressiAltriOneriFinanziari
+ProventiOneriFinanziariProventiPartecipazioniImpreseCollegate
+ProventiOneriFinanziariProventiPartecipazioniTotaleProventiPartecipazioni
+ProventiOneriFinanziariUtiliPerditeCambi
+RettificheValoreAttivitaPassivitaFinanziarieSvalutazioniPartecipazioni
+RettificheValoreAttivitaPassivitaFinanziarieSvalutazioniTotaleSvalutazioni
+RimanenzeMateriePrimeSussidiarieConsumo
+RimanenzeProdottiCorsoLavorazioneSemilavorati
+RimanenzeProdottiFinitiMerci
+RisultatoPrimaImposte
+TotaleAttivitaFinanziarieNonCostituisconoImmobilizzazioni
+TotaleAttivo
+TotaleAttivoCircolante
+TotaleCostiProduzione
+TotaleCrediti
+TotaleCreditiVersoSociVersamentiAncoraDovuti
+TotaleDebiti
+TotaleDisponibilitaLiquide
+TotaleFondiRischiOneri
+TotaleImmobilizzazioni
+TotaleImmobilizzazioniFinanziarie
+TotaleImmobilizzazioniImmateriali
+TotaleImmobilizzazioniMateriali
+TotalePassivo
+TotalePatrimonioNetto
+TotaleProventiOneriFinanziari
+TotaleRettificheValoreAttivitaPassivitaFinanziarie
+TotaleRimanenze
+TotaleValoreProduzione
+TrattamentoFineRapportoLavoroSubordinato
+UtilePerditaEsercizio
+ValoreProduzioneAltriRicaviProventiAltri
+ValoreProduzioneAltriRicaviProventiContributiContoEsercizio
+ValoreProduzioneAltriRicaviProventiTotaleAltriRicaviProventi
+ValoreProduzioneIncrementiImmobilizzazioniLavoriInterni
+ValoreProduzioneRicaviVenditePrestazioni
+ValoreProduzioneVariazioniLavoriCorsoOrdinazione
+ValoreProduzioneVariazioniRimanenzeProdottiCorsoLavorazioneSemilavoratiFiniti
+ValoreProduzioneVariazioniRimanenzeProdottiCorsoLavorazioneSemilavoratiFinitiLavoriCorsoOrdinazione
+```

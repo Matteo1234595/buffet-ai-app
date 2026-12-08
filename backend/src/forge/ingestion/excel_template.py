@@ -26,16 +26,16 @@ from __future__ import annotations
 
 import io
 import re
-import time
 import unicodedata
 import zipfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from xml.sax.saxutils import escape  # nosec B406 - escapes text we write, parses nothing
 
 from forge.finance.engine.chart import NODES, Schema
 from forge.finance.persistence.snapshots import period_too_long
+from forge.ingestion.parsed import Deadline, Issue, ParsedStatement
 from forge.ingestion.safe_xml import Element
 from forge.ingestion.xlsx import WORKBOOK_MAIN, XlsxPackage, XlsxRejectedError
 
@@ -81,46 +81,10 @@ _NO = {"no", "false", "0", "falso"}
 
 
 @dataclass(frozen=True)
-class Issue:
-    code: str
-    severity: str  # "error" | "warning"
-    location: str  # "Bilancio!C12", never a value
-
-    def as_dict(self) -> dict[str, str]:
-        return {"code": self.code, "severity": self.severity, "location": self.location}
-
-
-@dataclass
-class ParsedStatement:
-    period_start: date | None = None
-    period_end: date | None = None
-    schema: Schema | None = None
-    complete: bool | None = None
-    values: dict[str, Decimal] = field(default_factory=dict)
-    comparative: dict[str, Decimal] = field(default_factory=dict)
-    cells: dict[tuple[str, str], str] = field(default_factory=dict)  # (column, code) → ref
-    labels: dict[str, str] = field(default_factory=dict)
-    issues: list[Issue] = field(default_factory=list)
-
-    @property
-    def has_errors(self) -> bool:
-        return any(i.severity == "error" for i in self.issues)
-
-
-@dataclass(frozen=True)
 class _Cell:
     kind: str  # "number" | "text" | "bool" | "error" | "empty"
     text: str
     formula: bool
-
-
-class _Deadline:
-    def __init__(self, seconds: float) -> None:
-        self._end = time.monotonic() + seconds
-
-    def check(self) -> None:
-        if time.monotonic() > self._end:
-            raise XlsxRejectedError("parse_timeout")
 
 
 def _shared_strings(package: XlsxPackage) -> list[str]:
@@ -154,7 +118,7 @@ def _sheet_part(package: XlsxPackage) -> tuple[str, bool]:
 
 
 def _cells(
-    package: XlsxPackage, part: str, strings: list[str], deadline: _Deadline
+    package: XlsxPackage, part: str, strings: list[str], deadline: Deadline
 ) -> dict[str, _Cell]:
     root = package.xml(part)
     data = root.find(f"{MAIN_NS}sheetData")
@@ -298,13 +262,13 @@ def _line(cells: dict[str, _Cell], row: int, out: ParsedStatement) -> None:
         value = None if cell is None else _amount(cell, f"{col}{row}", issues)
         if value is not None:
             target[code] = value
-            out.cells[(column, code)] = f"{col}{row}"
+            out.sources[(column, code)] = {"sheet": SHEET_NAME, "cell": f"{col}{row}"}
 
 
 def read_statement(data: bytes, *, seconds: float = PARSE_SECONDS) -> ParsedStatement:
     """Read a template workbook. Container problems raise ``XlsxRejectedError``; content
     problems are returned as issues with their cell."""
-    deadline = _Deadline(seconds)
+    deadline = Deadline(seconds)
     package = XlsxPackage.open(data)
     part, date1904 = _sheet_part(package)
     strings = _shared_strings(package)

@@ -31,7 +31,7 @@ Il file intero, al caricamento (errore immediato, nulla viene salvato):
 - contiene parti che il modello non prevede (`unsupported_part`), per esempio grafici o tabelle pivot. Sono ammessi fogli, stili, tema, commenti, tabelle, immagini PNG, JPEG e GIF, proprietà del documento, etichette di riservatezza e impostazioni di stampa;
 - presenta strutture anomale: troppe parti, rapporto di compressione sospetto, nomi di percorso non validi, metadati troppo grandi, DTD o entità XML.
 
-Se troppi file sono in verifica nello stesso momento, il caricamento risponde 503 (`busy`) e va ripetuto.
+Se troppi file sono in verifica nello stesso momento, il caricamento risponde 503 (`busy`) e va ripetuto. Se l'organizzazione ha già 20 documenti in attesa di estrazione (Excel o XBRL), risponde 429 (`too_many_pending`).
 
 Il contenuto, durante l'estrazione (il documento passa a `rejected` e il report indica la cella):
 

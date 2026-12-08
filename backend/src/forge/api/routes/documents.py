@@ -1,9 +1,10 @@
-"""Document upload and extraction results (M3.2).
+"""Document upload and extraction results (M3.2, XBRL since M3.3).
 
-Upload: ``POST /api/v1/entities/{id}/documents`` with the raw .xlsx as body
-(``Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet``)
-and the display name in ``X-Forge-Filename`` (percent-encoded UTF-8). No multipart, so
-no extra dependency. Access is checked before the body is read; the container is
+Upload: ``POST /api/v1/entities/{id}/documents`` with the raw file as body and the
+display name in ``X-Forge-Filename`` (percent-encoded UTF-8). The ``Content-Type`` picks
+the kind: the .xlsx media type for the Forge Excel template; ``application/xml``,
+``text/xml`` or ``application/xbrl+xml`` for an XBRL instance (.xbrl or .xml). No
+multipart, so no extra dependency. Access is checked before the body is read; the container is
 checked before any database transaction and before anything is stored, with at most
 ``UPLOAD_CHECK_SLOTS`` checks at a time per process (review M3.2 F-01); extraction runs
 in the worker (202).
@@ -34,8 +35,9 @@ from forge.api.schemas import (
 )
 from forge.finance.persistence.codec import amount_text
 from forge.ingestion import documents
+from forge.ingestion.parsed import DocumentRejectedError
 from forge.ingestion.storage import DocumentStore
-from forge.ingestion.xlsx import MAX_UPLOAD_BYTES, XlsxRejectedError
+from forge.ingestion.xlsx import MAX_UPLOAD_BYTES
 from forge.platform.audit.service import record_event
 from forge.platform.authz.context import TenantContext
 from forge.platform.db import tenant_transaction
@@ -52,13 +54,13 @@ class UploadBusyError(RuntimeError):
     """No container check slot became free in time."""
 
 
-def _check(data: bytes) -> documents.CheckedUpload:
+def _check(data: bytes, kind: str) -> documents.CheckedUpload:
     """The CPU-bound container check, bounded so concurrent uploads cannot exhaust
     memory or the threadpool; it holds no database connection."""
     if not _check_slots.acquire(timeout=UPLOAD_CHECK_WAIT_SECONDS):
         raise UploadBusyError
     try:
-        return documents.check_upload(data)
+        return documents.check_upload(data, kind)
     finally:
         _check_slots.release()
 
@@ -108,6 +110,7 @@ def _register(
     with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
         if entities.access_level(conn, ctx, entity_id) != "write":
             return None
+        documents.check_pending(conn)
         document = documents.create_document(
             conn, ctx, entity_id=entity_id, original_name=name, upload=upload, store=store
         )
@@ -129,19 +132,31 @@ def _register(
     return document
 
 
-def _precheck(request: Request) -> str | JSONResponse:
-    """The normalised display name, or the problem response for the request headers."""
+def _precheck(request: Request) -> tuple[str, str] | JSONResponse:
+    """The document kind and normalised display name, or the problem response for the
+    request headers."""
     media_type = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
-    if media_type != documents.XLSX_MEDIA_TYPE:
-        return problem(415, "Sono accettati solo file .xlsx del modello Forge")
+    kind = documents.kind_for(media_type)
+    if kind is None:
+        return problem(
+            415, "Sono accettati solo file .xlsx del modello Forge o istanze XBRL (.xbrl, .xml)"
+        )
+    extensions = documents.EXTENSIONS[kind]
     try:
-        return documents.normalize_filename(unquote(request.headers.get("x-forge-filename", "")))
+        name = documents.normalize_filename(
+            unquote(request.headers.get("x-forge-filename", "")), extensions
+        )
     except ValueError:
-        return problem(422, "Nome del file mancante o senza estensione .xlsx", code="bad_filename")
+        return problem(
+            422,
+            f"Nome del file mancante o senza estensione {' o '.join(extensions)}",
+            code="bad_filename",
+        )
+    return kind, name
 
 
 async def _checked_upload(
-    request: Request, ctx: TenantContext, entity_id: UUID
+    request: Request, ctx: TenantContext, entity_id: UUID, kind: str
 ) -> documents.CheckedUpload | JSONResponse:
     """The body with its container checked, or the problem response."""
     data = await _read_body(request)
@@ -150,12 +165,12 @@ async def _checked_upload(
     if not data:
         return problem(422, "File vuoto", code="empty_file")
     try:
-        return await run_in_threadpool(_check, data)
+        return await run_in_threadpool(_check, data, kind)
     except UploadBusyError:
         return problem(503, "Troppi caricamenti in corso: riprovare tra poco", code="busy")
-    except XlsxRejectedError as exc:
+    except DocumentRejectedError as exc:
         documents.log_refusal(
-            exc.code, tenant_id=ctx.tenant_id, entity_id=entity_id, user_id=ctx.user_id
+            exc.code, kind, tenant_id=ctx.tenant_id, entity_id=entity_id, user_id=ctx.user_id
         )
         # The code names the reason (e.g. active_content, compression_ratio), never content.
         return problem(422, "File non accettato", code=exc.code)
@@ -174,15 +189,23 @@ async def upload_document(
         raise HTTPException(status_code=404)
     if level != "write":
         await run_in_threadpool(deny, engine, ctx, "entity.write", str(entity_id))
-    name = _precheck(request)
-    if isinstance(name, JSONResponse):
-        return name
-    upload = await _checked_upload(request, ctx, entity_id)
+    checked = _precheck(request)
+    if isinstance(checked, JSONResponse):
+        return checked
+    kind, name = checked
+    upload = await _checked_upload(request, ctx, entity_id, kind)
     if isinstance(upload, JSONResponse):
         return upload
-    document = await run_in_threadpool(
-        partial(_register, engine, ctx, entity_id, name=name, upload=upload, store=store)
-    )
+    try:
+        document = await run_in_threadpool(
+            partial(_register, engine, ctx, entity_id, name=name, upload=upload, store=store)
+        )
+    except documents.TooManyPendingError:
+        return problem(
+            429,
+            "Troppi documenti in attesa di elaborazione: riprovare più tardi",
+            code="too_many_pending",
+        )
     if document is None:
         await run_in_threadpool(deny, engine, ctx, "entity.write", str(entity_id))
         raise HTTPException(status_code=403)  # pragma: no cover - deny raises

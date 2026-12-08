@@ -6,8 +6,8 @@
 
 | Campo | Valore |
 |---|---|
-| Data ultimo aggiornamento | 2026-12-07 |
-| Milestone corrente | **M3 — Ingestione XBRL/Excel** (approvata 2026-12-07, D-M3-1…D-M3-3; incrementi **M3.1 e M3.2 completati**, prossimo M3.3). **M2** resta aperta in parallelo (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale collaudato |
+| Data ultimo aggiornamento | 2026-12-08 |
+| Milestone corrente | **M3 — Ingestione XBRL/Excel** (approvata 2026-12-07, D-M3-1…D-M3-3; incrementi **M3.1, M3.2 e M3.3 completati**, prossimo M3.4). **M2** resta aperta in parallelo (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale collaudato |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
 | Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `frontend/` (Next.js), `scripts/`, CI GitHub Actions |
 | Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
@@ -123,13 +123,26 @@
 4. Security review indipendente: `docs/security-reviews/M3.2-upload-excel-2026-12-07.md`, esito "approvabile con correzioni" con 9 rilievi (F-01 e F-02 medi: costo del controllo all'upload ed eccezioni dei parser non gestite). Tutti corretti con test di regressione; i residui sono TD-11, TD-12 e TD-04 esteso.
 5. Test: 762 superati, 3 `xfail` stretti; isolamento 34; copertura 97% globale. `make check` verde; DB di sviluppo ri-inizializzato (TD-01) e portato alla `0007`. CI GitHub su `c7b223f`: backend, frontend ed e2e verdi.
 
+## Sessione 2026-12-07/08 — M3.3 (XBRL)
+1. Avvio da parte del fondatore ("Start M3.3"). Verifica di D-M3-2: il Registro Imprese richiede ancora la tassonomia PCI 2018-11-04 (istanza XBRL, non iXBRL). Il pacchetto ufficiale (SHA-256 in `docs/XBRL_PCI.md`) è stato scaricato solo in una cartella temporanea, fuori dal repo. **Nessuna licenza trovata**. Il fondatore ha scelto "Download and verify", poi "Mapping table only": nel repo c'è solo la tabella derivata.
+2. Implementazione, senza nuove dipendenze:
+   - `forge.ingestion.xbrl` (parser) e `pci_2018_11_04` (179 concetti mappati, 70 dettagli, 4 senza equivalente);
+   - tipi comuni in `forge.ingestion.parsed`;
+   - upload con `Content-Type` XML ed estensione `.xbrl`/`.xml`, `safe_xml.scan` all'upload;
+   - `source_ref = {concept, context}`, snapshot con `source_kind = xbrl`;
+   - nessuna migrazione.
+3. Fixture: 7 istanze sintetiche scritte da un agente che non ha letto il parser né la tabella. 7/7 al 100% dei valori, anche attraverso upload e job. Spuntati i criteri di uscita XBRL ed Excel (2/10).
+4. Security review indipendente: `docs/security-reviews/M3.3-xbrl-2026-12-07.md`, esito "approvabile con correzioni", 9 rilievi (F-01 memoria del job, F-02 un periodo successivo spostava l'esercizio). F-01…F-08 sono stati corretti con test di regressione, compresi F-03…F-05 rinviabili. I residui sono in TD-04 (deduplicazione, equità della coda) e TD-07 C-05 (5-ter senza ripartizione).
+5. Test: 843 superati, 3 `xfail` stretti; copertura 97% globale, 99% su `xbrl`. `make check` verde; DB di sviluppo ri-inizializzato (TD-01).
+
 ## Decisioni pendenti
+- **Licenza della tassonomia XBRL PCI** (azione del fondatore): chiedere a XBRL Italia una conferma scritta delle condizioni d'uso prima di qualunque uso commerciale.
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
 - **D-08 / ADR-015 (IdP)**: approvare account di prova, piano Zitadel (~100 $/mese stimati, prezzo da verificare), DPA, presa d'atto della licenza AGPL, scheda dell'immagine Keycloak. Nessuna attivazione senza approvazione.
 - **Revisione professionale delle definizioni** (FORMULAS_fs-1.1.0 §13, review R-10, piano dei conti C-01…C-03): incarico a un dottore commercialista o revisore legale. È un exit criterion di M2 e richiede spesa.
 
 ## Prossimi passi
-1. **M3.3** (`docs/M3_PROPOSAL.md` §9.1): parser XBRL e mappatura della tassonomia PCI sul piano canonico. D-M3-2: scaricare la tassonomia solo dopo averne verificato la licenza. Gli XML passano da `safe_xml`; l'upload riusa la catena di M3.2 con `kind = xbrl`. PR sensibile: review indipendente §10.
+1. **M3.4** (`docs/M3_PROPOSAL.md` §9.1), da avviare con l'approvazione del fondatore: revisione e correzione delle voci estratte, compresa la ripartizione entro/oltre di C.II.5-ter (TD-07 C-05); conferma che crea lo snapshot; report anomalie; interfaccia; nessuna analisi su documenti non confermati (409). Review indipendente §10.
 2. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
 3. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5, TD-08) dopo la scelta dell'IdP, con review indipendente; rimozione di `app_user.idp_subject`.
 4. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.
@@ -161,4 +174,7 @@
 | 2026-12-07 | Ripresa sessione: commit e push sul branch di lavoro | autorizzati | Messaggio del fondatore; mandato del 2026-12-05 confermato con gli stessi limiti |
 | 2026-12-07 | Proposta M3 (`docs/M3_PROPOSAL.md`): D-M3-1 avvio senza chiusura formale di M2, D-M3-2 download della tassonomia XBRL PCI, D-M3-3 politica antimalware provvisoria, D-M3-4 presa d'atto | approvate | Risposta "Approve, start M3.1"; M2 resta aperta fino all'avvio della revisione professionale |
 | 2026-12-07 | Avvio M3.2 (upload, storage locale, job, modello Excel) | approvato | Risposta "Start M3.2"; nessuna nuova dipendenza; review indipendente eseguita |
+| 2026-12-07 | Avvio M3.3 (parser XBRL, mappatura PCI, istanze sintetiche) | approvato | Risposta "Start M3.3" |
+| 2026-12-07 | D-M3-2, verifica: download della tassonomia PCI 2018-11-04 in una cartella temporanea, fuori dal repo | approvato | Risposta "Download and verify (Recommended)" |
+| 2026-12-07 | D-M3-2, licenza non trovata: nel repo solo la tabella derivata concetto → codice canonico, con fonte, versione e SHA-256; conferma scritta di XBRL Italia a carico del fondatore prima dell'uso commerciale | approvato | Risposta "Mapping table only (Recommended)" |
 | 2026-12-07 | Identità (issuer, subject) e mappatura dei claim (ADR-015 §6.2–6.3) | presa in autonomia | Primo dei prossimi passi; nessuna spesa né servizio esterno; review indipendente eseguita |

@@ -4,6 +4,18 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 
 ## [Non rilasciato] — M3 Ingestione XBRL/Excel (in corso)
 
+### Aggiunto (M3.3, 2026-12-08)
+- Ingestione XBRL dei bilanci d'esercizio con tassonomia PCI 2018-11-04 (`docs/XBRL_PCI.md`): stesso endpoint di upload con `Content-Type` XML e estensione `.xbrl`/`.xml`; schema dall'entry point (ordinario, abbreviato, micro), esercizio e comparativo dai contesti, importi esatti in euro; consolidato, iXBRL e altre tassonomie rifiutati. Voci estratte con `source_ref = {concept, context}`, `method = xbrl`, snapshot con `source_kind = xbrl`.
+- `forge.ingestion.pci_2018_11_04`: tabella derivata concetto → codice canonico (179 mappati, 70 dettagli, 4 senza equivalente) con fonte, versione e SHA-256 del pacchetto. Nessun file, etichetta o linkbase della tassonomia nel repository (D-M3-2, "solo tabella di mapping"); licenza non trovata, conferma di XBRL Italia da chiedere prima dell'uso commerciale.
+- `forge.ingestion.parsed`: tipi comuni ai parser; `safe_xml.scan` per la verifica in streaming senza albero.
+- 7 istanze XBRL sintetiche scritte da un agente indipendente dal parser (`backend/tests/fixtures/xbrl`), lette con il 100% dei valori attesi, anche attraverso upload e job. Spuntati in M3_PROPOSAL §9.2 i criteri XBRL ed Excel.
+
+### Sicurezza (M3.3, review indipendente `docs/security-reviews/M3.3-xbrl-2026-12-07.md`)
+- Limiti di attributi (64 per elemento) e dichiarazioni di namespace (1.000) in `safe_xml`, scadenza controllata dentro il parser, limite XBRL di 5 MiB e 150.000 elementi (F-01).
+- Un periodo diverso dall'esercizio e dal comparativo è un errore: un fatto in un anno successivo non sposta più l'esercizio (F-02).
+- Regole strutturali: contesti e unità solo figli della radice, id ASCII, unità duplicate, tipo di periodo per sezione, entità unica, fatti annidati, altre versioni della tassonomia, maiuscole, nil con valore (F-03…F-05).
+- Verifica completa all'upload e al più 20 documenti in attesa per tenant (429 `too_many_pending`, entrambi i formati) (F-06). Eventi di sicurezza per tipo di documento (F-07); un errore del motore porta il documento in uno stato finale (F-08).
+
 ### Aggiunto (M3.2, 2026-12-07)
 - Migrazione `0007`: `source_document` (stato con transizioni imposte da trigger, solo `status` modificabile, nessuna cancellazione), `extraction_run` ed `extracted_item` immutabili, chiave esterna da `statement_snapshot.source_document_id`. RLS forzata e chiavi composte su tenant, entity e documento.
 - Upload `POST /api/v1/entities/{id}/documents` del modello Excel Forge (`docs/EXCEL_TEMPLATE.md`), lista e dettaglio dei documenti con voci estratte (foglio e cella), problemi e report di validazione del motore. Audit `document.upload` e `document.extract`.

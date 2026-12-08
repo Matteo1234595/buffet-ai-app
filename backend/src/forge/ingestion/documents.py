@@ -1,6 +1,9 @@
 """Uploaded documents: registration at upload and extraction in a job.
 
-Upload (API, synchronous): the container is checked (``check_upload``) before any
+Two kinds of document: the Forge Excel template (``excel_template``) and XBRL instances
+of the Italian GAAP taxonomy (``xbrl``).
+
+Upload (API, synchronous): the file is checked (``check_upload``) before any
 database transaction is opened and before anything is stored; a refused file leaves
 nothing behind but the refusal and, for refusals that suggest an attack, a security
 event. An accepted file is written to the store, registered as ``uploaded`` and an
@@ -28,9 +31,10 @@ from sqlalchemy import Connection, text
 from forge.finance.engine.analysis import analyze
 from forge.finance.engine.model import AnalysisParameters, Statement
 from forge.finance.persistence import snapshots
-from forge.ingestion import excel_template
+from forge.ingestion import excel_template, xbrl
+from forge.ingestion.parsed import DocumentRejectedError, ParsedStatement
 from forge.ingestion.storage import DocumentStore, StorageIntegrityError, sha256_hex
-from forge.ingestion.xlsx import XlsxPackage, XlsxRejectedError
+from forge.ingestion.xlsx import XlsxPackage
 from forge.platform.audit.service import record_event
 from forge.platform.authz.context import TenantContext
 from forge.platform.ids import uuid7
@@ -39,7 +43,10 @@ from forge.platform.jobs.queue import ClaimedJob, enqueue
 security_log = logging.getLogger("forge.security")
 
 EXTRACT_JOB = "document.extract"
-PARSER_VERSION = "excel-template-1"
+EXCEL = "excel_template"
+XBRL = "xbrl"
+PARSER_VERSIONS = {EXCEL: "excel-template-1", XBRL: xbrl.PARSER_VERSION}
+EXTENSIONS = {EXCEL: (".xlsx",), XBRL: (".xbrl", ".xml")}
 XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 MAX_NAME = 200
 # Refusal codes that suggest a crafted file rather than a mistake (review M3.2 F-04).
@@ -54,17 +61,33 @@ SECURITY_CODES = frozenset(
         "duplicate_entry",
         "encrypted",
         "external_link",
+        "fact_nested",
+        "parse_timeout",
         "part_too_large",
+        "too_many_contexts",
         "too_many_entries",
+        "too_many_facts",
+        "too_many_units",
+        "unit_invalid",
         "unsupported_part",
         "xml_dtd",
+        "xml_limits",
         "xml_malformed",
     }
 )
+# Codes that are ordinary mistakes for a kind (review M3.3 F-07): any file sent as XML,
+# an .xlsx included, is malformed XML without being an attack; inside an .xlsx, it is not.
+ORDINARY_CODES = {EXCEL: frozenset[str](), XBRL: frozenset({"xml_malformed"})}
+MAX_PENDING_DOCUMENTS = 20  # per tenant, uploaded or extracting (review M3.3 F-06)
+
+
+class TooManyPendingError(RuntimeError):
+    """The tenant already has ``MAX_PENDING_DOCUMENTS`` documents waiting for the job."""
 
 
 def log_refusal(
     code: str,
+    kind: str,
     *,
     tenant_id: UUID,
     entity_id: UUID,
@@ -72,7 +95,7 @@ def log_refusal(
     job_id: UUID | None = None,
 ) -> None:
     """Security event for a refused file. Codes and identifiers only, never content."""
-    if code not in SECURITY_CODES:
+    if code not in SECURITY_CODES or code in ORDINARY_CODES.get(kind, frozenset()):
         return
     extra = {
         "event": "security.upload_refused",
@@ -87,17 +110,30 @@ def log_refusal(
     security_log.warning("document refused", extra=extra)
 
 
+def kind_for(media_type: str) -> str | None:
+    """The document kind for a request ``Content-Type`` (without parameters)."""
+    if media_type == XLSX_MEDIA_TYPE:
+        return EXCEL
+    return XBRL if media_type in xbrl.MEDIA_TYPES else None
+
+
 @dataclass(frozen=True)
 class CheckedUpload:
-    """Bytes whose container passed ``XlsxPackage.open``. Build it with ``check_upload``."""
+    """Bytes that passed the upload check of their kind. Build it with ``check_upload``."""
 
     data: bytes
+    kind: str
 
 
-def check_upload(data: bytes) -> CheckedUpload:
-    """Raises ``XlsxRejectedError``. CPU-bound: call it outside any DB transaction."""
-    XlsxPackage.open(data)
-    return CheckedUpload(data)
+def check_upload(data: bytes, kind: str) -> CheckedUpload:
+    """Raises ``DocumentRejectedError``. CPU-bound: call it outside any DB transaction."""
+    if kind == EXCEL:
+        XlsxPackage.open(data)
+    elif kind == XBRL:
+        xbrl.check_upload(data)
+    else:  # pragma: no cover - kinds come from kind_for
+        raise ValueError("unknown document kind")
+    return CheckedUpload(data, kind)
 
 
 @dataclass(frozen=True)
@@ -143,15 +179,27 @@ class ExtractedItem:
     raw_label: str | None
 
 
-def normalize_filename(raw: str) -> str:
+def normalize_filename(raw: str, extensions: tuple[str, ...] = EXTENSIONS[EXCEL]) -> str:
     """Display name only (never a path): last path segment, NFC, no control or format
-    characters, collapsed spaces, at most 200 characters, ``.xlsx`` extension required."""
+    characters, collapsed spaces, at most 200 characters, one of ``extensions`` required
+    (``.xlsx`` by default)."""
     name = excel_template.display_text(raw.replace("\\", "/").rsplit("/", 1)[-1])
+    extension = next((e for e in extensions if name.lower().endswith(e)), None)
+    if extension is None or len(name) <= len(extension):
+        raise ValueError(f"file name must end with {' or '.join(extensions)}")
     if len(name) > MAX_NAME:
-        name = name[: MAX_NAME - 5].rstrip() + ".xlsx"
-    if not name.lower().endswith(".xlsx") or len(name) <= len(".xlsx"):
-        raise ValueError("file name must end with .xlsx")
+        name = name[: MAX_NAME - len(extension)].rstrip() + name[-len(extension) :]
     return name
+
+
+def check_pending(conn: Connection) -> None:
+    """Raises ``TooManyPendingError`` when the tenant (RLS) has too many documents
+    waiting for extraction: an upload costs a stored file and a job."""
+    pending = conn.execute(
+        text("SELECT count(*) FROM source_document WHERE status IN ('uploaded', 'extracting')")
+    ).scalar_one()
+    if pending >= MAX_PENDING_DOCUMENTS:
+        raise TooManyPendingError
 
 
 def create_document(
@@ -172,12 +220,13 @@ def create_document(
         text(
             "INSERT INTO source_document (id, tenant_id, entity_id, kind, original_name, "
             "storage_key, sha256, size_bytes, uploaded_by) VALUES (:id, :t, :e, "
-            "'excel_template', :name, :key, :sha, :size, :by)"
+            ":kind, :name, :key, :sha, :size, :by)"
         ),
         {
             "id": document_id,
             "t": ctx.tenant_id,
             "e": entity_id,
+            "kind": upload.kind,
             "name": original_name,
             "key": key,
             "sha": sha256_hex(data),
@@ -314,7 +363,7 @@ def _insert_run(
     error_code: str | None = None,
     issues: list[dict[str, str]] | None = None,
     validation: list[dict[str, Any]] | None = None,
-    parsed: excel_template.ParsedStatement | None = None,
+    parsed: ParsedStatement | None = None,
 ) -> UUID:
     run_id = uuid7()
     declared = parsed if outcome == "succeeded" else None
@@ -322,7 +371,7 @@ def _insert_run(
         text(
             "INSERT INTO extraction_run (id, tenant_id, entity_id, document_id, method, "
             "parser_version, outcome, error_code, issues, validation, period_start, period_end, "
-            "schema, complete, started_at) VALUES (:id, :t, :e, :d, 'excel_template', :pv, "
+            "schema, complete, started_at) VALUES (:id, :t, :e, :d, :method, :pv, "
             ":outcome, :error, CAST(:issues AS jsonb), CAST(:validation AS jsonb), :start, "
             ":end, :schema, :complete, :started)"
         ),
@@ -331,7 +380,8 @@ def _insert_run(
             "t": tenant_id,
             "e": document.entity_id,
             "d": document.id,
-            "pv": PARSER_VERSION,
+            "method": document.kind,
+            "pv": PARSER_VERSIONS[document.kind],
             "outcome": outcome,
             "error": error_code,
             "issues": json.dumps(issues or []),
@@ -353,14 +403,14 @@ def _set_status(conn: Connection, document_id: UUID, status: str) -> None:
     )
 
 
-def _parse(
-    data: bytes,
-) -> tuple[excel_template.ParsedStatement | None, str | None]:
+def _parse(data: bytes, kind: str) -> tuple[ParsedStatement | None, str | None]:
     """The parsed content, or the refusal code. A defect of the parser on a crafted file
     must still end in a final state (review M3.2 F-02), so nothing escapes as such."""
     try:
+        if kind == XBRL:
+            return xbrl.read_instance(data), None
         return excel_template.read_statement(data), None
-    except XlsxRejectedError as exc:
+    except DocumentRejectedError as exc:
         return None, exc.code
     except Exception as exc:
         security_log.error(
@@ -386,21 +436,33 @@ def _validation(statement: Statement) -> tuple[list[dict[str, Any]], bool]:
     return items, bool(report.blocking)
 
 
+def _checked_validation(statement: Statement) -> tuple[list[dict[str, Any]], bool] | None:
+    """The validation report, or None if the engine fails on what the parser accepted:
+    the document must still reach a final state (review M3.3 F-08)."""
+    try:
+        return _validation(statement)
+    except Exception as exc:
+        security_log.error(
+            "document validation failure: %s",
+            type(exc).__name__,
+            extra={"event": "security.parser_failure"},
+        )
+        return None
+
+
 def _insert_items(
     conn: Connection,
     job: ClaimedJob,
     document: Document,
     run_id: UUID,
-    parsed: excel_template.ParsedStatement,
+    parsed: ParsedStatement,
 ) -> None:
     rows = [
         {
             "column": column,
             "code": code,
             "value": value,
-            "ref": json.dumps(
-                {"sheet": excel_template.SHEET_NAME, "cell": parsed.cells[(column, code)]}
-            ),
+            "ref": json.dumps(parsed.sources[(column, code)]),
             "label": parsed.labels.get(code) or None,
         }
         for column, mapping in (("current", parsed.values), ("comparative", parsed.comparative))
@@ -419,9 +481,7 @@ def _insert_items(
     )
 
 
-def _build_statement(
-    document: Document, parsed: excel_template.ParsedStatement
-) -> Statement | None:
+def _build_statement(document: Document, parsed: ParsedStatement) -> Statement | None:
     """The provisional statement, or None if the engine refuses what the parser accepted
     (a defect, reported as ``statement_invalid``)."""
     if (
@@ -438,7 +498,7 @@ def _build_statement(
             period_end=parsed.period_end,
             schema=parsed.schema,
             complete=parsed.complete,
-            source_kind="excel",
+            source_kind="xbrl" if document.kind == XBRL else "excel",
             values=parsed.values,
             comparative=parsed.comparative or None,
         )
@@ -461,7 +521,7 @@ def extract_document(conn: Connection, job: ClaimedJob, store: DocumentStore) ->
     error_code: str | None = None
     issues: list[dict[str, str]] = []
     validation: list[dict[str, Any]] = []
-    parsed: excel_template.ParsedStatement | None = None
+    parsed: ParsedStatement | None = None
     try:
         data = store.get(job.tenant_id, document.storage_key, document.sha256)
     except StorageIntegrityError:
@@ -478,7 +538,7 @@ def extract_document(conn: Connection, job: ClaimedJob, store: DocumentStore) ->
             },
         )
     else:
-        parsed, error_code = _parse(data)
+        parsed, error_code = _parse(data, document.kind)
     if parsed is not None:
         issues = [i.as_dict() for i in parsed.issues]
         if parsed.has_errors:
@@ -489,12 +549,20 @@ def extract_document(conn: Connection, job: ClaimedJob, store: DocumentStore) ->
                 # The parser already checks the header, codes, amounts and the period.
                 error_code = "statement_invalid"
             else:
-                validation, blocking = _validation(statement)
-                outcome = "succeeded"
-                status = "needs_review" if blocking else "needs_confirmation"
+                checked = _checked_validation(statement)
+                if checked is None:
+                    error_code = "internal_error"
+                else:
+                    validation, blocking = checked
+                    outcome = "succeeded"
+                    status = "needs_review" if blocking else "needs_confirmation"
     if error_code is not None:
         log_refusal(
-            error_code, tenant_id=job.tenant_id, entity_id=document.entity_id, job_id=job.id
+            error_code,
+            document.kind,
+            tenant_id=job.tenant_id,
+            entity_id=document.entity_id,
+            job_id=job.id,
         )
     run_id = _insert_run(
         conn,

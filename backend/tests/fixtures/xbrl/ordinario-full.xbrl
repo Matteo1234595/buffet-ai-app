@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Forge OS test fixture: dati SINTETICI (ordinario-full). Non e' un bilancio reale. -->
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:iso4217="http://www.xbrl.org/2003/iso4217" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:itcc-ci="http://www.infocamere.it/itnn/fr/itcc/ci/2018-11-04">
+  <link:schemaRef xlink:type="simple" xlink:href="http://www.infocamere.it/itnn/fr/itcc/ci/2018-11-04/itcc-ci-ese-2018-11-04.xsd"/>
+  <xbrli:context id="I2025">
+    <xbrli:entity><xbrli:identifier scheme="http://www.infocamere.it">FORGE-TEST-ORD-FULL-SPA</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:instant>2025-12-31</xbrli:instant></xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="D2025">
+    <xbrli:entity><xbrli:identifier scheme="http://www.infocamere.it">FORGE-TEST-ORD-FULL-SPA</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:startDate>2025-01-01</xbrli:startDate><xbrli:endDate>2025-12-31</xbrli:endDate></xbrli:period>
+  </xbrli:context>
+  <xbrli:unit id="EUR"><xbrli:measure>iso4217:EUR</xbrli:measure></xbrli:unit>
+  <itcc-ci:DatiAnagraficiDenominazione contextRef="I2025">FORGE-TEST-ORD-FULL-SPA</itcc-ci:DatiAnagraficiDenominazione>
+  <itcc-ci:DatiAnagraficiSede contextRef="I2025">FORGE-TEST-SEDE Via Sintetica 1, 00000 Comune di prova</itcc-ci:DatiAnagraficiSede>
+  <itcc-ci:DatiAnagraficiCodiceFiscale contextRef="I2025">FORGE-TEST-ORD-FULL-SPA-CF</itcc-ci:DatiAnagraficiCodiceFiscale>
+  <itcc-ci:DatiAnagraficiFormaGiuridica contextRef="I2025">SOCIETA' PER AZIONI</itcc-ci:DatiAnagraficiFormaGiuridica>
+  <itcc-ci:DatiAnagraficiCapitaleSociale contextRef="I2025" unitRef="EUR" decimals="0">1500000</itcc-ci:DatiAnagraficiCapitaleSociale>
+  <itcc-ci:ImmobilizzazioniImmaterialiCostiImpiantoAmpliamento contextRef="I2025" unitRef="EUR" decimals="0">8000</itcc-ci:ImmobilizzazioniImmaterialiCostiImpiantoAmpliamento>
+  <itcc-ci:ImmobilizzazioniImmaterialiDirittiBrevettoIndustrialeDirittiUtilizzazioneOpereIngegno contextRef="I2025" unitRef="EUR" decimals="0">21500</itcc-ci:ImmobilizzazioniImmaterialiDirittiBrevettoIndustrialeDirittiUtilizzazioneOpereIngegno>
+  <itcc-ci:ImmobilizzazioniImmaterialiConcessioniLicenzeMarchiDirittiSimili contextRef="I2025" unitRef="EUR" decimals="0">12300</itcc-ci:ImmobilizzazioniImmaterialiConcessioniLicenzeMarchiDirittiSimili>
+  <itcc-ci:ImmobilizzazioniImmaterialiAltre contextRef="I2025" unitRef="EUR" decimals="0">4200</itcc-ci:ImmobilizzazioniImmaterialiAltre>
+  <itcc-ci:TotaleImmobilizzazioniImmateriali contextRef="I2025" unitRef="EUR" decimals="0">46000</itcc-ci:TotaleImmobilizzazioniImmateriali>
+  <itcc-ci:ImmobilizzazioniMaterialiTerreniFabbricati contextRef="I2025" unitRef="EUR" decimals="0">1850000</itcc-ci:ImmobilizzazioniMaterialiTerreniFabbricati>
+  <itcc-ci:ImmobilizzazioniMaterialiImpiantiMacchinario contextRef="I2025" unitRef="EUR" decimals="0">2340500</itcc-ci:ImmobilizzazioniMaterialiImpiantiMacchinario>
+  <itcc-ci:ImmobilizzazioniMaterialiAttrezzatureIndustrialiCommerciali contextRef="I2025" unitRef="EUR" decimals="0">412300</itcc-ci:ImmobilizzazioniMaterialiAttrezzatureIndustrialiCommerciali>
+  <itcc-ci:ImmobilizzazioniMaterialiAltriBeni contextRef="I2025" unitRef="EUR" decimals="0">96700</itcc-ci:ImmobilizzazioniMaterialiAltriBeni>
+  <itcc-ci:ImmobilizzazioniMaterialiImmobilizzazioniCorsoAcconti contextRef="I2025" unitRef="EUR" decimals="0">55000</itcc-ci:ImmobilizzazioniMaterialiImmobilizzazioniCorsoAcconti>
+  <itcc-ci:TotaleImmobilizzazioniMateriali contextRef="I2025" unitRef="EUR" decimals="0">4754500</itcc-ci:TotaleImmobilizzazioniMateriali>
+  <itcc-ci:ImmobilizzazioniFinanziariePartecipazioniImpreseControllate contextRef="I2025" unitRef="EUR" decimals="0">300000</itcc-ci:ImmobilizzazioniFinanziariePartecipazioniImpreseControllate>
+  <itcc-ci:ImmobilizzazioniFinanziariePartecipazioniAltreImprese contextRef="I2025" unitRef="EUR" decimals="0">15000</itcc-ci:ImmobilizzazioniFinanziariePartecipazioniAltreImprese>
+  <itcc-ci:ImmobilizzazioniFinanziariePartecipazioniTotalePartecipazioni contextRef="I2025" unitRef="EUR" decimals="0">315000</itcc-ci:ImmobilizzazioniFinanziariePartecipazioniTotalePartecipazioni>
+  <itcc-ci:ImmobilizzazioniFinanziarieCreditiVersoAltriEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">5000</itcc-ci:ImmobilizzazioniFinanziarieCreditiVersoAltriEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:ImmobilizzazioniFinanziarieCreditiVersoAltriEsigibiliOltreEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">20000</itcc-ci:ImmobilizzazioniFinanziarieCreditiVersoAltriEsigibiliOltreEsercizioSuccessivo>
+  <itcc-ci:ImmobilizzazioniFinanziarieCreditiVersoAltriTotaleCreditiVersoAltri contextRef="I2025" unitRef="EUR" decimals="0">25000</itcc-ci:ImmobilizzazioniFinanziarieCreditiVersoAltriTotaleCreditiVersoAltri>
+  <itcc-ci:ImmobilizzazioniFinanziarieCreditiTotaleCrediti contextRef="I2025" unitRef="EUR" decimals="0">25000</itcc-ci:ImmobilizzazioniFinanziarieCreditiTotaleCrediti>
+  <itcc-ci:ImmobilizzazioniFinanziarieAltriTitoli contextRef="I2025" unitRef="EUR" decimals="0">40000</itcc-ci:ImmobilizzazioniFinanziarieAltriTitoli>
+  <itcc-ci:TotaleImmobilizzazioniFinanziarie contextRef="I2025" unitRef="EUR" decimals="0">380000</itcc-ci:TotaleImmobilizzazioniFinanziarie>
+  <itcc-ci:TotaleImmobilizzazioni contextRef="I2025" unitRef="EUR" decimals="0">5180500</itcc-ci:TotaleImmobilizzazioni>
+  <itcc-ci:RimanenzeMateriePrimeSussidiarieConsumo contextRef="I2025" unitRef="EUR" decimals="0">820400</itcc-ci:RimanenzeMateriePrimeSussidiarieConsumo>
+  <itcc-ci:RimanenzeProdottiCorsoLavorazioneSemilavorati contextRef="I2025" unitRef="EUR" decimals="0">265100</itcc-ci:RimanenzeProdottiCorsoLavorazioneSemilavorati>
+  <itcc-ci:RimanenzeProdottiFinitiMerci contextRef="I2025" unitRef="EUR" decimals="0">1104300</itcc-ci:RimanenzeProdottiFinitiMerci>
+  <itcc-ci:TotaleRimanenze contextRef="I2025" unitRef="EUR" decimals="0">2189800</itcc-ci:TotaleRimanenze>
+  <itcc-ci:CreditiVersoClientiEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">3120450</itcc-ci:CreditiVersoClientiEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:CreditiVersoClientiEsigibiliOltreEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">85000</itcc-ci:CreditiVersoClientiEsigibiliOltreEsercizioSuccessivo>
+  <itcc-ci:CreditiVersoClientiTotaleCreditiVersoClienti contextRef="I2025" unitRef="EUR" decimals="0">3205450</itcc-ci:CreditiVersoClientiTotaleCreditiVersoClienti>
+  <itcc-ci:CreditiVersoImpreseControllateEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">140000</itcc-ci:CreditiVersoImpreseControllateEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:CreditiVersoImpreseControllateTotaleCreditiVersoImpreseControllate contextRef="I2025" unitRef="EUR" decimals="0">140000</itcc-ci:CreditiVersoImpreseControllateTotaleCreditiVersoImpreseControllate>
+  <itcc-ci:CreditiCreditiTributariEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">96300</itcc-ci:CreditiCreditiTributariEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:CreditiCreditiTributariEsigibiliOltreEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">12000</itcc-ci:CreditiCreditiTributariEsigibiliOltreEsercizioSuccessivo>
+  <itcc-ci:CreditiCreditiTributariTotaleCreditiTributari contextRef="I2025" unitRef="EUR" decimals="0">108300</itcc-ci:CreditiCreditiTributariTotaleCreditiTributari>
+  <itcc-ci:CreditiImposteAnticipateTotaleImposteAnticipate contextRef="I2025" unitRef="EUR" decimals="0">38500</itcc-ci:CreditiImposteAnticipateTotaleImposteAnticipate>
+  <itcc-ci:CreditiVersoAltriEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">45200</itcc-ci:CreditiVersoAltriEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:CreditiVersoAltriEsigibiliOltreEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">18000</itcc-ci:CreditiVersoAltriEsigibiliOltreEsercizioSuccessivo>
+  <itcc-ci:CreditiVersoAltriTotaleCreditiVersoAltri contextRef="I2025" unitRef="EUR" decimals="0">63200</itcc-ci:CreditiVersoAltriTotaleCreditiVersoAltri>
+  <itcc-ci:TotaleCrediti contextRef="I2025" unitRef="EUR" decimals="0">3555450</itcc-ci:TotaleCrediti>
+  <itcc-ci:AttivitaFinanziarieNonCostituisconoImmobilizzazioniAltriTitoli contextRef="I2025" unitRef="EUR" decimals="0">120000</itcc-ci:AttivitaFinanziarieNonCostituisconoImmobilizzazioniAltriTitoli>
+  <itcc-ci:TotaleAttivitaFinanziarieNonCostituisconoImmobilizzazioni contextRef="I2025" unitRef="EUR" decimals="0">120000</itcc-ci:TotaleAttivitaFinanziarieNonCostituisconoImmobilizzazioni>
+  <itcc-ci:DisponibilitaLiquideDepositiBancariPostali contextRef="I2025" unitRef="EUR" decimals="0">612340</itcc-ci:DisponibilitaLiquideDepositiBancariPostali>
+  <itcc-ci:DisponibilitaLiquideDanaroValoriCassa contextRef="I2025" unitRef="EUR" decimals="0">3860</itcc-ci:DisponibilitaLiquideDanaroValoriCassa>
+  <itcc-ci:TotaleDisponibilitaLiquide contextRef="I2025" unitRef="EUR" decimals="0">616200</itcc-ci:TotaleDisponibilitaLiquide>
+  <itcc-ci:TotaleAttivoCircolante contextRef="I2025" unitRef="EUR" decimals="0">6481450</itcc-ci:TotaleAttivoCircolante>
+  <itcc-ci:AttivoRateiRisconti contextRef="I2025" unitRef="EUR" decimals="0">42050</itcc-ci:AttivoRateiRisconti>
+  <itcc-ci:TotaleAttivo contextRef="I2025" unitRef="EUR" decimals="0">11704000</itcc-ci:TotaleAttivo>
+  <itcc-ci:PatrimonioNettoAltreRiserveDistintamenteIndicateRiservaStraordinaria contextRef="I2025" unitRef="EUR" decimals="0">1100000</itcc-ci:PatrimonioNettoAltreRiserveDistintamenteIndicateRiservaStraordinaria>
+  <itcc-ci:PatrimonioNettoAltreRiserveDistintamenteIndicateVersamentiContoCapitale contextRef="I2025" unitRef="EUR" decimals="0">150000</itcc-ci:PatrimonioNettoAltreRiserveDistintamenteIndicateVersamentiContoCapitale>
+  <itcc-ci:PatrimonioNettoAltreRiserveDistintamenteIndicateTotaleAltreRiserve contextRef="I2025" unitRef="EUR" decimals="0">1250000</itcc-ci:PatrimonioNettoAltreRiserveDistintamenteIndicateTotaleAltreRiserve>
+  <itcc-ci:PatrimonioNettoCapitale contextRef="I2025" unitRef="EUR" decimals="0">1500000</itcc-ci:PatrimonioNettoCapitale>
+  <itcc-ci:PatrimonioNettoRiservaLegale contextRef="I2025" unitRef="EUR" decimals="0">300000</itcc-ci:PatrimonioNettoRiservaLegale>
+  <itcc-ci:PatrimonioNettoUtiliPerditePortatiNuovo contextRef="I2025" unitRef="EUR" decimals="0">-185400</itcc-ci:PatrimonioNettoUtiliPerditePortatiNuovo>
+  <itcc-ci:PatrimonioNettoUtilePerditaEsercizio contextRef="I2025" unitRef="EUR" decimals="0">1665400</itcc-ci:PatrimonioNettoUtilePerditaEsercizio>
+  <itcc-ci:TotalePatrimonioNetto contextRef="I2025" unitRef="EUR" decimals="0">4530000</itcc-ci:TotalePatrimonioNetto>
+  <itcc-ci:FondiRischiOneriImposteAncheDifferite contextRef="I2025" unitRef="EUR" decimals="0">85000</itcc-ci:FondiRischiOneriImposteAncheDifferite>
+  <itcc-ci:FondiRischiOneriAltri contextRef="I2025" unitRef="EUR" decimals="0">60000</itcc-ci:FondiRischiOneriAltri>
+  <itcc-ci:TotaleFondiRischiOneri contextRef="I2025" unitRef="EUR" decimals="0">145000</itcc-ci:TotaleFondiRischiOneri>
+  <itcc-ci:TrattamentoFineRapportoLavoroSubordinato contextRef="I2025" unitRef="EUR" decimals="0">780300</itcc-ci:TrattamentoFineRapportoLavoroSubordinato>
+  <itcc-ci:DebitiDebitiVersoBancheEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">1320000</itcc-ci:DebitiDebitiVersoBancheEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:DebitiDebitiVersoBancheEsigibiliOltreEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">2450000</itcc-ci:DebitiDebitiVersoBancheEsigibiliOltreEsercizioSuccessivo>
+  <itcc-ci:DebitiDebitiVersoBancheTotaleDebitiVersoBanche contextRef="I2025" unitRef="EUR" decimals="0">3770000</itcc-ci:DebitiDebitiVersoBancheTotaleDebitiVersoBanche>
+  <itcc-ci:DebitiAccontiEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">64000</itcc-ci:DebitiAccontiEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:DebitiAccontiTotaleAcconti contextRef="I2025" unitRef="EUR" decimals="0">64000</itcc-ci:DebitiAccontiTotaleAcconti>
+  <itcc-ci:DebitiDebitiVersoFornitoriEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">1741300</itcc-ci:DebitiDebitiVersoFornitoriEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:DebitiDebitiVersoFornitoriTotaleDebitiVersoFornitori contextRef="I2025" unitRef="EUR" decimals="0">1741300</itcc-ci:DebitiDebitiVersoFornitoriTotaleDebitiVersoFornitori>
+  <itcc-ci:DebitiDebitiTributariEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">172400</itcc-ci:DebitiDebitiTributariEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:DebitiDebitiTributariTotaleDebitiTributari contextRef="I2025" unitRef="EUR" decimals="0">172400</itcc-ci:DebitiDebitiTributariTotaleDebitiTributari>
+  <itcc-ci:DebitiDebitiVersoIstitutiPrevidenzaSicurezzaSocialeEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">128900</itcc-ci:DebitiDebitiVersoIstitutiPrevidenzaSicurezzaSocialeEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:DebitiDebitiVersoIstitutiPrevidenzaSicurezzaSocialeTotaleDebitiVersoIstitutiPrevidenzaSicurezzaSociale contextRef="I2025" unitRef="EUR" decimals="0">128900</itcc-ci:DebitiDebitiVersoIstitutiPrevidenzaSicurezzaSocialeTotaleDebitiVersoIstitutiPrevidenzaSicurezzaSociale>
+  <itcc-ci:DebitiAltriDebitiEsigibiliEntroEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">296100</itcc-ci:DebitiAltriDebitiEsigibiliEntroEsercizioSuccessivo>
+  <itcc-ci:DebitiAltriDebitiEsigibiliOltreEsercizioSuccessivo contextRef="I2025" unitRef="EUR" decimals="0">25000</itcc-ci:DebitiAltriDebitiEsigibiliOltreEsercizioSuccessivo>
+  <itcc-ci:DebitiAltriDebitiTotaleAltriDebiti contextRef="I2025" unitRef="EUR" decimals="0">321100</itcc-ci:DebitiAltriDebitiTotaleAltriDebiti>
+  <itcc-ci:TotaleDebiti contextRef="I2025" unitRef="EUR" decimals="0">6197700</itcc-ci:TotaleDebiti>
+  <itcc-ci:PassivoRateiRisconti contextRef="I2025" unitRef="EUR" decimals="0">51000</itcc-ci:PassivoRateiRisconti>
+  <itcc-ci:TotalePassivo contextRef="I2025" unitRef="EUR" decimals="0">11704000</itcc-ci:TotalePassivo>
+  <itcc-ci:ValoreProduzioneAltriRicaviProventiContributiContoEsercizio contextRef="D2025" unitRef="EUR" decimals="0">48000</itcc-ci:ValoreProduzioneAltriRicaviProventiContributiContoEsercizio>
+  <itcc-ci:ValoreProduzioneAltriRicaviProventiAltri contextRef="D2025" unitRef="EUR" decimals="0">188700</itcc-ci:ValoreProduzioneAltriRicaviProventiAltri>
+  <itcc-ci:ValoreProduzioneAltriRicaviProventiTotaleAltriRicaviProventi contextRef="D2025" unitRef="EUR" decimals="0">236700</itcc-ci:ValoreProduzioneAltriRicaviProventiTotaleAltriRicaviProventi>
+  <itcc-ci:ValoreProduzioneRicaviVenditePrestazioni contextRef="D2025" unitRef="EUR" decimals="0">15860400</itcc-ci:ValoreProduzioneRicaviVenditePrestazioni>
+  <itcc-ci:ValoreProduzioneVariazioniRimanenzeProdottiCorsoLavorazioneSemilavoratiFiniti contextRef="D2025" unitRef="EUR" decimals="0">142300</itcc-ci:ValoreProduzioneVariazioniRimanenzeProdottiCorsoLavorazioneSemilavoratiFiniti>
+  <itcc-ci:ValoreProduzioneIncrementiImmobilizzazioniLavoriInterni contextRef="D2025" unitRef="EUR" decimals="0">85000</itcc-ci:ValoreProduzioneIncrementiImmobilizzazioniLavoriInterni>
+  <itcc-ci:TotaleValoreProduzione contextRef="D2025" unitRef="EUR" decimals="0">16324400</itcc-ci:TotaleValoreProduzione>
+  <itcc-ci:CostiProduzionePersonaleSalariStipendi contextRef="D2025" unitRef="EUR" decimals="0">2410600</itcc-ci:CostiProduzionePersonaleSalariStipendi>
+  <itcc-ci:CostiProduzionePersonaleOneriSociali contextRef="D2025" unitRef="EUR" decimals="0">760300</itcc-ci:CostiProduzionePersonaleOneriSociali>
+  <itcc-ci:CostiProduzionePersonaleTrattamentoFineRapporto contextRef="D2025" unitRef="EUR" decimals="0">168900</itcc-ci:CostiProduzionePersonaleTrattamentoFineRapporto>
+  <itcc-ci:CostiProduzionePersonaleAltriCosti contextRef="D2025" unitRef="EUR" decimals="0">35200</itcc-ci:CostiProduzionePersonaleAltriCosti>
+  <itcc-ci:CostiProduzionePersonaleTotaleCostiPersonale contextRef="D2025" unitRef="EUR" decimals="0">3375000</itcc-ci:CostiProduzionePersonaleTotaleCostiPersonale>
+  <itcc-ci:CostiProduzioneAmmortamentiSvalutazioniAmmortamentoImmobilizzazioniImmateriali contextRef="D2025" unitRef="EUR" decimals="0">18600</itcc-ci:CostiProduzioneAmmortamentiSvalutazioniAmmortamentoImmobilizzazioniImmateriali>
+  <itcc-ci:CostiProduzioneAmmortamentiSvalutazioniAmmortamentoImmobilizzazioniMateriali contextRef="D2025" unitRef="EUR" decimals="0">512400</itcc-ci:CostiProduzioneAmmortamentiSvalutazioniAmmortamentoImmobilizzazioniMateriali>
+  <itcc-ci:CostiProduzioneAmmortamentiSvalutazioniSvalutazioniCreditiCompresiAttivoCircolanteDisponibilitaLiquide contextRef="D2025" unitRef="EUR" decimals="0">22000</itcc-ci:CostiProduzioneAmmortamentiSvalutazioniSvalutazioniCreditiCompresiAttivoCircolanteDisponibilitaLiquide>
+  <itcc-ci:CostiProduzioneAmmortamentiSvalutazioniTotaleAmmortamentiSvalutazioni contextRef="D2025" unitRef="EUR" decimals="0">553000</itcc-ci:CostiProduzioneAmmortamentiSvalutazioniTotaleAmmortamentiSvalutazioni>
+  <itcc-ci:CostiProduzioneMateriePrimeSussidiarieConsumoMerci contextRef="D2025" unitRef="EUR" decimals="0">6940250</itcc-ci:CostiProduzioneMateriePrimeSussidiarieConsumoMerci>
+  <itcc-ci:CostiProduzioneServizi contextRef="D2025" unitRef="EUR" decimals="0">2880410</itcc-ci:CostiProduzioneServizi>
+  <itcc-ci:CostiProduzioneGodimentoBeniTerzi contextRef="D2025" unitRef="EUR" decimals="0">365000</itcc-ci:CostiProduzioneGodimentoBeniTerzi>
+  <itcc-ci:CostiProduzioneVariazioniRimanenzeMateriePrimeSussidiarieConsumoMerci contextRef="D2025" unitRef="EUR" decimals="0">-48200</itcc-ci:CostiProduzioneVariazioniRimanenzeMateriePrimeSussidiarieConsumoMerci>
+  <itcc-ci:CostiProduzioneAccantonamentiRischi contextRef="D2025" unitRef="EUR" decimals="0">30000</itcc-ci:CostiProduzioneAccantonamentiRischi>
+  <itcc-ci:CostiProduzioneOneriDiversiGestione contextRef="D2025" unitRef="EUR" decimals="0">112540</itcc-ci:CostiProduzioneOneriDiversiGestione>
+  <itcc-ci:TotaleCostiProduzione contextRef="D2025" unitRef="EUR" decimals="0">14208000</itcc-ci:TotaleCostiProduzione>
+  <itcc-ci:DifferenzaValoreCostiProduzione contextRef="D2025" unitRef="EUR" decimals="0">2116400</itcc-ci:DifferenzaValoreCostiProduzione>
+  <itcc-ci:ProventiOneriFinanziariProventiPartecipazioniImpreseCollegate contextRef="D2025" unitRef="EUR" decimals="0">12000</itcc-ci:ProventiOneriFinanziariProventiPartecipazioniImpreseCollegate>
+  <itcc-ci:ProventiOneriFinanziariProventiPartecipazioniTotaleProventiPartecipazioni contextRef="D2025" unitRef="EUR" decimals="0">12000</itcc-ci:ProventiOneriFinanziariProventiPartecipazioniTotaleProventiPartecipazioni>
+  <itcc-ci:ProventiOneriFinanziariAltriProventiFinanziariProventiDiversiPrecedentiAltri contextRef="D2025" unitRef="EUR" decimals="0">6450</itcc-ci:ProventiOneriFinanziariAltriProventiFinanziariProventiDiversiPrecedentiAltri>
+  <itcc-ci:ProventiOneriFinanziariAltriProventiFinanziariProventiDiversiPrecedentiTotaleProventiDiversiPrecedenti contextRef="D2025" unitRef="EUR" decimals="0">6450</itcc-ci:ProventiOneriFinanziariAltriProventiFinanziariProventiDiversiPrecedentiTotaleProventiDiversiPrecedenti>
+  <itcc-ci:ProventiOneriFinanziariAltriProventiFinanziariTotaleAltriProventiFinanziari contextRef="D2025" unitRef="EUR" decimals="0">6450</itcc-ci:ProventiOneriFinanziariAltriProventiFinanziariTotaleAltriProventiFinanziari>
+  <itcc-ci:ProventiOneriFinanziariInteressiAltriOneriFinanziariAltri contextRef="D2025" unitRef="EUR" decimals="0">168700</itcc-ci:ProventiOneriFinanziariInteressiAltriOneriFinanziariAltri>
+  <itcc-ci:ProventiOneriFinanziariInteressiAltriOneriFinanziariTotaleInteressiAltriOneriFinanziari contextRef="D2025" unitRef="EUR" decimals="0">168700</itcc-ci:ProventiOneriFinanziariInteressiAltriOneriFinanziariTotaleInteressiAltriOneriFinanziari>
+  <itcc-ci:ProventiOneriFinanziariUtiliPerditeCambi contextRef="D2025" unitRef="EUR" decimals="0">-3250</itcc-ci:ProventiOneriFinanziariUtiliPerditeCambi>
+  <itcc-ci:TotaleProventiOneriFinanziari contextRef="D2025" unitRef="EUR" decimals="0">-153500</itcc-ci:TotaleProventiOneriFinanziari>
+  <itcc-ci:RettificheValoreAttivitaPassivitaFinanziarieSvalutazioniPartecipazioni contextRef="D2025" unitRef="EUR" decimals="0">20000</itcc-ci:RettificheValoreAttivitaPassivitaFinanziarieSvalutazioniPartecipazioni>
+  <itcc-ci:RettificheValoreAttivitaPassivitaFinanziarieSvalutazioniTotaleSvalutazioni contextRef="D2025" unitRef="EUR" decimals="0">20000</itcc-ci:RettificheValoreAttivitaPassivitaFinanziarieSvalutazioniTotaleSvalutazioni>
+  <itcc-ci:TotaleRettificheValoreAttivitaPassivitaFinanziarie contextRef="D2025" unitRef="EUR" decimals="0">-20000</itcc-ci:TotaleRettificheValoreAttivitaPassivitaFinanziarie>
+  <itcc-ci:RisultatoPrimaImposte contextRef="D2025" unitRef="EUR" decimals="0">1942900</itcc-ci:RisultatoPrimaImposte>
+  <itcc-ci:ImposteRedditoEsercizioCorrentiDifferiteAnticipateImposteCorrenti contextRef="D2025" unitRef="EUR" decimals="0">290000</itcc-ci:ImposteRedditoEsercizioCorrentiDifferiteAnticipateImposteCorrenti>
+  <itcc-ci:ImposteRedditoEsercizioCorrentiDifferiteAnticipateImposteDifferiteAnticipate contextRef="D2025" unitRef="EUR" decimals="0">-12500</itcc-ci:ImposteRedditoEsercizioCorrentiDifferiteAnticipateImposteDifferiteAnticipate>
+  <itcc-ci:ImposteRedditoEsercizioCorrentiDifferiteAnticipateTotaleImposteRedditoEsercizioCorrentiDifferiteAnticipate contextRef="D2025" unitRef="EUR" decimals="0">277500</itcc-ci:ImposteRedditoEsercizioCorrentiDifferiteAnticipateTotaleImposteRedditoEsercizioCorrentiDifferiteAnticipate>
+  <itcc-ci:UtilePerditaEsercizio contextRef="D2025" unitRef="EUR" decimals="0">1665400</itcc-ci:UtilePerditaEsercizio>
+</xbrli:xbrl>

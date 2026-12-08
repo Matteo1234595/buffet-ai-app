@@ -48,6 +48,7 @@ ignore = ["PLR0913", "PLR2004"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "PLR0915", "S608"]
 "migrations/**" = ["E501", "S608"]
+"src/forge/ingestion/pci_2018_11_04.py" = ["E501"]  # taxonomy concept names are long
 
 [tool.mypy]
 python_version = "3.12"

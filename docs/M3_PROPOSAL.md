@@ -157,8 +157,8 @@ Se in corso d'opera una dipendenza si rivelasse necessaria, si compila la scheda
 Totale stimato **3–4 settimane**, coerente con la ROADMAP. Agenti: autore e revisore distinti. I fixture di test XBRL ed Excel sono scritti da un agente che non legge i parser, come per i golden test del motore.
 
 ### 9.2 Exit criteria (ROADMAP M3, resi verificabili)
-- [ ] 100% di corrispondenza tra valori attesi e importati su almeno 6 istanze XBRL sintetiche (ordinario, abbreviato, micro, esercizio breve, con comparativo, con voci mancanti) costruite secondo la tassonomia.
-- [ ] Stessa verifica su almeno 4 file Excel sintetici dal template.
+- [x] 100% di corrispondenza tra valori attesi e importati su almeno 6 istanze XBRL sintetiche (ordinario, abbreviato, micro, esercizio breve, con comparativo, con voci mancanti) costruite secondo la tassonomia. — M3.3: 7 istanze in `backend/tests/fixtures/xbrl` scritte da un agente indipendente dal parser, 7/7 con il 100% dei valori, anche attraverso upload e job (`test_xbrl.py`).
+- [x] Stessa verifica su almeno 4 file Excel sintetici dal template. — M3.2: 6 file dal template costruiti dai golden dataset GD-01, 03, 06, 07, 08, 14 (indipendenti dal parser), letti esattamente attraverso upload e job (`test_documents.py::test_template_values_extracted_exactly`).
 - [ ] Test sui file malformati o malevoli: XXE, billion laughs, zip bomb, macro, formule senza valore, file troncati, codici sconosciuti, valori non numerici o con più di 2 decimali. Tutti rifiutati con un errore RFC 9457 e nessun effetto parziale.
 - [ ] Nessuna analisi possibile su un documento non confermato (test API, 409).
 - [ ] Audit per upload, correzioni manuali, conferma, rifiuto e avvio delle analisi.
@@ -178,6 +178,8 @@ Totale stimato **3–4 settimane**, coerente con la ROADMAP. Agenti: autore e re
 | D-M3-4 | Deviazioni dallo schema documentato: lineage in `metric_value.inputs` invece di `lineage_edge`; nuove tabelle `analysis_run` e `validation_item` | Presa d'atto (decisione tecnica reversibile) | — |
 
 [I] Da verificare all'avvio di M3.3, senza decisioni del fondatore: versione vigente della tassonomia PCI e formato dei bilanci depositati al Registro Imprese (istanza XBRL e non inline XBRL).
+
+**Esito della verifica (M3.3, 2026-12-07).** Il Registro Imprese richiede ancora la tassonomia PCI 2018-11-04 per i bilanci d'esercizio, con istanza XBRL (non iXBRL). Pacchetto ufficiale scaricato in una cartella temporanea e verificato (hash in `docs/XBRL_PCI.md`); **nessuna licenza trovata**. Il fondatore ha confermato D-M3-2 nella forma "solo tabella di mapping": nel repo la tabella derivata con fonte, versione e hash, nessun file, etichetta o linkbase della tassonomia; conferma scritta di XBRL Italia da chiedere prima dell'uso commerciale.
 
 ## 11. Rischi
 

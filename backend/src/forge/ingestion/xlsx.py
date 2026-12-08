@@ -22,6 +22,7 @@ import zlib
 from dataclasses import dataclass
 
 from forge.ingestion import safe_xml
+from forge.ingestion.parsed import DocumentRejectedError
 from forge.ingestion.safe_xml import Element
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # FR-ING-08
@@ -147,12 +148,8 @@ _ZIP_ERRORS = (
 )
 
 
-class XlsxRejectedError(ValueError):
+class XlsxRejectedError(DocumentRejectedError):
     """The file is not an acceptable .xlsx. ``code`` names the reason, never content."""
-
-    def __init__(self, code: str) -> None:
-        super().__init__(code)
-        self.code = code
 
 
 @dataclass(frozen=True)
