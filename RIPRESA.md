@@ -133,7 +133,7 @@
    - nessuna migrazione.
 3. Fixture: 7 istanze sintetiche scritte da un agente che non ha letto il parser né la tabella. 7/7 al 100% dei valori, anche attraverso upload e job. Spuntati i criteri di uscita XBRL ed Excel (2/10).
 4. Security review indipendente: `docs/security-reviews/M3.3-xbrl-2026-12-07.md`, esito "approvabile con correzioni", 9 rilievi (F-01 memoria del job, F-02 un periodo successivo spostava l'esercizio). F-01…F-08 sono stati corretti con test di regressione, compresi F-03…F-05 rinviabili. I residui sono in TD-04 (deduplicazione, equità della coda) e TD-07 C-05 (5-ter senza ripartizione).
-5. Test: 843 superati, 3 `xfail` stretti; copertura 97% globale, 99% su `xbrl`. `make check` verde; DB di sviluppo ri-inizializzato (TD-01).
+5. Test: 843 superati, 3 `xfail` stretti; copertura 97% globale, 99% su `xbrl`. `make check` verde; DB di sviluppo ri-inizializzato (TD-01). CI GitHub su `c687119`: backend, frontend ed e2e verdi.
 
 ## Decisioni pendenti
 - **Licenza della tassonomia XBRL PCI** (azione del fondatore): chiedere a XBRL Italia una conferma scritta delle condizioni d'uso prima di qualunque uso commerciale.
