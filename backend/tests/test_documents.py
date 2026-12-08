@@ -475,7 +475,12 @@ def test_parser_defect_ends_in_a_final_state(
         _drain(worker_engine, document_store)
     doc = _document(owner, document_id)
     assert (doc["status"], doc["extraction"]["error_code"]) == ("rejected", "internal_error")
-    assert "security.parser_failure" in [getattr(r, "event", None) for r in caplog.records]
+    events = [r for r in caplog.records if getattr(r, "event", None) == "security.parser_failure"]
+    assert len(events) == 1
+    # Review M3 closing F-05: the event names the tenant, the entity and the job.
+    assert getattr(events[0], "tenant_id", None) == owner.tenant_id
+    assert getattr(events[0], "entity_id", None) == entity
+    assert getattr(events[0], "job_id", None)
     assert all("FORGE-TEST" not in r.getMessage() for r in caplog.records)
 
 

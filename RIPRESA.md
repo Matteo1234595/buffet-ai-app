@@ -7,7 +7,7 @@
 | Campo | Valore |
 |---|---|
 | Data ultimo aggiornamento | 2026-12-08 |
-| Milestone corrente | **M3 — Ingestione XBRL/Excel** (approvata 2026-12-07, D-M3-1…D-M3-3; incrementi **M3.1…M3.4 completati**, prossimo M3.5 di chiusura). **M2** resta aperta in parallelo (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale collaudato |
+| Milestone corrente | **M2b — Financial Intelligence** (approvata nel mandato del 2026-12-08, `docs/M2B_PROPOSAL.md`): M2b.0 specifica scritta, in revisione dopo la review indipendente. **M3 chiusa il 2026-12-08** (10/10, perimetro di sviluppo locale). **M2** resta aperta (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
 | Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `frontend/` (Next.js), `scripts/`, CI GitHub Actions |
 | Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
@@ -148,15 +148,50 @@
 4. **M3.5 avviato**: test dei file malformati o malevoli completati (criterio spuntato, M3 8/10); decisione sui concetti XBRL sconosciuti documentata in `XBRL_PCI.md`. Restano l'E2E completo nella CI e la security review di chiusura di M3. Playwright non ha i browser installati in locale (il download richiede autorizzazione): l'E2E si verifica nella CI.
 3. Nota sul DB di sviluppo: un documento confermato prima della riapplicazione di `0008` ha perso la sua correzione (la tabella è stata ricreata) e mostra di nuovo l'errore V-02; è un residuo del downgrade, non un difetto del prodotto.
 
+## Sessione 2026-12-08 (terza parte) — chiusura M3, design v2, M2b.0
+1. Richiesta del fondatore: "procedi con i prossimi step" e piattaforma "graficamente moderna e innovativa".
+2. **Design v2 "strumento di verifica"** (`DESIGN.md` v2):
+   - rail scura con contesto dell'azienda e barra di comando con palette ⌘K;
+   - tema chiaro e scuro, icone disegnate per il progetto;
+   - barra "Stato della verifica" e sigillo con timbro;
+   - **pagina delle analisi** con scheda "Origine" fino al concetto XBRL o alla cella Excel.
+   Nessuna nuova dipendenza. Verificato nel browser integrato a 1440 e 375 px.
+   Review UI indipendente: 2 P0 e 6 P1 corretti (dialog nativo, contrasti sulla rail, focus del menu mobile e della palette, titoli per pagina, barra di verifica). I P2 sono applicati salvo i gruppi ARIA della palette e il thead fisso fuori dalla revisione.
+3. **E2E-01b in CI.** Il job e2e avvia anche il worker. Il test copre: XBRL sintetico → V-02 → correzione → conferma → analisi → origine → documento. Il flusso è stato verificato prima a mano nel browser. Corretto anche il selettore di E2E-01a, che aveva fatto fallire la CI di `dadcf5a`.
+4. **Chiusura di M3.**
+   - Security review di M3 nel suo insieme (`M3-closing`): 9 rilievi.
+   - Corretti: F-01 (al massimo 10 organizzazioni per utente), F-02 (migrazione `0009`: lease dei job e worker che sopravvive agli errori del DB), F-05, F-06 e F-09b.
+   - Registrati: F-03 e F-04 (TD-13), F-07 (D-M3-5), F-08 (TD-04), F-09a (CSP).
+   - Review delle correzioni (`M3-closing-fixes`): S-01, S-06, S-07 e S-08 corretti; i residui sono in TD-04 e TD-12; "M3 si può chiudere".
+   - Criteri M3 10/10.
+5. **M2b.0.**
+   - `docs/RULES_rs-1.0.0.md`: 19 regole, DuPont e Shapley, FR-INT-01…08.
+   - Review indipendente (`M2b0-rules-spec-review`): "approvabile con correzioni", con R-01 e R-02 alti e R-03…R-12 medi. Gli esempi numerici sono tutti riprodotti.
+   - Specifica v1.1: l'autore ha recepito R-01…R-30 (tabella §19). AR-20, AR-21 e AR-22 restano aperte per scelta dichiarata.
+   - La migrazione M2b diventa `0010`, perché `0009` è il lease dei job.
+   - Nessun codice M2b prima della verifica delle correzioni da parte di un agente distinto.
+6. Gate: `make check` verde (886 superati, 3 xfail, copertura 98%); DB di sviluppo ri-inizializzato con `0009`.
+
 ## Decisioni pendenti
+- **D-M3-5, doppio controllo sulla conferma** (review M3 chiusura F-07):
+  - oggi chi corregge può anche confermare (accesso in scrittura all'entity);
+  - da valutare prima della beta un'opzione per tenant «chi corregge non conferma», oppure un permesso `document.confirm`.
+- **Ambiguità della specifica M2b.0 (AR-01…AR-19)**: la review raccomanda di accettarle salvo AR-07 (termini vietati) e AR-18; restano da validare con la revisione professionale le soglie illustrative e il perimetro di FAT-01 (AR-01, AR-02, AR-12).
 - **Licenza della tassonomia XBRL PCI** (azione del fondatore): chiedere a XBRL Italia una conferma scritta delle condizioni d'uso prima di qualunque uso commerciale.
 - D-01…D-12 (MASTER_PLAN §8): restano valide le ipotesi di default. Le decisioni bloccanti arrivano con M4 (D-04) e M7 (D-07 cloud).
 - **D-08 / ADR-015 (IdP)**: approvare account di prova, piano Zitadel (~100 $/mese stimati, prezzo da verificare), DPA, presa d'atto della licenza AGPL, scheda dell'immagine Keycloak. Nessuna attivazione senza approvazione.
 - **Revisione professionale delle definizioni** (FORMULAS_fs-1.1.0 §13, review R-10, piano dei conti C-01…C-03): incarico a un dottore commercialista o revisore legale. È un exit criterion di M2 e richiede spesa.
 
 ## Prossimi passi
-1. **M3.5** (`docs/M3_PROPOSAL.md` §9.1), avviato nel mandato del 2026-12-08: test dei file malevoli fatti; restano E2E completo nella CI (upload → revisione → correzione → conferma → analisi → lineage fino alla cella o al concetto), security review indipendente di M3 nel suo insieme, residui delle review in TD.
-2. **M2b** (`docs/M2B_PROPOSAL.md`): M2b.0 specifica `RULES_rs-1.0.0.md` prima del codice, con review di un agente distinto.
+1. **M2b.0**:
+   - far verificare da un agente distinto le correzioni della specifica v1.1 (`RULES_rs-1.0.0.md` §19);
+   - poi **M2b.1…M2b.5** (`docs/M2B_PROPOSAL.md` §9.1), con i golden GI-01…08 scritti da un agente indipendente dall'implementazione.
+2. **Prima di qualunque dato reale** (residui di M3):
+   - D-M3-3 (antimalware);
+   - TD-13 (parser isolato, ruolo `forge_worker` ridotto);
+   - TD-04 (quote, equità della coda);
+   - TD-09, TD-11, TD-12;
+   - la CSP.
 3. Chiarire nella prossima versione della specifica le ambiguità residue (A-16, A-23…A-27: precedenza dei motivi di non calcolabilità, riga abbreviata assente con figli presenti).
 4. Multi-issuer e cambio di IdP (ADR-015 §6.4–6.5, TD-08) dopo la scelta dell'IdP, con review indipendente; rimozione di `app_user.idp_subject`.
 5. Mantenere `FORGE_STATUS.md`, `docs/traceability.csv` e `CHANGELOG.md` a ogni sessione.

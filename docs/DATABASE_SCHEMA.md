@@ -261,6 +261,60 @@ Finanziamenti con piano di ammortamento (`type ∈ {french, italian, bullet, cus
 ### `report`
 `(id, tenant_id, entity_id, kind, format ∈ {pdf, xlsx}, storage_key, sha256, formula_set_version, includes_ai_narrative bool, generated_by, generated_at)`.
 
+## 6bis. Tabelle — Financial Intelligence (M2b) — pianificato M2b.1
+
+> **Pianificato M2b.1** (specifica normativa `docs/RULES_rs-1.0.0.md`, proposta `docs/M2B_PROPOSAL.md` §5); la migrazione `0010` è prevista nell'incremento M2b.4 (`0009` è il lease dei job di M3). Nessuna di queste tabelle esiste ancora.
+
+Regole comuni, come per le tabelle di §6 (M3.1):
+- tutte le tabelle hanno `tenant_id` e RLS abilitata e forzata (`tenant_isolation`, USING e WITH CHECK);
+- per `forge_app` solo `SELECT, INSERT`;
+- immutabilità con `forge_reject_record_mutation()` (BEFORE UPDATE OR DELETE e BEFORE TRUNCATE);
+- test ISO-01…04 nella stessa modifica;
+- su `analysis_run` si aggiunge `UNIQUE (tenant_id, entity_id, id)`, per le chiavi esterne composte.
+
+Tutti i valori esatti sono testo (`value_exact`), con la stessa regola di `metric_value`.
+
+### `rule_policy` (immutabile, pianificato)
+`(id, tenant_id, entity_id NULL, name, version int ≥ 1, rule_set, sector_label NULL, parameters jsonb, provenance jsonb, content_hash, created_by, created_at)`
+
+- `UNIQUE (tenant_id, name, version)`: una modifica crea una nuova versione.
+- `entity_id` NULL = policy di tenant. Una policy di entity non si usa per un'altra entity (422 `policy_entity_mismatch`, RULES §12.1.4).
+- `parameters`: per ogni regola di `rs-1.0.0`, la policy è completa con `enabled`, `severity` (`info`/`attention`/`significant`) e i valori come stringhe decimali; `subjects` per DET-02 e DET-03.
+- `provenance` per parametro: `kind` ∈ {`client_policy`, `sector_reference`, `professional_judgement`} e `source` di 3–500 caratteri. Un vincolo `CHECK` rifiuta `forge_illustrative`, riservato alla policy illustrativa di sistema, che non è una riga di questa tabella (RULES §12.2, AR-17).
+- `name`: NFKC, 3–80 caratteri, senza caratteri di controllo, di formato o bidirezionali, e controllato contro i termini vietati (RULES §12.1.7, §14.5).
+
+### `intelligence_run` (immutabile, pianificato)
+`(id, tenant_id, kind ∈ {trend, entity_comparison, decomposition, alert_evaluation}, request jsonb, request_hash, rule_set, rule_set_digest, intelligence_sources_sha256, formula_set, policy_id NULL, policy_version NULL, policy_key NULL, policy_hash NULL, disabled_rules jsonb, results_hash, created_by, created_at)`
+
+- `request` è la richiesta canonica (analisi, indicatori, entity di riferimento).
+- `policy_key = 'forge-illustrative@rs-1.0.0'` per la policy illustrativa, in alternativa a `policy_id`/`policy_version`. Per `alert_evaluation` serve esattamente una delle due forme (`CHECK`).
+- `disabled_rules` contiene le regole disattivate, nell'ordine del registry (RULES §12.1.6).
+- `results_hash` = SHA-256 del JSON canonico di valori e valutazioni (RULES §16.6).
+
+### `intelligence_run_input` (immutabile, pianificato)
+`(tenant_id, run_id, ordinal, analysis_id, entity_id, role ∈ {series_period, group_member, group_reference})`
+
+- PK `(run_id, ordinal)`.
+- FK `(tenant_id, entity_id, analysis_id)` → `analysis_run`.
+- La lettura dell'esecuzione richiede la lettura su **tutte** le entity di queste righe; la creazione richiede la scrittura (RULES §8).
+
+### `intelligence_value` (immutabile, pianificato)
+`(tenant_id, run_id, result_id, entity_id, analysis_id, period_end, status ∈ {ok, warning, not_computable}, value_exact text NULL, value numeric(28,10) NULL, unit ∈ {eur, ratio, multiple, days, months, count}, reasons jsonb, inputs jsonb)`
+
+- PK `(run_id, result_id, analysis_id)`. Esempi di `result_id`: `DELTA_REL:ROE`, `DUPONT5.TAX_BURDEN`, `SHAPLEY.DUPONT3.EM`, `BRIDGE:CE.B.7`, `CMP.MEDIAN:ROE`.
+- `reasons`: oggetti `{code, source, ref, message}`, con `ref` array di token canonici (RULES §4.5).
+- `inputs`: riferimenti `{kind, analysis_id, metric_id | result_id, value_exact}` (RULES §15.1).
+
+### `rule_evaluation` (immutabile, pianificato)
+`(tenant_id, run_id, ordinal, rule_id, rule_version, subject NULL, entity_id, analysis_id, period_end, outcome ∈ {triggered, not_triggered, not_evaluable}, severity NULL, inputs jsonb, derived jsonb, parameters jsonb, reasons jsonb, template_id, message_it)`
+
+- PK `(run_id, ordinal)`, nell'ordine di RULES §15.2.
+- `CHECK ((outcome = 'triggered') = (severity IS NOT NULL))`.
+- Si registrano **tutte** le valutazioni delle regole attive, non solo quelle che scattano.
+- `parameters` porta valore, unità, provenienza e `illustrative` (RULES §13.1).
+
+Percorso del lineage: `rule_evaluation.inputs` → `metric_value` → `metric_value.inputs` → `line_item_value.source_ref`.
+
 ## 7. Indici e prestazioni
 
 - Indice `(tenant_id, …)` su ogni tabella di dominio; le policy RLS sono progettate per sfruttarlo.

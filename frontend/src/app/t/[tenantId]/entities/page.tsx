@@ -80,7 +80,7 @@ export default function EntitiesPage() {
   const canCreate = membership && ["owner", "admin", "analyst"].includes(membership.role);
 
   return (
-    <Shell>
+    <Shell nav={{ tenantId }}>
       <PageHeader
         crumbs={[{ label: "Organizzazioni", href: "/tenants" }, { label: membership?.tenant_name ?? "Aziende" }]}
         title={membership?.tenant_name ?? "Aziende analizzate"}

@@ -6,6 +6,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** The problem's machine-readable `code`, when the API gives one. */
+    readonly code?: string,
   ) {
     super(message);
   }
@@ -138,6 +140,51 @@ export interface Snapshot {
   confirmed_at: string;
 }
 
+export interface SnapshotDetail extends Snapshot {
+  values: Record<string, string>;
+  comparative: Record<string, string> | null;
+  /** "<column>:<code>" → where the confirmed value came from (cell, concept or correction). */
+  sources: Record<string, Record<string, string>>;
+}
+
+export interface MetricInput {
+  ref: string;
+  period: string;
+  value: string | null;
+}
+
+export interface MetricResult {
+  metric_id: string;
+  name: string;
+  formula: string;
+  status: "ok" | "not_computable" | string;
+  value: string | null;
+  unit: "eur" | "ratio" | "multiple" | "days" | "months" | string;
+  variants: Record<string, string>;
+  reasons: { code: string; message: string }[];
+  inputs: MetricInput[];
+}
+
+export interface AnalysisSummary {
+  id: string;
+  entity_id: string;
+  current_snapshot_id: string;
+  prior_snapshot_id: string | null;
+  formula_set: string;
+  formula_set_digest: string;
+  engine_sources_sha256: string;
+  parameters_hash: string;
+  blocked: boolean;
+  created_by: string;
+  created_at: string;
+}
+
+export interface Analysis extends AnalysisSummary {
+  parameters: Record<string, unknown>;
+  validation: ValidationItem[];
+  results: MetricResult[];
+}
+
 export interface CorrectionInput {
   column: "current" | "comparative";
   code: string;
@@ -189,13 +236,15 @@ async function send(
   const resp = await fetch(`/api/v1${path}`, { method, headers, body, cache: "no-store" });
   if (!resp.ok) {
     let detail: string | undefined;
+    let code: string | undefined;
     try {
-      const problem = (await resp.json()) as { detail?: unknown };
+      const problem = (await resp.json()) as { detail?: unknown; code?: unknown };
       if (typeof problem.detail === "string") detail = problem.detail;
+      if (typeof problem.code === "string") code = problem.code;
     } catch {
       // Non-JSON error body: fall back to a generic message.
     }
-    throw new ApiError(resp.status, detail ?? FALLBACK[resp.status] ?? "Errore imprevisto.");
+    throw new ApiError(resp.status, detail ?? FALLBACK[resp.status] ?? "Errore imprevisto.", code);
   }
   return resp;
 }
@@ -257,6 +306,17 @@ export const api = {
     }),
   listSnapshots: (tenant: string, entity: string) =>
     request<Snapshot[]>("GET", `/entities/${seg(entity)}/snapshots`, { tenant }),
+  getSnapshot: (tenant: string, snapshot: string) =>
+    request<SnapshotDetail>("GET", `/snapshots/${seg(snapshot)}`, { tenant }),
+  listAnalyses: (tenant: string, entity: string) =>
+    request<AnalysisSummary[]>("GET", `/entities/${seg(entity)}/analyses?limit=20`, { tenant }),
+  getAnalysis: (tenant: string, analysis: string) =>
+    request<Analysis>("GET", `/analyses/${seg(analysis)}`, { tenant }),
+  createAnalysis: (tenant: string, entity: string, current: string, prior: string | null) =>
+    request<Analysis>("POST", `/entities/${seg(entity)}/analyses`, {
+      tenant,
+      body: { current_snapshot_id: current, prior_snapshot_id: prior },
+    }),
   excelTemplate: async (tenant: string): Promise<Blob> =>
     (await send("GET", "/documents/excel-template", { tenant })).blob(),
 };
@@ -291,3 +351,61 @@ export const ROLE_LABELS: Record<string, string> = {
   viewer: "Viewer",
   external_auditor: "Revisore esterno",
 };
+
+/** Round an exact decimal string for display, half away from zero, without floating point.
+ * Display only: every value comes from the engine (CLAUDE.md §2.3). */
+export function roundDecimal(value: string, digits: number): string {
+  const negative = value.startsWith("-");
+  const [int = "0", frac = ""] = (negative ? value.slice(1) : value).split(".");
+  if (frac.length <= digits) {
+    const out = digits ? `${int}.${frac.padEnd(digits, "0")}` : int;
+    return negative ? `-${out}` : out;
+  }
+  let scaled = BigInt(`${int}${frac.slice(0, digits)}`);
+  if ((frac[digits] ?? "0") >= "5") scaled += 1n;
+  const text = scaled.toString().padStart(digits + 1, "0");
+  const out = digits ? `${text.slice(0, -digits)}.${text.slice(-digits)}` : text;
+  const isZero = /^[0.]+$/.test(out);
+  return negative && !isZero ? `-${out}` : out;
+}
+
+/** Move the decimal point right (a ratio shown as a percentage), on the string. */
+export function shiftDecimal(value: string, places: number): string {
+  const negative = value.startsWith("-");
+  const [int = "0", frac = ""] = (negative ? value.slice(1) : value).split(".");
+  const padded = frac.padEnd(places, "0");
+  const whole = `${int}${padded.slice(0, places)}`.replace(/^0+(?=\d)/, "");
+  const rest = padded.slice(places);
+  return `${negative ? "-" : ""}${whole}${rest ? `.${rest}` : ""}`;
+}
+
+function italian(value: string): string {
+  const negative = value.startsWith("-");
+  const [int = "0", dec] = (negative ? value.slice(1) : value).split(".");
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${negative ? "−" : ""}${grouped}${dec ? `,${dec}` : ""}`;
+}
+
+/** An engine value in its unit, as Italian text. */
+/** A parameter as given (no rounding), with the Italian decimal comma. */
+export function formatPlain(value: string | null): string {
+  return value === null ? "—" : italian(value);
+}
+
+export function formatMetric(value: string | null, unit: string): string {
+  if (value === null) return "—";
+  switch (unit) {
+    case "eur":
+      return `${italian(roundDecimal(value, 0))} €`;
+    case "ratio":
+      return `${italian(roundDecimal(shiftDecimal(value, 2), 1))} %`;
+    case "multiple":
+      return `${italian(roundDecimal(value, 2))}×`;
+    case "days":
+      return `${italian(roundDecimal(value, 0))} gg`;
+    case "months":
+      return `${italian(roundDecimal(value, 1))} mesi`;
+    default:
+      return italian(roundDecimal(value, 2));
+  }
+}

@@ -4,6 +4,41 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 
 ## [Non rilasciato] — M3 Ingestione XBRL/Excel (in corso)
 
+### Aggiunto (chiusura M3 e design v2, 2026-12-08)
+- Pagina delle analisi: esecuzione su uno snapshot confermato, indicatori di sintesi, tabelle per famiglia, scheda "Origine" che risale da ogni indicatore agli input, fino alla voce del prospetto e al concetto XBRL o alla cella Excel da cui proviene, con link al documento. Nessun calcolo nel browser.
+- E2E-01b in CI: upload di un XBRL sintetico → revisione → correzione → conferma → analisi → lineage fino al concetto; il job E2E avvia anche il worker con storage temporaneo sul runner.
+- `docs/RULES_rs-1.0.0.md` (specifica M2b.0, 19 regole, Shapley e DuPont) con FR-INT-01…08 in `PRODUCT_SPEC.md`; review indipendente `docs/security-reviews/M2b0-rules-spec-review-2026-12-08.md` (approvabile con correzioni). Specifica v1.1 con i rilievi R-01…R-30 recepiti: messaggi a parti fisse con template completi (Appendice B), `ref` ordinato, nomi dal registry, policy illustrativa marcata, normalizzazione Unicode dei termini vietati, tabelle pianificate in `DATABASE_SCHEMA.md` §6bis e piano GI in `TEST_PLAN.md`. La migrazione M2b diventa `0010`.
+
+### Modificato (design v2 "strumento di verifica", 2026-12-08)
+- Rail di navigazione scura con contesto dell'azienda, barra di comando con palette ⌘K (pagine, voci del prospetto, indicatori), tema chiaro e scuro con contrasti verificati (testo ≥ 4,5:1, bordi dei campi ≥ 3:1), icone disegnate per il progetto.
+- Pagina del documento: barra "Stato della verifica" con una tacca per voce, sigillo con animazione di timbro alla conferma, link alle analisi; pannello a scomparsa sotto i 1024 px.
+- Accessibilità (review UI indipendente del design v2, 2 P0 e 6 P1 corretti):
+  - la scheda "Origine" è un `<dialog>` modale nativo (pagina inerte, Esc, focus contenuto);
+  - anello di focus e segno della pagina corrente sulla barra scura a ≥ 6,6:1;
+  - menu mobile con focus all'apertura, pagina inerte e ritorno del focus al pulsante;
+  - palette che non perde il focus, con il numero di risultati annunciato;
+  - ritorno del focus quando l'indicatore è stato aperto dalla palette;
+  - `scroll-padding` sotto la barra fissa;
+  - un titolo per pagina;
+  - barra di verifica a ≥ 3:1, con forme diverse per stato.
+- Rifiniture P2:
+  - barra superiore senza vetro;
+  - indicatori di sintesi in una striscia unica;
+  - tema applicato prima del primo disegno;
+  - scorciatoia mostrata come Ctrl K fuori da macOS;
+  - modalità a contrasto forzato;
+  - bersagli da 44 px su mobile;
+  - avviso "Sviluppo" visibile anche su mobile;
+  - parametri con la virgola decimale;
+  - "Versione delle formule";
+  - monospazio solo sugli identificativi nella scheda.
+
+### Sicurezza (chiusura M3, review indipendente `docs/security-reviews/M3-closing-2026-12-08.md`)
+- Al massimo 10 organizzazioni possedute per utente, creazioni serializzate per utente: i limiti per tenant non si aggirano più creando tenant (F-01; il resto in TD-04).
+- Migrazione `0009`: un job interrotto (`running` con lease di 5 minuti scaduto) torna in coda contando il tentativo, oppure finisce `failed` con `LeaseExpired`; il worker sopravvive agli errori del DB con attesa crescente (F-02, TD-12 esteso).
+- Eventi `security.parser_failure` con tenant, entity e job (F-05). Audit `document.reopen` quando la conferma riporta il documento in revisione, stato risultante in `document.correct`, `review_token` in `document.confirm` (F-06).
+- Registrati: parsing non isolato e limite di concorrenza dell'upload tardivo (F-03, F-04 → TD-13), decisione sui permessi `document.*` (F-07, D-M3-5), conteggio non serializzato dei documenti in attesa (F-08 → TD-04), CSP come prerequisito della beta (F-09).
+
 ### Aggiunto (M3.5, 2026-12-08)
 - Test dei file malformati o malevoli (criterio M3_PROPOSAL §9.2 spuntato, 8/10): dopo ogni rifiuto nel job nessuna voce estratta, nessuno snapshot, conferma impossibile (verificato anche sul DB); DTD con entità esterne, annidate e parametriche nel foglio; dimensione dichiarata falsa di una parte dell'archivio; limite complessivo dell'archivio; XXE, entità annidate e file troncati via HTTP anche per XBRL, con risposta `application/problem+json`; valori XBRL con esponente, `NaN`, virgola, concetti con maiuscole diverse.
 - `XBRL_PCI.md`: i concetti fuori dalla tabella sono ignorati per scelta, e una voce di prospetto persa così emerge come errore V-02 (test dedicato).

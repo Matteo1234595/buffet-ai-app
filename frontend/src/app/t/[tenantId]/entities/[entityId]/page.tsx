@@ -149,7 +149,12 @@ export default function EntityPage() {
     : undefined;
 
   return (
-    <Shell>
+    <Shell
+      nav={{
+        tenantId,
+        entity: entity ? { id: entity.id, name: entity.legal_name } : undefined,
+      }}
+    >
       <PageHeader
         crumbs={[
           { label: "Organizzazioni", href: "/tenants" },
@@ -158,6 +163,14 @@ export default function EntityPage() {
         ]}
         title={entity?.legal_name ?? "Azienda"}
         meta={meta}
+        actions={
+          snapshots !== null &&
+          snapshots.length > 0 && (
+            <Link className="button" href={`/t/${tenantId}/entities/${entityId}/analysis`}>
+              Apri le analisi
+            </Link>
+          )
+        }
       />
 
       {error && (

@@ -7,6 +7,7 @@ from typing import Any
 import psycopg
 import pytest
 
+from forge.api.routes.tenants import MAX_OWNED_TENANTS
 from tests.conftest import add_member
 
 
@@ -205,3 +206,17 @@ def test_fiscal_year_end_must_be_a_real_date(new_actor: Any, admin: Any) -> None
             "FROM app_user_membership WHERE tenant_id = %s LIMIT 1",
             (tenant, tenant),
         )
+
+
+def test_owned_organisations_are_capped(new_actor: Any) -> None:
+    """Review M3 closing F-01: per-tenant limits cannot be bypassed by creating tenants
+    at will; the cap is per user and does not affect other users."""
+    actor = new_actor()
+    for n in range(MAX_OWNED_TENANTS):
+        actor.create_tenant(f"FORGE-TEST Studio {n}")
+    resp = actor.request("POST", "/api/v1/tenants", json={"name": "FORGE-TEST in eccesso"})
+    assert (resp.status_code, resp.json()["code"]) == (409, "tenant_limit")
+    assert resp.headers["content-type"].startswith("application/problem+json")
+    names = [m["tenant_name"] for m in actor.request("GET", "/api/v1/me").json()["memberships"]]
+    assert "FORGE-TEST in eccesso" not in names and len(names) == MAX_OWNED_TENANTS
+    new_actor().create_tenant("FORGE-TEST altro utente")

@@ -109,6 +109,8 @@ def test_confirm_creates_the_snapshot_with_lineage(
     assert {"document.confirm", "snapshot.create"} <= set(actions)
     created = next(e for e in events if e["action"] == "snapshot.create")
     assert created["payload"]["source_document_id"] == doc["id"]
+    confirmed = next(e for e in events if e["action"] == "document.confirm")
+    assert len(confirmed["payload"]["review_token"]) == 64  # review M3 closing F-06 (c)
 
 
 def test_corrections_clear_blocking_errors_then_confirm(
@@ -130,6 +132,9 @@ def test_corrections_clear_blocking_errors_then_confirm(
     assert resp.status_code == 201, resp.text
     fixed = resp.json()
     assert fixed["status"] == "needs_confirmation"
+    events = owner.request("GET", "/api/v1/audit-events").json()["items"]
+    corrected = next(e for e in events if e["action"] == "document.correct")
+    assert corrected["payload"]["status"] == "needs_confirmation"  # F-06 (b)
     assert fixed["review"]["blocking"] is False
     line = _lines(fixed)[leaf]
     assert line["corrected"] is True
@@ -470,6 +475,10 @@ def test_confirmation_blocked_by_a_changed_validation(
     assert after["status"] == "needs_review"
     assert after["snapshot_id"] is None
     assert owner.request("GET", f"/api/v1/entities/{entity}/snapshots").json() == []
+    # Review M3 closing F-06 (a): the state change has its own audit event.
+    events = owner.request("GET", "/api/v1/audit-events").json()["items"]
+    reopen = [e for e in events if e["action"] == "document.reopen"]
+    assert len(reopen) == 1 and reopen[0]["payload"]["status"] == "needs_review"
 
 
 def test_database_guards_without_a_tenant_session(

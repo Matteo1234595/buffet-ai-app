@@ -25,6 +25,8 @@ export function PageHeader({
 }) {
   return (
     <header className="page-header">
+      {/* React 19 hoists it to <head>: each page has its own title (WCAG 2.4.2). */}
+      {typeof title === "string" && <title>{`${title} – Forge OS`}</title>}
       {crumbs && crumbs.length > 0 && (
         <nav aria-label="Percorso">
           <ol className="breadcrumb">
@@ -100,11 +102,14 @@ export function Seal({
   version,
   confirmedAt,
   small = false,
+  stamp = false,
 }: {
   snapshotId: string;
   version?: number;
   confirmedAt?: string;
   small?: boolean;
+  /** Just confirmed: the seal lands like a stamp (DESIGN.md §6). */
+  stamp?: boolean;
 }) {
   const when = confirmedAt
     ? new Date(confirmedAt).toLocaleDateString("it-IT", { dateStyle: "medium" })
@@ -117,7 +122,7 @@ export function Seal({
     );
   }
   return (
-    <div className="seal" role="note" aria-label="Prospetto confermato">
+    <div className={stamp ? "seal stamp" : "seal"} role="note" aria-label="Prospetto confermato">
       <strong>Prospetto confermato</strong>
       {version !== undefined && <span>Versione {version}</span>}
       <span>

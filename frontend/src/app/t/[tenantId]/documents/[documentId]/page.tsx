@@ -2,7 +2,9 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { Shell } from "../../../../Shell";
+import { type PaletteItem, usePaletteItems } from "../../../../palette";
 import { formatDate, PageHeader, Panel, Seal, Skeleton, StatusBadge } from "../../../../ui";
 import {
   api,
@@ -80,6 +82,10 @@ export default function DocumentPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
+  // Corrections the user had seen when a confirmation was refused because the review
+  // changed meanwhile: the others are highlighted (review M3 closing F-09 b).
+  const [seenCorrections, setSeenCorrections] = useState<Set<string> | null>(null);
+  const [justConfirmed, setJustConfirmed] = useState(false);
   const amountInput = useRef<HTMLInputElement>(null);
   // Focus moves after React has rendered the form (enabled input, aria-invalid set).
   const pendingFocus = useRef<"focus" | "select" | null>(null);
@@ -163,6 +169,23 @@ export default function DocumentPage() {
   const errors = review?.validation.filter((v) => v.severity === "error").length ?? 0;
   const warnings = review?.validation.filter((v) => v.severity === "warning").length ?? 0;
 
+  const paletteItems = useMemo<PaletteItem[]>(
+    () =>
+      (review?.lines ?? []).map((l) => ({
+        id: `line:${l.column}:${l.code}`,
+        group: `Voci, ${COLUMN_LABELS[l.column].toLowerCase()}`,
+        label: l.label,
+        hint: l.code,
+        icon: "line",
+        run: () => {
+          setColumn(l.column);
+          setFlash(rowId(l.column, l.code));
+        },
+      })),
+    [review],
+  );
+  usePaletteItems(paletteItems);
+
   function markOf(line: ReviewLine): Mark {
     if (flagged.has(line.code)) return MARKS.flagged;
     if (line.extracted_value === null) return MARKS.added;
@@ -228,6 +251,7 @@ export default function DocumentPage() {
         reason: form.reason.trim(),
       });
       setDoc(updated);
+      setSeenCorrections(null);
       const corrected = form;
       setForm(EMPTY_FORM);
       setNotice("Correzione registrata. Il report anomalie è stato ricalcolato.");
@@ -251,9 +275,17 @@ export default function DocumentPage() {
     try {
       await api.confirm(tenantId, documentId, review.token);
       setNotice("Prospetto confermato: ora è disponibile per le analisi.");
+      setSeenCorrections(null);
+      setJustConfirmed(true);
       await load();
     } catch (err) {
       fail(err);
+      if (err instanceof ApiError && err.code === "review_changed") {
+        setSeenCorrections(new Set(review.corrections.map((c) => c.id)));
+        setNotice(
+          "Il prospetto è cambiato mentre lo rivedevi: controlla le correzioni evidenziate prima di confermare di nuovo.",
+        );
+      }
       await load();
     } finally {
       setBusy(false);
@@ -293,15 +325,39 @@ export default function DocumentPage() {
     : undefined;
 
   const confirmedSeal = doc?.status === "confirmed" && doc.snapshot_id && (
-    <Seal
-      snapshotId={doc.snapshot_id}
-      version={snapshot?.version}
-      confirmedAt={snapshot?.confirmed_at}
-    />
+    <>
+      <Link
+        className="button secondary"
+        href={`/t/${tenantId}/entities/${doc.entity_id}/analysis`}
+      >
+        Apri le analisi
+      </Link>
+      <Seal
+        snapshotId={doc.snapshot_id}
+        version={snapshot?.version}
+        confirmedAt={snapshot?.confirmed_at}
+        stamp={justConfirmed}
+      />
+    </>
   );
 
+  const tally = { extracted: 0, corrected: 0, added: 0, flagged: 0 };
+  for (const l of lines) {
+    const m = markOf(l);
+    if (m === MARKS.flagged) tally.flagged += 1;
+    else if (m === MARKS.added) tally.added += 1;
+    else if (m === MARKS.corrected) tally.corrected += 1;
+    else tally.extracted += 1;
+  }
+
   return (
-    <Shell>
+    <Shell
+      nav={{
+        tenantId,
+        entity: entity ? { id: entity.id, name: entity.legal_name } : undefined,
+        current: entity ? `/t/${tenantId}/entities/${entity.id}` : undefined,
+      }}
+    >
       <PageHeader
         crumbs={[
           { label: "Organizzazioni", href: "/tenants" },
@@ -350,6 +406,42 @@ export default function DocumentPage() {
       {review && (
         <div className={editable ? "review-layout has-aside" : "review-layout"}>
           <div className="review-main">
+            <Panel
+              title="Stato della verifica"
+              count={`${lines.length} voci, ${COLUMN_LABELS[shown].toLowerCase()}`}
+            >
+              <div className="panel-body verify">
+                <div
+                  className="verify-bar"
+                  role="img"
+                  aria-label={`Voci nell'ordine del prospetto: ${tally.extracted} estratte, ${tally.corrected} corrette, ${tally.added} aggiunte, ${tally.flagged} citate in anomalie.`}
+                >
+                  {lines.map((l) => (
+                    <i
+                      key={rowId(l.column, l.code)}
+                      className={`${markOf(l).kind}${l.total ? " total" : ""}`}
+                      title={`${l.code} ${l.label}`}
+                    />
+                  ))}
+                </div>
+                <dl className="verify-stats">
+                  {(
+                    [
+                      ["extracted", "estratte dalla fonte"],
+                      ["corrected", "corrette"],
+                      ["added", "aggiunte"],
+                      ["flagged", "in anomalia"],
+                    ] as const
+                  ).map(([k, label]) => (
+                    <div key={k}>
+                      <span className={`swatch ${MARKS[k].kind}`} aria-hidden="true" />
+                      <dt>{label}</dt>
+                      <dd>{tally[k]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </Panel>
             <Panel
               title="Report anomalie"
               count={review.validation.length === 0 ? "nessuna" : review.validation.length}
@@ -580,9 +672,14 @@ export default function DocumentPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {review.corrections.map((c) => (
-                        <tr key={c.id}>
-                          <td>{formatDate(c.created_at)}</td>
+                      {review.corrections.map((c) => {
+                        const isNew = seenCorrections !== null && !seenCorrections.has(c.id);
+                        return (
+                        <tr key={c.id} className={isNew ? "changed" : undefined}>
+                          <td>
+                            {formatDate(c.created_at)}
+                            {isNew && <span className="badge new-mark">nuova</span>}
+                          </td>
                           <td className="code">
                             <code>{c.code}</code>
                             {c.column === "comparative" ? " esercizio precedente" : ""}
@@ -592,7 +689,8 @@ export default function DocumentPage() {
                           </td>
                           <td className="reason">{c.reason}</td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

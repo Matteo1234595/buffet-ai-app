@@ -95,7 +95,7 @@ Scelte [O]:
 6. **Nessuna soglia nel codice delle regole.** I valori arrivano solo dalla policy. La policy illustrativa `forge-illustrative@rs-1.0.0` è definita nella specifica, si sceglie esplicitamente (mai di default) e ogni suo parametro porta `illustrative = true`.
 7. **Spiegazione da template, senza LLM.** Template italiani versionati per regola; numeri formattati in modo deterministico (half-even, formato italiano); ogni alert cita valori, esercizio, regola e versione, soglia e provenienza; nessun dato C4 nei log.
 
-## 5. Modello dati (migrazione `0009`)
+## 5. Modello dati (migrazione `0010`; `0009` è stata usata dal lease dei job alla chiusura di M3)
 
 Tutte le tabelle: `tenant_id`, RLS abilitata e forzata (`tenant_isolation`, USING e WITH CHECK); per `forge_app` solo `SELECT, INSERT`; immutabilità con `forge_reject_record_mutation()`; test ISO-01…04 nella stessa modifica. Su `analysis_run` si aggiunge `UNIQUE (tenant_id, entity_id, id)` per le chiavi esterne composte.
 
@@ -145,7 +145,7 @@ Eventi di audit `rule_policy.create` e `intelligence.run` con id e hash, mai val
 | M2b.1 | Pacchetto puro: `AnalysisView`, comparabilità, confronti, trend, scomposizioni; contratto import-linter, purezza, impronta; test unitari e property-based (additività, simmetria, determinismo) | 4–5 giorni |
 | M2b.2 | Registry `rs-1.0.0`, valutazione delle regole, policy illustrativa, template; test dei termini vietati e di monotonia rispetto alle soglie | 3–4 giorni |
 | M2b.3 | Golden GI-01…GI-08 (serie di 3–4 esercizi per entity sintetiche `FORGE-TEST-`, più un gruppo di confronto); riferimento indipendente in `Fraction` scritto **solo dalla specifica** da un agente che non legge il pacchetto; `generate_expected --check` | 3–4 giorni, in parallelo a M2b.1–2 |
-| M2b.4 | Migrazione 0009, persistenza, API, audit, isolamento, parità attraverso API e DB, riproducibilità; security review indipendente | 4–5 giorni |
+| M2b.4 | Migrazione 0010, persistenza, API, audit, isolamento, parità attraverso API e DB, riproducibilità; security review indipendente | 4–5 giorni |
 | M2b.5 | UI (trend, scomposizioni, alert con "perché" e lineage, editor di policy con provenienza), E2E, chiusura | 3–5 giorni |
 
 Totale stimato **3–4 settimane**.

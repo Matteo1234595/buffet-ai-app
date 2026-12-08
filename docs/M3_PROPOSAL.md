@@ -124,6 +124,8 @@ Il dettaglio dei permessi (es. un `viewer` può leggere analisi ma non crearle) 
 
 **Nota M3.1:** snapshot e analisi usano il livello di accesso all'entity (lettura/scrittura, con il tetto del ruolo), come le route di `entities.py`; non sono stati introdotti permessi `analysis.*` separati perché non distinguerebbero nessun caso in più. I permessi `document.*` saranno valutati con M3.2.
 
+**Decisione sui permessi `document.*` (chiusura M3, review F-07).** Upload, correzione, conferma e rifiuto richiedono tutti l'accesso in scrittura all'entity, con il tetto del ruolo (`viewer` e `external_auditor` non scrivono). Non sono stati introdotti permessi `document.*` distinti: oggi non separerebbero nessun ruolo esistente, e la stessa persona può correggere e confermare. Il doppio controllo (chi corregge non conferma) resta un'opzione per tenant da valutare con il fondatore prima della beta (decisione pendente D-M3-5 in `RIPRESA.md`). La conferma resta legata alla revisione mostrata (`review_token`, registrato in `document.confirm`).
+
 ## 7. Sicurezza dell'upload e del parsing (PR sensibile: review §10 obbligatoria)
 
 | Minaccia | Controllo |
@@ -173,8 +175,8 @@ Totale stimato **3–4 settimane**, coerente con la ROADMAP. Agenti: autore e re
 - [x] Snapshot e valori immutabili a livello DB (test di UPDATE/DELETE rifiutati). — Snapshot e valori dal M3.1 (`test_finance_persistence.py`); correzioni append-only e documento confermato in stato finale dal M3.4 (`test_review.py::test_database_guards`).
 - [x] Ricalcolo riproducibile: stessa analisi, stessi valori, stesso digest. — `test_finance_persistence.py::test_rerun_is_reproducible_and_runs_are_recorded`.
 - [x] Test di isolamento verdi per ogni nuova tabella; copertura ≥ 80% su `ingestion`. — ISO-01…05 su tutte le tabelle di M3.1, M3.2 e M3.4 (`document_correction`); copertura dei moduli di `forge.ingestion` 92–99% (`make check` del 2026-12-08).
-- [ ] E2E: upload → revisione → conferma → analisi → lettura del lineage fino alla cella o al concetto.
-- [ ] Security review indipendente completata con la checklist §10.
+- [x] E2E: upload → revisione → conferma → analisi → lettura del lineage fino alla cella o al concetto. — 2026-12-08: E2E-01b in CI (`frontend/e2e/flows.spec.ts`) con API, worker e Postgres sul runner: XBRL sintetico `ordinario-full` → V-02 → correzione motivata di SP.C.II.5ter.E → conferma → "Esegui analisi" → scheda "Origine" dei ricavi fino al concetto `itcc-ci:ValoreProduzioneRicaviVenditePrestazioni` → documento.
+- [x] Security review indipendente completata con la checklist §10. — `docs/security-reviews/M3-closing-2026-12-08.md` (M3 nel suo insieme, approvabile con correzioni: F-01, F-02, F-05, F-06 corretti; F-03, F-04, F-07, F-08, F-09 registrati) e `docs/security-reviews/M3-closing-fixes-2026-12-08.md` (review delle correzioni: S-01, S-06, S-07, S-08 corretti, residui in TD-04 e TD-12; "M3 si può chiudere").
 
 ## 10. Decisioni richieste al fondatore
 

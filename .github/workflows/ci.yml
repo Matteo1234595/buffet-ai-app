@@ -87,7 +87,8 @@ jobs:
 
   e2e:
     # Full local stack on the runner: Postgres service, API in development mode with the
-    # dev signing key generated on the runner, Next dev server with the dev login.
+    # dev signing key generated on the runner, job worker with storage in RUNNER_TEMP,
+    # Next dev server with the dev login.
     # Synthetic FORGE-TEST data only; nothing leaves the runner.
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -108,6 +109,7 @@ jobs:
       FORGE_WORKER_PASSWORD: ci-ephemeral-worker  # secret-scan: allow
       FORGE_MIGRATIONS_DATABASE_URL: postgresql+psycopg://forge_owner:ci-ephemeral-owner@localhost:5432/forge_e2e  # secret-scan: allow
       FORGE_DATABASE_URL: postgresql+psycopg://forge_app:ci-ephemeral-app@localhost:5432/forge_e2e  # secret-scan: allow
+      FORGE_WORKER_DATABASE_URL: postgresql+psycopg://forge_worker:ci-ephemeral-worker@localhost:5432/forge_e2e  # secret-scan: allow
       FORGE_ENV: development
       FORGE_OIDC_ISSUER: https://idp.forge-dev.invalid/
       FORGE_OIDC_AUDIENCE: forge-api-dev
@@ -141,20 +143,25 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
-      - name: Start API and web
+      - name: Document storage on the runner (uploads of synthetic fixtures only)
+        run: |
+          mkdir -p "$RUNNER_TEMP/forge-documents"
+          echo "FORGE_DOCUMENT_STORAGE_DIR=$RUNNER_TEMP/forge-documents" >> "$GITHUB_ENV"
+      - name: Start API, worker and web
         run: |
           (cd backend && nohup .venv/bin/uvicorn --factory forge.api.app:main \
             --host 127.0.0.1 --port 8000 > ../api.log 2>&1 &)
+          (cd backend && nohup .venv/bin/python -m forge.worker > ../worker.log 2>&1 &)
           (cd frontend && nohup npm run dev > ../web.log 2>&1 &)
           for i in $(seq 1 60); do
             curl -fsS http://127.0.0.1:8000/healthz > /dev/null \
               && curl -fsS http://127.0.0.1:3000/login > /dev/null && exit 0
             sleep 2
           done
-          echo "stack did not start"; tail -50 api.log web.log; exit 1
+          echo "stack did not start"; tail -50 api.log worker.log web.log; exit 1
       - name: Playwright E2E
         working-directory: frontend
         run: npm run e2e
       - name: Stack logs on failure
         if: failure()
-        run: tail -100 api.log web.log
+        run: tail -100 api.log worker.log web.log

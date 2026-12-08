@@ -283,11 +283,14 @@ def confirm(
         return None, current
     sources: dict[tuple[str, str], dict[str, str]] = {}
     for ln in current.lines:
-        ref = {"document_id": str(document.id), "extraction_run_id": str(current.run.id)}
+        ref: dict[str, str] = {}
         if ln.correction_id is not None:
             ref["correction_id"] = str(ln.correction_id)
         elif ln.source_ref is not None:
             ref.update(ln.source_ref)
+        # Server keys last: a parser's source_ref can never replace them (review S-07).
+        ref["document_id"] = str(document.id)
+        ref["extraction_run_id"] = str(current.run.id)
         sources[(ln.column, ln.code)] = ref
     try:
         snapshot = snapshots.create_snapshot(

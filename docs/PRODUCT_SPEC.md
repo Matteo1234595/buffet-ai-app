@@ -160,6 +160,20 @@ Priorità MoSCoW. ID stabili, referenziati da test e roadmap.
 | FR-AI-07 | Registro completo dell'interazione (vedi DATABASE_SCHEMA `ai_interaction`) | M |
 | FR-AI-08 | Feedback utente (corretto/errato) sulla risposta | S |
 
+### 5.8 Financial Intelligence (M2b)
+Specifica normativa: `docs/RULES_rs-1.0.0.md` (rule set `rs-1.0.0`, compatibile con `fs-1.1.0`). Pacchetto puro `forge.finance.intelligence`, sopra le analisi salvate; nessuna chiamata LLM; approvazione in `docs/M2B_PROPOSAL.md` (D-M2b-1…D-M2b-5).
+
+| ID | Requisito | Priorità |
+|---|---|---|
+| FR-INT-01 | Confronto tra esercizi consecutivi della stessa entity: variazione assoluta e relativa di ogni indicatore, con verifica di comparabilità (formula set, varianti, parametri, durata del periodo, versione del bilancio precedente) e `not_computable` motivato, mai confronti silenziosi | M |
+| FR-INT-02 | Trend su 3 o più esercizi consecutivi: pendenza ai minimi quadrati sull'indice dell'esercizio e numero di peggioramenti consecutivi secondo una direzione di lettura dichiarata; nessuna proiezione | M |
+| FR-INT-03 | Confronto tra entity dello stesso tenant: affiancamento, differenza rispetto a un'entity di riferimento scelta dall'utente, mediana del gruppo; creazione con permesso di scrittura e lettura con permesso di lettura su **ogni** entity coinvolta (altrimenti 404); nessun punteggio né graduatoria | M |
+| FR-INT-04 | Scomposizione delle variazioni: ROE DuPont a 3 e 5 fattori dal lineage di ROE e ROA, ROI = ROS × rotazione del CIN, ponte dell'EBITDA per voce (residuo esattamente zero), ponte volume/margine; attribuzione additiva con valore di Shapley e residuo salvato e verificato | M |
+| FR-INT-05 | Regole di deterioramento e anomalia del rule set versionato `rs-1.0.0` (livello, condizioni di fatto, deterioramento, coerenza) con esiti `triggered`/`not_triggered`/`not_evaluable`, motivazioni ordinate, digest, impronta dei sorgenti e golden test indipendenti | M |
+| FR-INT-06 | Policy di soglie versionate e immutabili per tenant o entity, complete per ogni regola, con provenienza obbligatoria di ogni parametro; nessuna soglia nel codice; policy illustrativa selezionabile solo esplicitamente e sempre marcata; nessuna policy di default | M |
+| FR-INT-07 | Valutazioni ed esecuzioni persistite e riproducibili: ogni valutazione (anche non scattata o non valutabile) con regola e versione, parametri con provenienza, severità, template, messaggio e lineage fino a `metric_value` e alla voce del documento | M |
+| FR-INT-08 | Spiegazioni deterministiche da template versionati, senza LLM, con soli valori calcolati e formattazione italiana deterministica; linguaggio di fatto, nessun giudizio di insolvenza, crisi d'impresa, rating o merito creditizio, nessuna raccomandazione (test dei termini vietati) | M |
+
 ## 6. Requisiti non funzionali
 
 | ID | Categoria | Requisito | Target misurabile |

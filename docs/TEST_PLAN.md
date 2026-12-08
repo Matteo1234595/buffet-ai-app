@@ -49,6 +49,34 @@ Implementazione: `backend/tests/finance/golden/` (README con schema JSON, verifi
 
 Rinviati a M5 (richiedono il modulo di forecasting): debito a tasso variabile e stress tassi, stagionalità e forecast mensile.
 
+### 2.2 Catalogo golden Financial Intelligence (M2b) — pianificato M2b.1
+
+Specifica normativa: `docs/RULES_rs-1.0.0.md` §16.4–§16.5.
+
+**Fixture.** Ogni dataset è un file JSON congelato in `backend/tests/finance/intelligence/golden/fixtures/GI-xx.json`, che contiene:
+- le viste delle analisi (`AnalysisView`: metadati, risultati del motore con varianti, motivazioni e lineage);
+- le richieste di esecuzione e le policy;
+- i prospetti sintetici `FORGE-TEST-` da cui le analisi sono generate.
+
+Un test riesegue il motore `fs-1.1.0` sui prospetti e verifica che i risultati congelati coincidano. I fixture marcati `synthetic_view` (casi costruiti a mano) sono esclusi da quel test.
+
+**Riferimento.** L'implementazione di riferimento indipendente in `fractions.Fraction` è scritta **solo** dalla specifica e dai fixture, da un agente che non legge `forge.finance.intelligence` (M2b.3).
+
+| ID | Profilo | Scopo |
+|---|---|---|
+| GI-01 | Serie di 4 esercizi di 12 mesi | Tutte le regole con esiti misti; trend; DuPont 3/5, ROI2, Shapley a 3, 5 e 2 fattori; VOLMARGIN; LIV-06 con valore |
+| GI-02 | Serie con un esercizio breve | `annualized`, `period_length_differs`, DuPont annualizzato; esercizi di 365 e 366 giorni equivalenti |
+| GI-03 | Varianti e parametri | `variant_mismatch` (anche `average`; DSCR con `ebitda` diverso); `parameter_differs` transitivo (`nopat_tax_rate` su ROIC); COE-01 con `vat_rate` dal lineage di DSO |
+| GI-04 | Analisi bloccate e versioni | `analysis_blocked`, anche con `t = 0` (prevale `insufficient_history`); `prior_snapshot_differs`; `prior_snapshot_id` NULL |
+| GI-05 | Schema abbreviato e motivi del motore | `not_computable` propagati; DSCR `missing_parameter` e `requires_forecast_module`; ICR con oneri nulli; DPO con denominatore nullo (messaggio del motore escluso dal test dei termini) |
+| GI-06 | Segni e ponti | EBT ed EBIT negativi (`sign_not_interpretable`), `zero_denominator`, ponte dell'EBITDA nelle tre varianti con `-0.00` canonicalizzato |
+| GI-07 | Gruppo di 5 entity | Membro `not_computable`, mediana pari e dispari, chiusure diverse (`period_differs`) |
+| GI-08 | Soglie e policy | Valori esattamente sulle soglie, disambiguazione della presentazione, policy di cliente contro illustrativa, `disabled_rules`, `PFN_EBITDA` con `negative_denominator`, DET-03 su soggetti `lower_is_favourable` |
+
+**Confronto con il riferimento.**
+- Valutazioni: stesso esito, stessa severità, stessa sequenza di motivazioni (`code`, `source`, `ref`, `message`) e stesso `message_it`.
+- Valori: stesso stato, stesse motivazioni e scarto ≤ 1e-9.
+
 ## 3. Test del Financial Engine
 
 | ID | Test | Criterio |
@@ -68,6 +96,22 @@ Rinviati a M5 (richiedono il modulo di forecasting): debito a tasso variabile e 
 | FE-13 | Versioning | Cambiare una formula senza bump di `formula_set` fa fallire la CI (hash del sorgente) — ✅ M2 (`FINGERPRINTS.json`, `test_fingerprint.py`) |
 | FE-14 | Parità attraverso API e DB | GD-01…GD-16 inviati come snapshot via API, analizzati e riletti dal DB: stesso stato, scarto ≤ 1e-9 e stesso report di validazione del riferimento — ✅ M3.1 (`test_finance_persistence.py::test_golden_parity_through_api_and_database`) |
 | FE-15 | Riproducibilità persistita | Stessa analisi rieseguita → stessi valori, stesso `parameters_hash`, digest e impronta dei sorgenti; alterazione dei valori di uno snapshot rilevata da `content_hash` — ✅ M3.1 (`test_rerun_is_reproducible_and_runs_are_recorded`, `test_content_hash_detects_altered_values`) |
+
+## 3bis. Test del Financial Intelligence Engine (M2b) — pianificato M2b.1
+
+| ID | Test | Criterio | Incremento |
+|---|---|---|---|
+| FI-01 | Golden GI-01…GI-08 contro il riferimento in `Fraction` | Come §2.2 | M2b.3 |
+| FI-02 | Contratto del lineage (RULES §3.4) su GD-01…GD-16 | Forma di `inputs` di ROE, ROA e degli aggregati dell'EBITDA; voci del lineage uguali a quelle del `Resolver` | M2b.1 |
+| FI-03 | Riproduzione dei fixture dal motore | I risultati congelati dei fixture non `synthetic_view` coincidono con una nuova esecuzione di `fs-1.1.0` | M2b.3 |
+| FI-04 | Identità e additività | Property-based: residuo Shapley entro il vincolo di RULES §10.3.5; simmetria (permutare i fattori permuta i contributi); fattore invariato → contributo 0; ponte per voce con residuo esattamente 0 | M2b.1 |
+| FI-05 | Determinismo | Stessa richiesta → stesso `results_hash` | M2b.1 / M2b.4 |
+| FI-06 | Monotonia delle soglie | Regole di minimo: scatta con `s` ⇒ scatta con ogni `s' > s`; regole di massimo: con ogni `s' < s`; l'uguaglianza non scatta | M2b.2 |
+| FI-07 | Nessuna soglia nel codice | Test AST: nessun letterale numerico di soglia nei sorgenti delle regole | M2b.2 |
+| FI-08 | Termini vietati | RULES §14.5 su registry, nomi, template, nomi delle policy e `message_it` dei golden (esclusi i messaggi del motore); test separato che elenca i messaggi del motore con termini dell'elenco | M2b.2 |
+| FI-09 | Purezza e impronta | Contratto import-linter, nessun `float`, `FINGERPRINTS.json` del pacchetto (equivalente di FE-13) | M2b.1 |
+| FI-10 | Policy | Senza policy → 422; policy incompleta o con `forge_illustrative` → 422; policy di un'altra entity → 422 `policy_entity_mismatch`; nome non conforme → 422 | M2b.4 |
+| FI-11 | Isolamento | ISO-01…04 sulle nuove tabelle; ISO-05 e ISO-09 sulle nuove route; confronto tra entity negato (404) senza accesso a tutte le entity | M2b.4 |
 
 ## 4. Test di isolamento tenant (bloccanti)
 
@@ -139,6 +183,8 @@ Ogni cambio di modello, versione di prompt o definizione di tool richiede il rer
 | E2E-04 | Domanda all'assistente → risposta con citazioni → click su citazione → lineage fino al documento |
 | E2E-05 | Viewer tenta upload → negato; Analyst non assegnato tenta accesso entity → negato |
 | E2E-06 | Superamento budget AI del tenant → degradazione controllata e messaggio chiaro |
+
+Stato (2026-12-08): in CI su `next dev` con API, worker e Postgres sul runner (`frontend/e2e/flows.spec.ts`). **E2E-01a** login → organizzazione → aziende. **E2E-01b** E2E-01 senza il report PDF (M5): carica XBRL sintetico → anomalia V-02 → correzione motivata → conferma con sigillo → analisi → scheda "Origine" fino al concetto XBRL → documento. **E2E-05** parziale: token non valido, owner senza MFA.
 
 ## 8. Tracciabilità requisiti → test
 

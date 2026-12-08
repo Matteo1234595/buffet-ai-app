@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -403,9 +404,12 @@ def set_status(conn: Connection, document_id: UUID, status: str) -> None:
     )
 
 
-def _parse(data: bytes, kind: str) -> tuple[ParsedStatement | None, str | None]:
+def _parse(
+    data: bytes, kind: str, where: Mapping[str, str]
+) -> tuple[ParsedStatement | None, str | None]:
     """The parsed content, or the refusal code. A defect of the parser on a crafted file
-    must still end in a final state (review M3.2 F-02), so nothing escapes as such."""
+    must still end in a final state (review M3.2 F-02), so nothing escapes as such.
+    ``where`` (tenant, entity, job) makes the security event attributable (M3 F-05)."""
     try:
         if kind == XBRL:
             return xbrl.read_instance(data), None
@@ -416,7 +420,7 @@ def _parse(data: bytes, kind: str) -> tuple[ParsedStatement | None, str | None]:
         security_log.error(
             "document parser failure: %s",
             type(exc).__name__,
-            extra={"event": "security.parser_failure"},
+            extra={"event": "security.parser_failure", **where},
         )
         return None, "internal_error"
 
@@ -436,7 +440,9 @@ def validation_report(statement: Statement) -> tuple[list[dict[str, Any]], bool]
     return items, bool(report.blocking)
 
 
-def _checked_validation(statement: Statement) -> tuple[list[dict[str, Any]], bool] | None:
+def _checked_validation(
+    statement: Statement, where: Mapping[str, str]
+) -> tuple[list[dict[str, Any]], bool] | None:
     """The validation report, or None if the engine fails on what the parser accepted:
     the document must still reach a final state (review M3.3 F-08)."""
     try:
@@ -445,7 +451,7 @@ def _checked_validation(statement: Statement) -> tuple[list[dict[str, Any]], boo
         security_log.error(
             "document validation failure: %s",
             type(exc).__name__,
-            extra={"event": "security.parser_failure"},
+            extra={"event": "security.parser_failure", **where},
         )
         return None
 
@@ -522,6 +528,11 @@ def extract_document(conn: Connection, job: ClaimedJob, store: DocumentStore) ->
     issues: list[dict[str, str]] = []
     validation: list[dict[str, Any]] = []
     parsed: ParsedStatement | None = None
+    where = {
+        "tenant_id": str(job.tenant_id),
+        "entity_id": str(document.entity_id),
+        "job_id": str(job.id),
+    }
     try:
         data = store.get(job.tenant_id, document.storage_key, document.sha256)
     except StorageIntegrityError:
@@ -530,15 +541,10 @@ def extract_document(conn: Connection, job: ClaimedJob, store: DocumentStore) ->
         error_code = "storage_integrity"
         security_log.error(
             "document storage integrity check failed",
-            extra={
-                "event": "security.document_integrity",
-                "tenant_id": str(job.tenant_id),
-                "entity_id": str(document.entity_id),
-                "job_id": str(job.id),
-            },
+            extra={"event": "security.document_integrity", **where},
         )
     else:
-        parsed, error_code = _parse(data, document.kind)
+        parsed, error_code = _parse(data, document.kind, where)
     if parsed is not None:
         issues = [i.as_dict() for i in parsed.issues]
         if parsed.has_errors:
@@ -549,7 +555,7 @@ def extract_document(conn: Connection, job: ClaimedJob, store: DocumentStore) ->
                 # The parser already checks the header, codes, amounts and the period.
                 error_code = "statement_invalid"
             else:
-                checked = _checked_validation(statement)
+                checked = _checked_validation(statement, where)
                 if checked is None:
                     error_code = "internal_error"
                 else:

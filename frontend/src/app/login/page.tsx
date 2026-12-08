@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { logout, setDevToken, startOidcLogin } from "@/lib/auth";
 import { authMode, oidcConfigured } from "@/lib/config";
+import { Icon } from "../icons";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,9 +31,14 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="login-wrap">
+    <main className="login-page">
+      <title>Accesso – Forge OS</title>
+      <div className="login-wrap">
       <section className="panel">
         <div className="panel-body">
+          <span className="brand-mark">
+            <Icon name="logo" size={22} />
+          </span>
           <h1>Forge OS</h1>
           <p className="lede">
             Bilanci verificati voce per voce, analisi con l&apos;origine di ogni numero.
@@ -85,6 +91,7 @@ export default function LoginPage() {
           )}
         </div>
       </section>
+      </div>
     </main>
   );
 }

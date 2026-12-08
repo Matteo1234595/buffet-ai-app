@@ -417,7 +417,7 @@ def correct_document(
         with tenant_transaction(engine, ctx.tenant_id, ctx.user_id) as conn:
             document = _writable(conn, ctx, document_id)
             if document is not None:
-                correction, previous, _ = review.add_correction(
+                correction, previous, after = review.add_correction(
                     conn,
                     ctx,
                     document.id,
@@ -443,6 +443,8 @@ def correct_document(
                         if correction.value is None
                         else amount_text(correction.value),
                         "reason_sha256": hashlib.sha256(reason.encode()).hexdigest(),
+                        # The state the correction led to (review M3 closing F-06).
+                        "status": "needs_review" if after.blocking else "needs_confirmation",
                     },
                 )
                 refreshed = documents.get_document(conn, document.id)
@@ -469,7 +471,15 @@ def confirm_document(
             if document is not None:
                 snapshot, current = review.confirm(conn, ctx, document.id, token=body.review_token)
                 if snapshot is None:
-                    # Back to needs_review; returning commits it (review M3.4 F-04).
+                    # Back to needs_review; returning commits it (review M3.4 F-04), with
+                    # its own audit event (review M3 closing F-06).
+                    _audit(
+                        conn,
+                        ctx,
+                        "document.reopen",
+                        document,
+                        {"code": "not_confirmable", "status": "needs_review"},
+                    )
                     return problem(409, _STATE_DETAIL["not_confirmable"], code="not_confirmable")
                 _audit(
                     conn,
@@ -479,6 +489,8 @@ def confirm_document(
                     {
                         "snapshot_id": str(snapshot.id),
                         "corrections": len(current.corrections),
+                        # The review the user saw and confirmed (review M3.4 F-01).
+                        "review_token": body.review_token,
                     },
                 )
                 record_event(
