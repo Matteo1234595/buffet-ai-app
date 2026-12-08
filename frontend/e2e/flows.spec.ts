@@ -98,7 +98,7 @@ test("E2E-01b: upload, review, correct, confirm, analyse, trace a number to its 
   await page.getByLabel("File del bilancio").setInputFiles(
     path.join(xbrlFixtures, "ordinario-full.xbrl"),
   );
-  await page.getByRole("button", { name: "Carica" }).click();
+  await page.getByRole("button", { name: "Carica", exact: true }).click();
   await page.getByRole("link", { name: "ordinario-full.xbrl" }).click();
   await expect(page.getByText("Da correggere").first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("cell", { name: "V-02" })).toBeVisible();
