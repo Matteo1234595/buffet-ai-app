@@ -1,0 +1,2780 @@
+{
+ "fixture": "GI-06",
+ "rule_set": "rs-1.0.0",
+ "formula_set": "fs-1.1.0",
+ "runs": [
+  {
+   "request_id": "GI06-DECOMP-R",
+   "kind": "decomposition",
+   "values": [
+    {
+     "result_id": "DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "0.03333333333333333333333333333",
+     "value_fraction": "3333333333333333333333333333/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.1076923076923076923076923077",
+     "value_fraction": "-1076923076923076923076923077/10000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.005714285714285714285714285714",
+     "value_fraction": "-2857142857142857142857142857/500000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "1.4634146341463414634146341463414634146341",
+     "value_fraction": "60/41",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "1.2682926829268292682926829268292682926829",
+     "value_fraction": "52/41",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.3861386138613861386138613861386138613861",
+     "value_fraction": "140/101",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "2.4117647058823529411764705882352941176471",
+     "value_fraction": "41/17",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "2.6973684210526315789473684210526315789474",
+     "value_fraction": "205/76",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "3.3006535947712418300653594771241830065359",
+     "value_fraction": "505/153",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000588235294118",
+     "value_fraction": "-1/17000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000578947368421",
+     "value_fraction": "-11/190000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000039869281046",
+     "value_fraction": "61/15300000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "0.7142857142857142857142857142857142857143",
+     "value_fraction": "5/7",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "warning",
+     "value": "1.037037037037037037037037037037037037037",
+     "value_fraction": "28/27",
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "sign_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Utile ante imposte o EBIT negativi: i fattori sono calcolati ma il loro significato economico non è quello abituale."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "0.7",
+     "value_fraction": "7/10",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "warning",
+     "value": "1.35",
+     "value_fraction": "27/20",
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "sign_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Utile ante imposte o EBIT negativi: i fattori sono calcolati ma il loro significato economico non è quello abituale."
+      },
+      {
+       "code": "sign_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Utile ante imposte o EBIT negativi: i fattori sono calcolati ma il loro significato economico non è quello abituale."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "0.06666666666666666666666666667",
+     "value_fraction": "6666666666666666666666666667/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.07692307692307692307692307692",
+     "value_fraction": "-1923076923076923076923076923/25000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "1.4634146341463414634146341463414634146341",
+     "value_fraction": "60/41",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "1.2682926829268292682926829268292682926829",
+     "value_fraction": "52/41",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "2.4117647058823529411764705882352941176471",
+     "value_fraction": "41/17",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "2.6973684210526315789473684210526315789474",
+     "value_fraction": "205/76",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000411764705882",
+     "value_fraction": "-7/170000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000168421052632",
+     "value_fraction": "-1/59375000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "0.06666666666666666666666666667",
+     "value_fraction": "6666666666666666666666666667/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.07692307692307692307692307692",
+     "value_fraction": "-1923076923076923076923076923/25000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.02142857142857142857142857143",
+     "value_fraction": "2142857142857142857142857143/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "1.851851851851851851851851852",
+     "value_fraction": "462962962962962962962962963/250000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "1.604938271604938271604938272",
+     "value_fraction": "50154320987654320987654321/31250000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.739130434782608695652173913",
+     "value_fraction": "1739130434782608695652173913/1000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2022",
+     "period_end": "2022-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000395061728395",
+     "value_fraction": "987654320987654320987654321/25000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000489078822412",
+     "value_fraction": "-38209283000949667616334283/781250000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.000000000000000000000000000001801242236",
+     "value_fraction": "-180124223602484472049689441/100000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.1",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-200000",
+     "value_fraction": "-200000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.1",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "100000",
+     "value_fraction": "100000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.2",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.2",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.3",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.3",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.4",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.4",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.5",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-2000",
+     "value_fraction": "-2000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.5",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.6",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.6",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-20000",
+     "value_fraction": "-20000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.7",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "10000",
+     "value_fraction": "10000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.7",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-5000",
+     "value_fraction": "-5000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.8",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.8",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.9",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.9",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "10000",
+     "value_fraction": "10000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.11",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-10000",
+     "value_fraction": "-10000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.11",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "15000",
+     "value_fraction": "15000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.14",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "2000",
+     "value_fraction": "2000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.14",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.VOLUME",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-6153.846153846153846153846154",
+     "value_fraction": "-3076923076923076923076923077/500000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.VOLUME",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-137.3626373626373626373626375",
+     "value_fraction": "-10989010989010989010989011/80000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-193846.153846153846153846153844",
+     "value_fraction": "-48461538461538461538461538461/250000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "100137.3626373626373626373626295",
+     "value_fraction": "200274725274725274725274725259/2000000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.000000000000000000000002",
+     "value_fraction": "-1/500000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.000000000000000000000008",
+     "value_fraction": "1/125000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.4914066841311423354767008017933900928793",
+     "value_fraction": "-31744871794871794871794871795853/64600000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.4065107975086196347120294986214340707523",
+     "value_fraction": "2936118626813186813186813187042887473/7222732200000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.019187108041597205683892990397306501548",
+     "value_fraction": "619743589743589743589743589833/32300000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.019435974901331902938580256619143881591",
+     "value_fraction": "-2807616835164835164835164835347073/144454644000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.0138485353655632293403191236029876160991",
+     "value_fraction": "-894615384615384615384615384753/64600000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0447975608253819870194072743104085242147",
+     "value_fraction": "-323560785054945054945054945076020443/7222732200000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000009287925697",
+     "value_fraction": "-3/3230000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000618816649467",
+     "value_fraction": "-17989/290700000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "warning",
+     "value": "-0.0142107003445152739958381513212336305087",
+     "value_fraction": "-14871782124542124542124542120697419/1046520000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "sign_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Utile ante imposte o EBIT negativi: i fattori sono calcolati ma il loro significato economico non è quello abituale."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "warning",
+     "value": "-0.0181609725111617096481217568185507659399",
+     "value_fraction": "-133040746666666666666666666620248233/7325640000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "sign_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Utile ante imposte o EBIT negativi: i fattori sono calcolati ma il loro significato economico non è quello abituale."
+      },
+      {
+       "code": "sign_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Utile ante imposte o EBIT negativi: i fattori sono calcolati ma il loro significato economico non è quello abituale."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.456653714337236869056614498651777812314",
+     "value_fraction": "-3345280715897435897435897435903409613/7325640000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.0083478537413865931237792262889416340415",
+     "value_fraction": "7644171410256410256410256408915299/915705000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.0053905780035810995563317544730450599538",
+     "value_fraction": "-4387714871794871794871794870879757/813960000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000243343653251",
+     "value_fraction": "-393/16150000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:PRE_TAX_INCOME@FORGE-TEST-GI06-ZETA-R-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.2481798037353592909148464704414688192466",
+     "value_fraction": "-12408990186767964545742323522073440962329851218740107629/50000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.1644473347371898096535777695343318115057",
+     "value_fraction": "1315578677897518477228622156274654492045796393622480579/8000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.0012662234884457106679328901530547641659",
+     "value_fraction": "506489395378284267173156061221905666350110794555239/400000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0037234638683914046232886812472251715005",
+     "value_fraction": "-744692773678280924657736249445034300106763874879816909/200000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000884140550807",
+     "value_fraction": "2210351377018043684710351377/25000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000471066400052",
+     "value_fraction": "-4710664000519072982841098783/100000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    }
+   ]
+  },
+  {
+   "request_id": "GI06-DECOMP-C",
+   "kind": "decomposition",
+   "values": [
+    {
+     "result_id": "DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.03666666666666666666666666667",
+     "value_fraction": "3666666666666666666666666667/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.02117647058823529411764705882",
+     "value_fraction": "-1058823529411764705882352941/50000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "1.7647058823529411764705882352941176470588",
+     "value_fraction": "30/17",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.6504854368932038834951456310679611650485",
+     "value_fraction": "170/103",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "2.487804878048780487804878048780487804878",
+     "value_fraction": "102/41",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2.5621890547263681592039800995024875621891",
+     "value_fraction": "515/201",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000121951219512",
+     "value_fraction": "1/82000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000113432835821",
+     "value_fraction": "19/1675000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.7333333333333333333333333333333333333333",
+     "value_fraction": "11/15",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.75",
+     "value_fraction": "3/4",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.06666666666666666666666666667",
+     "value_fraction": "6666666666666666666666666667/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "1.7647058823529411764705882352941176470588",
+     "value_fraction": "30/17",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "2.487804878048780487804878048780487804878",
+     "value_fraction": "102/41",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "DUPONT5.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000056097560976",
+     "value_fraction": "23/4100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.06666666666666666666666666667",
+     "value_fraction": "6666666666666666666666666667/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "2.222222222222222222222222222",
+     "value_fraction": "1111111111111111111111111111/500000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2.085889570552147239263803681",
+     "value_fraction": "2085889570552147239263803681/1000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000407407407407",
+     "value_fraction": "2037037037037037037037037037/50000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.1",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-50000",
+     "value_fraction": "-50000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.2",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.3",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.4",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.6",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "10000",
+     "value_fraction": "10000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.7",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-10000",
+     "value_fraction": "-10000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.8",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.9",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-10000",
+     "value_fraction": "-10000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.11",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-5000",
+     "value_fraction": "-5000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.VOLUME",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-3521.24183006535947712418300775",
+     "value_fraction": "-14084967320261437908496732031/4000000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-61478.75816993464052287581702875",
+     "value_fraction": "-49183006535947712418300653623/800000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000365",
+     "value_fraction": "73/2000000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.2493597890281365038087706460647586116536",
+     "value_fraction": "-215895570686274509803921568626719131/865799460000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0021927810251244328474827909293856339435",
+     "value_fraction": "-94925431372549019607843137297749/43289973000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0010247214911932264269123376132924072279",
+     "value_fraction": "177440662745098039215686274585251/173159892000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000008518383691",
+     "value_fraction": "117/137350000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-C-2024"
+       ],
+       "message": "Un denominatore della scomposizione è pari a zero."
+      }
+     ]
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.1436037264258123153828675301071801863213",
+     "value_fraction": "-28720745285162463076573506021436037264258123153828675301/200000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0045444217223358327652806180335605544195",
+     "value_fraction": "-908884344467166553056123606712110883890024994319472847/200000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-C",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-C-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000407407407407",
+     "value_fraction": "2037037037037037037037037037/50000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    }
+   ]
+  },
+  {
+   "request_id": "GI06-DECOMP-A",
+   "kind": "decomposition",
+   "values": [
+    {
+     "result_id": "DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.03583333333333333333333333333",
+     "value_fraction": "3583333333333333333333333333/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.044",
+     "value_fraction": "11/250",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "1.4814814814814814814814814814814814814815",
+     "value_fraction": "40/27",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.4970059880239520958083832335329341317365",
+     "value_fraction": "250/167",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "2.6129032258064516129032258064516129032258",
+     "value_fraction": "81/31",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2.5112781954887218045112781954887218045113",
+     "value_fraction": "334/133",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.000000000000000000000000000058064516129",
+     "value_fraction": "-9/155000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT3.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000345864661654",
+     "value_fraction": "23/665000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.7166666666666666666666666666666666666667",
+     "value_fraction": "43/60",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.7236842105263157894736842105263157894737",
+     "value_fraction": "55/76",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.75",
+     "value_fraction": "3/4",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.8",
+     "value_fraction": "4/5",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.06666666666666666666666666667",
+     "value_fraction": "6666666666666666666666666667/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.076",
+     "value_fraction": "19/250",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "1.4814814814814814814814814814814814814815",
+     "value_fraction": "40/27",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.4970059880239520958083832335329341317365",
+     "value_fraction": "250/167",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "2.6129032258064516129032258064516129032258",
+     "value_fraction": "81/31",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2.5112781954887218045112781954887218045113",
+     "value_fraction": "334/133",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000382258064516",
+     "value_fraction": "-237/6200000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DUPONT5.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000345864661654",
+     "value_fraction": "23/665000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.06666666666666666666666666667",
+     "value_fraction": "6666666666666666666666666667/100000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.076",
+     "value_fraction": "19/250",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "1.983471074380165289256198347",
+     "value_fraction": "1983471074380165289256198347/1000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2.032520325203252032520325203",
+     "value_fraction": "2032520325203252032520325203/1000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000399449035813",
+     "value_fraction": "3994490358126721763085399449/100000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "ROI2.CHECK",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.000000000000000000000000000028",
+     "value_fraction": "7/250000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.1",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "50000",
+     "value_fraction": "50000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.2",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.3",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.4",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.A.5",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.6",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-20000",
+     "value_fraction": "-20000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.7",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-5000",
+     "value_fraction": "-5000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.8",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.9",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-10000",
+     "value_fraction": "-10000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.11",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "3000",
+     "value_fraction": "3000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:CE.B.14",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-1000",
+     "value_fraction": "-1000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE:ADJUSTMENTS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "10000",
+     "value_fraction": "10000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "BRIDGE.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.VOLUME",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "5644.1666666666666666666666675",
+     "value_fraction": "2257666666666666666666666667/400000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "21355.8333333333333333333332925",
+     "value_fraction": "8542333333333333333333333317/400000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "VOLMARGIN.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.00000000000000000000004",
+     "value_fraction": "1/25000000000000000000000",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.NM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.03115947620155107839614321840730252021",
+     "value_fraction": "278051316666666666666666666780157/8923491360000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0015866194626613799586473367377218147494",
+     "value_fraction": "2528247333333333333333333333227/1593480600000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.006042239248980830899054440652373352665",
+     "value_fraction": "-6739733716666666666666666666385797/1115436420000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT3.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0000000000000000000000000000926509822944",
+     "value_fraction": "-191/2061500000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.TAX_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0014805511487780567904853532706581581303",
+     "value_fraction": "2477191009529824561403508771987340423/1673154630000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.INTEREST_BURDEN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.009798136754830855682855552297490148985",
+     "value_fraction": "131150383013747368421052631582022241229/13385237040000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.EBIT_MARGIN",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0198731295159496867261948503399686284905",
+     "value_fraction": "88668849765869005847953216342601559503/4461745680000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.AT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0015838891286083458396464013820104941906",
+     "value_fraction": "3028675918785964912280701754456293787/1912176720000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.EM",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0060318501329353175834460428173151571794",
+     "value_fraction": "-80737743819094736842105263159752795231/13385237040000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.DUPONT5.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.000000000000000000000000000072812272617",
+     "value_fraction": "-60041/824600000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.ROS",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0187412931980559475016237765599733476674",
+     "value_fraction": "74965172792223790006495106239893390669443884521489843/4000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.CIN_TURNOVER",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0034988465587135210195077157280817487514",
+     "value_fraction": "87471163967838025487692893202043718784295280969338619/25000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "SHAPLEY.ROI2.RESIDUAL",
+     "entity_id": "FORGE-TEST-GI06-ZETA-A",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-A-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0000000000000000000000000000119449035813",
+     "value_fraction": "1194490358126721763085399449/100000000000000000000000000000000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    }
+   ]
+  },
+  {
+   "request_id": "GI06-TREND-R",
+   "kind": "trend",
+   "values": [
+    {
+     "result_id": "DELTA_ABS:EBIT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-200000",
+     "value_fraction": "-200000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:EBIT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "130000",
+     "value_fraction": "130000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "DELTA_ABS:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "DELTA_ABS:NET_INCOME",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-190000",
+     "value_fraction": "-190000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:NET_INCOME",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "132000",
+     "value_fraction": "132000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:EBIT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-2",
+     "value_fraction": "-2/1",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:EBIT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "non_positive_base",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBIT@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "La base della variazione relativa non è positiva."
+      }
+     ]
+    },
+    {
+     "result_id": "DELTA_REL:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "DELTA_REL:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "DELTA_REL:NET_INCOME",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-3.8",
+     "value_fraction": "-19/5",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:NET_INCOME",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "non_positive_base",
+       "source": "intelligence",
+       "ref": [
+        "metric:NET_INCOME@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "La base della variazione relativa non è positiva."
+      }
+     ]
+    },
+    {
+     "result_id": "TREND.SLOPE:EBIT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-35000",
+     "value_fraction": "-35000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.SLOPE:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "TREND.SLOPE:NET_INCOME",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-29000",
+     "value_fraction": "-29000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.WORSENING_RUN:EBIT",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "count",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.WORSENING_RUN:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI06-ZETA-R",
+     "analysis_id": "FORGE-TEST-GI06-ZETA-R-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "count",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI06-ZETA-R-2023"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

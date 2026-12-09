@@ -7,7 +7,7 @@
 | Campo | Valore |
 |---|---|
 | Data ultimo aggiornamento | 2026-12-08 |
-| Milestone corrente | **M2b — Financial Intelligence** (approvata nel mandato del 2026-12-08, `docs/M2B_PROPOSAL.md`): M2b.0 specifica scritta, in revisione dopo la review indipendente. **M3 chiusa il 2026-12-08** (10/10, perimetro di sviluppo locale). **M2** resta aperta (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale |
+| Milestone corrente | **M2b — Financial Intelligence** (approvata nel mandato del 2026-12-08, `docs/M2B_PROPOSAL.md`): M2b.0 e M2b.1 chiuse, golden M2b.3 fatti per i valori; prossimo M2b.2. **M3 chiusa il 2026-12-08** (10/10, perimetro di sviluppo locale). **M2** resta aperta (10/12, manca la revisione professionale delle definizioni). M1 chiusa nel perimetro di sviluppo locale |
 | Branch di lavoro | `claude/forge-os-architecture-10fv8d` |
 | Codice applicativo | `backend/` (FastAPI + PostgreSQL 16 con RLS), `frontend/` (Next.js), `scripts/`, CI GitHub Actions |
 | Codice preesistente | archiviato in `legacy/` (D-10 approvata) |
@@ -181,7 +181,32 @@
 6. Gate: `make check` verde (886 superati, 3 xfail, copertura 98%); DB di sviluppo ri-inizializzato con `0009`.
 7. CI GitHub su `9daeaf2`: backend, frontend ed e2e verdi. La prima esecuzione su `de3428d` era fallita per un selettore ambiguo di E2E-01b e per `tail -100`; entrambi sono corretti. Gli E2E sono stati verificati anche in locale con il Chromium già installato, senza scaricare browser.
 
+## Sessione 2026-12-09 — M2b.1 e golden M2b.3
+1. **M2b.1 chiusa.**
+   - Pacchetto puro `forge.finance.intelligence`: comparabilità, confronti tra esercizi, trend, confronto tra aziende, DuPont, ROI, ponti dell'EBITDA, Shapley. Contiene anche richieste canoniche e `results_hash`.
+   - Copertura 100%; test di purezza ad allowlist esteso anche al motore.
+   - Review `M2b1-package-review`: approvabile con correzioni, 2 rilievi medi (P-01, robustezza delle richieste; P-02, letture solo nel codice). Correzioni verificate da `M2b1-package-fixes`: "M2b.1 può essere chiusa".
+2. **M2b.3 golden, parte dei valori.**
+   - Riferimento in `Fraction` scritto solo dalla specifica da un agente distinto, con i dataset GI-01…GI-08 (`tests/finance/golden_intelligence/`).
+   - Primo confronto: 1.223 righe uguali su 1.232. Le 9 differenze venivano da una lacuna della specifica (C-05), ora chiusa: oggi 1.232 su 1.232.
+   - Le valutazioni delle regole saranno confrontate in M2b.2.
+   - I fixture sono `synthetic_view`: FI-03 (riproduzione dal motore) resta da fare.
+3. **Specifica v1.3**: §21 con i chiarimenti C-01…C-13.
+4. **Gate**: `make check` verde (1.260 superati, 7 saltati per M2b.2, 3 xfail, copertura 98%); DB di sviluppo ri-inizializzato.
+5. **Residui assegnati**:
+   - prima di M2b.2: F-02 (purezza e impronta sui sottopacchetti), V2-03;
+   - prima di M2b.4: lookup e presenza dei 72 indicatori nel loader (P-04), V2-02, F-03 completato;
+   - F-04 e F-05 (Info).
+6. **Valutazione economica data al fondatore** (stima, non dato di mercato):
+   - oggi è un asset tecnico, con un valore di mercato basso senza clienti;
+   - il differenziale reale è il motore deterministico con lineage;
+   - il rischio principale è la distribuzione;
+   - per arrivare a "milioni" servono indicativamente 200–500 studi o 600–1.200 PMI paganti.
+
 ## Decisioni pendenti
+- **Pilota minimo** (proposto il 2026-12-09, in attesa di risposta): cambiare l'ordine delle milestone per arrivare prima a un pilota pagante.
+  - M2b completa, report esportabile, M7 ridotto all'indispensabile per i dati reali; M4, M5b e M6 dopo il pilota.
+  - In parallelo, a carico del fondatore: revisione professionale, IdP, cloud UE, contratti e DPA, 3–5 studi pilota.
 - **D-M3-5, doppio controllo sulla conferma** (review M3 chiusura F-07):
   - oggi chi corregge può anche confermare (accesso in scrittura all'entity);
   - da valutare prima della beta un'opzione per tenant «chi corregge non conferma», oppure un permesso `document.confirm`.
@@ -194,7 +219,7 @@
 ## Prossimi passi
 1. **M2b.0**:
    - chiusa (specifica v1.2 verificata); restano V2-01…V2-03 da chiudere negli incrementi indicati;
-   - prossimo: **M2b.1…M2b.5** (`docs/M2B_PROPOSAL.md` §9.1), con i golden GI-01…08 scritti da un agente indipendente dall'implementazione.
+   - fatto M2b.1; prossimo: **M2b.2…M2b.5** (`docs/M2B_PROPOSAL.md` §9.1), con i golden GI-01…08 scritti da un agente indipendente dall'implementazione.
 2. **Prima di qualunque dato reale** (residui di M3):
    - D-M3-3 (antimalware);
    - TD-13 (parser isolato, ruolo `forge_worker` ridotto);

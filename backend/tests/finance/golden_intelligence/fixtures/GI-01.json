@@ -1,0 +1,3618 @@
+{
+ "fixture": "GI-01",
+ "title": "Serie di 4 esercizi di 12 mesi: tutte le regole, trend, scomposizioni, Shapley",
+ "coverage": [
+  "tutte le 19 regole con la policy illustrativa, esiti misti",
+  "DELTA, TREND (T = 4) su 6 indicatori; DELTA_REL con base negativa (ROE 2022)",
+  "DuPont 3/5 (dati di E-09a nel 2023-2024), ROI2, Shapley a 3, 5 e 2 fattori",
+  "BRIDGE (reported, CE.B.8 invariata -> -0.00) e VOLMARGIN",
+  "LIV-06 con valore (2023), DET-01 triggered, COE-01 e COE-05 triggered"
+ ],
+ "formula_set": "fs-1.1.0",
+ "synthetic_view": true,
+ "analyses": [
+  {
+   "analysis_id": "FORGE-TEST-GI01-ALFA-2021",
+   "entity_id": "FORGE-TEST-GI01-ALFA",
+   "period_start": "2021-01-01",
+   "period_end": "2021-12-31",
+   "blocked": false,
+   "current_snapshot_id": "FORGE-TEST-GI01-SNAP-ALFA-2021",
+   "prior_snapshot_id": "FORGE-TEST-GI01-SNAP-ALFA-2020",
+   "formula_set": "fs-1.1.0",
+   "formula_set_digest": "1fbb1c84be6c23c9ee82f308166e9308c5aa95ab3218790a3a1ef9bf7d189dbf",
+   "parameters": {
+    "pfn_variant": "pfn_bank_practice",
+    "c3_readily_liquid": false,
+    "ebitda_variant": "ebitda_reported",
+    "ebitda_adjustments": [],
+    "dscr_variant": "dscr_historical",
+    "vat_rate": "0.22",
+    "nopat_tax_rate": "0.24",
+    "debt_service": {
+     "principal": "30000.00",
+     "interest": "10000.00"
+    }
+   },
+   "results": {
+    "ASSET_TURNOVER": {
+     "status": "ok",
+     "value_exact": "1.764705882352941176470588235",
+     "unit": "multiple",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "900000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "520000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "500000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "CASH": {
+     "status": "ok",
+     "value_exact": "20000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "20000.00"
+      }
+     ]
+    },
+    "CASH_RUNWAY": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "months",
+     "variants": {
+      "runway": "historical_burn"
+     },
+     "reasons": [
+      {
+       "code": "not_burning_cash",
+       "message": "Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "LIQ_IMMEDIATE",
+       "period": "current",
+       "value": "20000.00"
+      },
+      {
+       "ref": "CF_OPERATING",
+       "period": "current",
+       "value": "60000.00"
+      },
+      {
+       "ref": "CF_INVESTING",
+       "period": "current",
+       "value": "-30000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "CF_INVESTING": {
+     "status": "ok",
+     "value_exact": "-30000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CF_OPERATING": {
+     "status": "ok",
+     "value_exact": "60000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CIN": {
+     "status": "ok",
+     "value_exact": "520000.00",
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_ASSETS": {
+     "status": "ok",
+     "value_exact": "300000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_LIABILITIES": {
+     "status": "ok",
+     "value_exact": "250000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_RATIO": {
+     "status": "ok",
+     "value_exact": "1.2",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CURRENT_ASSETS",
+       "period": "current",
+       "value": "300000.00"
+      },
+      {
+       "ref": "CURRENT_LIABILITIES",
+       "period": "current",
+       "value": "250000.00"
+      }
+     ]
+    },
+    "DIO": {
+     "status": "ok",
+     "value_exact": "96.05263157894736842105263157",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "INVENTORIES",
+       "period": "current",
+       "value": "100000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "380000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DPO": {
+     "status": "ok",
+     "value_exact": "48.25489159175039661554732944",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "TRADE_PAYABLES",
+       "period": "current",
+       "value": "100000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "380000.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "190000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "50000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DSCR": {
+     "status": "ok",
+     "value_exact": "0.75",
+     "unit": "multiple",
+     "variants": {
+      "dscr": "dscr_historical",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CF_OPERATING",
+       "period": "current",
+       "value": "60000.00"
+      },
+      {
+       "ref": "CF_INVESTING",
+       "period": "current",
+       "value": "-30000.00"
+      },
+      {
+       "ref": "param:debt_service.principal",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "param:debt_service.interest",
+       "period": "current",
+       "value": "10000.00"
+      }
+     ]
+    },
+    "DSO": {
+     "status": "ok",
+     "value_exact": "49.86338797814207650273224042",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "TRADE_RECEIVABLES",
+       "period": "current",
+       "value": "150000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "900000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "D_AND_A": {
+     "status": "ok",
+     "value_exact": "72000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.10",
+       "period": "current",
+       "value": "72000.00"
+      }
+     ]
+    },
+    "EBIT": {
+     "status": "ok",
+     "value_exact": "30000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.AB",
+       "period": "current",
+       "value": "30000.00"
+      }
+     ]
+    },
+    "EBITDA": {
+     "status": "ok",
+     "value_exact": "102000.00",
+     "unit": "eur",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "VALUE_ADDED",
+       "period": "current",
+       "value": "282000.00"
+      },
+      {
+       "ref": "CE.B.9",
+       "period": "current",
+       "value": "180000.00"
+      }
+     ]
+    },
+    "EBITDA_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.1133333333333333333333333333",
+     "unit": "ratio",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "102000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "900000.00"
+      }
+     ]
+    },
+    "EBIT_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.03333333333333333333333333333",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "900000.00"
+      }
+     ]
+    },
+    "EQUITY": {
+     "status": "ok",
+     "value_exact": "280000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.P.A",
+       "period": "current",
+       "value": "280000.00"
+      }
+     ]
+    },
+    "EQUITY_RATIO": {
+     "status": "ok",
+     "value_exact": "0.4117647058823529411764705882",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "280000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "680000.00"
+      }
+     ]
+    },
+    "EXTERNAL_COSTS": {
+     "status": "ok",
+     "value_exact": "620000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "380000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "190000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "50000.00"
+      }
+     ]
+    },
+    "FIN_DEBT": {
+     "status": "ok",
+     "value_exact": "400000.00",
+     "unit": "eur",
+     "variants": {
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": []
+    },
+    "ICR": {
+     "status": "ok",
+     "value_exact": "0.6666666666666666666666666667",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "INTEREST_EXPENSE",
+       "period": "current",
+       "value": "45000.00"
+      }
+     ]
+    },
+    "INTEREST_EXPENSE": {
+     "status": "ok",
+     "value_exact": "45000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.C.17",
+       "period": "current",
+       "value": "45000.00"
+      }
+     ]
+    },
+    "INVENTORIES": {
+     "status": "ok",
+     "value_exact": "100000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.I",
+       "period": "current",
+       "value": "100000.00"
+      }
+     ]
+    },
+    "LIQ_IMMEDIATE": {
+     "status": "ok",
+     "value_exact": "20000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "20000.00"
+      }
+     ]
+    },
+    "NET_INCOME": {
+     "status": "ok",
+     "value_exact": "-20000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.21",
+       "period": "current",
+       "value": "-20000.00"
+      }
+     ]
+    },
+    "NET_MARGIN": {
+     "status": "ok",
+     "value_exact": "-0.02222222222222222222222222222",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "-20000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "900000.00"
+      }
+     ]
+    },
+    "NOPAT": {
+     "status": "ok",
+     "value_exact": "22800.0000",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "param:nopat_tax_rate",
+       "period": "current",
+       "value": "0.24"
+      }
+     ]
+    },
+    "PFN": {
+     "status": "ok",
+     "value_exact": "380000.00",
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "FIN_DEBT",
+       "period": "current",
+       "value": "400000.00"
+      },
+      {
+       "ref": "CASH",
+       "period": "current",
+       "value": "20000.00"
+      }
+     ]
+    },
+    "PFN_EBITDA": {
+     "status": "ok",
+     "value_exact": "3.725490196078431372549019608",
+     "unit": "multiple",
+     "variants": {
+      "c3": "c3_operating",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PFN",
+       "period": "current",
+       "value": "380000.00"
+      },
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "102000.00"
+      }
+     ]
+    },
+    "PRE_TAX_INCOME": {
+     "status": "ok",
+     "value_exact": "-15000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.PRE_TAX",
+       "period": "current",
+       "value": "-15000.00"
+      }
+     ]
+    },
+    "PRODUCTION_VALUE_OPERATING": {
+     "status": "ok",
+     "value_exact": "900000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "900000.00"
+      },
+      {
+       "ref": "CE.A.2",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.3",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.4",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "REVENUE": {
+     "status": "ok",
+     "value_exact": "900000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "900000.00"
+      }
+     ]
+    },
+    "ROA": {
+     "status": "ok",
+     "value_exact": "0.04511278195488721804511278195",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "680000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "prior",
+       "value": "650000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROE": {
+     "status": "ok",
+     "value_exact": "-0.06896551724137931034482758621",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "-20000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "280000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "prior",
+       "value": "300000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROI": {
+     "status": "ok",
+     "value_exact": "0.05882352941176470588235294118",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "520000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "500000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROIC": {
+     "status": "ok",
+     "value_exact": "0.04470588235294117647058823529",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NOPAT",
+       "period": "current",
+       "value": "22800.0000"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "520000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "500000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROS": {
+     "status": "ok",
+     "value_exact": "0.03333333333333333333333333333",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "900000.00"
+      }
+     ]
+    },
+    "TOTAL_ASSETS": {
+     "status": "ok",
+     "value_exact": "680000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.TOT_ATTIVO",
+       "period": "current",
+       "value": "680000.00"
+      }
+     ]
+    },
+    "TRADE_PAYABLES": {
+     "status": "ok",
+     "value_exact": "100000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "TRADE_RECEIVABLES": {
+     "status": "ok",
+     "value_exact": "150000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "VALUE_ADDED": {
+     "status": "ok",
+     "value_exact": "282000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PRODUCTION_VALUE_OPERATING",
+       "period": "current",
+       "value": "900000.00"
+      },
+      {
+       "ref": "CE.A.5",
+       "period": "current",
+       "value": "10000.00"
+      },
+      {
+       "ref": "EXTERNAL_COSTS",
+       "period": "current",
+       "value": "620000.00"
+      },
+      {
+       "ref": "CE.B.14",
+       "period": "current",
+       "value": "8000.00"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "analysis_id": "FORGE-TEST-GI01-ALFA-2022",
+   "entity_id": "FORGE-TEST-GI01-ALFA",
+   "period_start": "2022-01-01",
+   "period_end": "2022-12-31",
+   "blocked": false,
+   "current_snapshot_id": "FORGE-TEST-GI01-SNAP-ALFA-2022",
+   "prior_snapshot_id": "FORGE-TEST-GI01-SNAP-ALFA-2021",
+   "formula_set": "fs-1.1.0",
+   "formula_set_digest": "1fbb1c84be6c23c9ee82f308166e9308c5aa95ab3218790a3a1ef9bf7d189dbf",
+   "parameters": {
+    "pfn_variant": "pfn_bank_practice",
+    "c3_readily_liquid": false,
+    "ebitda_variant": "ebitda_reported",
+    "ebitda_adjustments": [],
+    "dscr_variant": "dscr_historical",
+    "vat_rate": "0.22",
+    "nopat_tax_rate": "0.24",
+    "debt_service": {
+     "principal": "35000.00",
+     "interest": "15000.00"
+    }
+   },
+   "results": {
+    "ASSET_TURNOVER": {
+     "status": "ok",
+     "value_exact": "1.759259259259259259259259259",
+     "unit": "multiple",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "950000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "560000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "520000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "CASH": {
+     "status": "ok",
+     "value_exact": "25000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "25000.00"
+      }
+     ]
+    },
+    "CASH_RUNWAY": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "months",
+     "variants": {
+      "runway": "historical_burn"
+     },
+     "reasons": [
+      {
+       "code": "not_burning_cash",
+       "message": "Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "LIQ_IMMEDIATE",
+       "period": "current",
+       "value": "25000.00"
+      },
+      {
+       "ref": "CF_OPERATING",
+       "period": "current",
+       "value": "90000.00"
+      },
+      {
+       "ref": "CF_INVESTING",
+       "period": "current",
+       "value": "-20000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "CF_INVESTING": {
+     "status": "ok",
+     "value_exact": "-20000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CF_OPERATING": {
+     "status": "ok",
+     "value_exact": "90000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CIN": {
+     "status": "ok",
+     "value_exact": "560000.00",
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_ASSETS": {
+     "status": "ok",
+     "value_exact": "280000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_LIABILITIES": {
+     "status": "ok",
+     "value_exact": "260000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_RATIO": {
+     "status": "ok",
+     "value_exact": "1.076923076923076923076923077",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CURRENT_ASSETS",
+       "period": "current",
+       "value": "280000.00"
+      },
+      {
+       "ref": "CURRENT_LIABILITIES",
+       "period": "current",
+       "value": "260000.00"
+      }
+     ]
+    },
+    "DIO": {
+     "status": "ok",
+     "value_exact": "99.54545454545454545454545454",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "INVENTORIES",
+       "period": "current",
+       "value": "105000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "390000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "-5000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DPO": {
+     "status": "ok",
+     "value_exact": "51.82651348909255195559571445",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "TRADE_PAYABLES",
+       "period": "current",
+       "value": "110000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "390000.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "195000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "50000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DSCR": {
+     "status": "ok",
+     "value_exact": "1.4",
+     "unit": "multiple",
+     "variants": {
+      "dscr": "dscr_historical",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CF_OPERATING",
+       "period": "current",
+       "value": "90000.00"
+      },
+      {
+       "ref": "CF_INVESTING",
+       "period": "current",
+       "value": "-20000.00"
+      },
+      {
+       "ref": "param:debt_service.principal",
+       "period": "current",
+       "value": "35000.00"
+      },
+      {
+       "ref": "param:debt_service.interest",
+       "period": "current",
+       "value": "15000.00"
+      }
+     ]
+    },
+    "DSO": {
+     "status": "ok",
+     "value_exact": "50.38826574633304572907679034",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "TRADE_RECEIVABLES",
+       "period": "current",
+       "value": "160000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "950000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "D_AND_A": {
+     "status": "ok",
+     "value_exact": "108000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.10",
+       "period": "current",
+       "value": "108000.00"
+      }
+     ]
+    },
+    "EBIT": {
+     "status": "ok",
+     "value_exact": "40000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.AB",
+       "period": "current",
+       "value": "40000.00"
+      }
+     ]
+    },
+    "EBITDA": {
+     "status": "ok",
+     "value_exact": "148000.00",
+     "unit": "eur",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "VALUE_ADDED",
+       "period": "current",
+       "value": "323000.00"
+      },
+      {
+       "ref": "CE.B.9",
+       "period": "current",
+       "value": "175000.00"
+      }
+     ]
+    },
+    "EBITDA_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.1557894736842105263157894737",
+     "unit": "ratio",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "148000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "950000.00"
+      }
+     ]
+    },
+    "EBIT_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.04210526315789473684210526316",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "40000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "950000.00"
+      }
+     ]
+    },
+    "EQUITY": {
+     "status": "ok",
+     "value_exact": "420000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.P.A",
+       "period": "current",
+       "value": "420000.00"
+      }
+     ]
+    },
+    "EQUITY_RATIO": {
+     "status": "ok",
+     "value_exact": "0.6",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "420000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "700000.00"
+      }
+     ]
+    },
+    "EXTERNAL_COSTS": {
+     "status": "ok",
+     "value_exact": "630000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "390000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "-5000.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "195000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "50000.00"
+      }
+     ]
+    },
+    "FIN_DEBT": {
+     "status": "ok",
+     "value_exact": "450000.00",
+     "unit": "eur",
+     "variants": {
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": []
+    },
+    "ICR": {
+     "status": "ok",
+     "value_exact": "0.8",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "40000.00"
+      },
+      {
+       "ref": "INTEREST_EXPENSE",
+       "period": "current",
+       "value": "50000.00"
+      }
+     ]
+    },
+    "INTEREST_EXPENSE": {
+     "status": "ok",
+     "value_exact": "50000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.C.17",
+       "period": "current",
+       "value": "50000.00"
+      }
+     ]
+    },
+    "INVENTORIES": {
+     "status": "ok",
+     "value_exact": "105000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.I",
+       "period": "current",
+       "value": "105000.00"
+      }
+     ]
+    },
+    "LIQ_IMMEDIATE": {
+     "status": "ok",
+     "value_exact": "25000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "25000.00"
+      }
+     ]
+    },
+    "NET_INCOME": {
+     "status": "ok",
+     "value_exact": "-15000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.21",
+       "period": "current",
+       "value": "-15000.00"
+      }
+     ]
+    },
+    "NET_MARGIN": {
+     "status": "ok",
+     "value_exact": "-0.01578947368421052631578947368",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "-15000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "950000.00"
+      }
+     ]
+    },
+    "NOPAT": {
+     "status": "ok",
+     "value_exact": "30400.0000",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "40000.00"
+      },
+      {
+       "ref": "param:nopat_tax_rate",
+       "period": "current",
+       "value": "0.24"
+      }
+     ]
+    },
+    "PFN": {
+     "status": "ok",
+     "value_exact": "425000.00",
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "FIN_DEBT",
+       "period": "current",
+       "value": "450000.00"
+      },
+      {
+       "ref": "CASH",
+       "period": "current",
+       "value": "25000.00"
+      }
+     ]
+    },
+    "PFN_EBITDA": {
+     "status": "ok",
+     "value_exact": "2.871621621621621621621621622",
+     "unit": "multiple",
+     "variants": {
+      "c3": "c3_operating",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PFN",
+       "period": "current",
+       "value": "425000.00"
+      },
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "148000.00"
+      }
+     ]
+    },
+    "PRE_TAX_INCOME": {
+     "status": "ok",
+     "value_exact": "-10000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.PRE_TAX",
+       "period": "current",
+       "value": "-10000.00"
+      }
+     ]
+    },
+    "PRODUCTION_VALUE_OPERATING": {
+     "status": "ok",
+     "value_exact": "950000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "950000.00"
+      },
+      {
+       "ref": "CE.A.2",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.3",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.4",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "REVENUE": {
+     "status": "ok",
+     "value_exact": "950000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "950000.00"
+      }
+     ]
+    },
+    "ROA": {
+     "status": "ok",
+     "value_exact": "0.05797101449275362318840579710",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "40000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "700000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "prior",
+       "value": "680000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROE": {
+     "status": "ok",
+     "value_exact": "-0.04285714285714285714285714286",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "-15000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "420000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "prior",
+       "value": "280000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROI": {
+     "status": "ok",
+     "value_exact": "0.07407407407407407407407407407",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "40000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "560000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "520000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROIC": {
+     "status": "ok",
+     "value_exact": "0.05629629629629629629629629630",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NOPAT",
+       "period": "current",
+       "value": "30400.0000"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "560000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "520000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROS": {
+     "status": "ok",
+     "value_exact": "0.04210526315789473684210526316",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "40000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "950000.00"
+      }
+     ]
+    },
+    "TOTAL_ASSETS": {
+     "status": "ok",
+     "value_exact": "700000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.TOT_ATTIVO",
+       "period": "current",
+       "value": "700000.00"
+      }
+     ]
+    },
+    "TRADE_PAYABLES": {
+     "status": "ok",
+     "value_exact": "110000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "TRADE_RECEIVABLES": {
+     "status": "ok",
+     "value_exact": "160000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "VALUE_ADDED": {
+     "status": "ok",
+     "value_exact": "323000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PRODUCTION_VALUE_OPERATING",
+       "period": "current",
+       "value": "950000.00"
+      },
+      {
+       "ref": "CE.A.5",
+       "period": "current",
+       "value": "12000.00"
+      },
+      {
+       "ref": "EXTERNAL_COSTS",
+       "period": "current",
+       "value": "630000.00"
+      },
+      {
+       "ref": "CE.B.14",
+       "period": "current",
+       "value": "9000.00"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "analysis_id": "FORGE-TEST-GI01-ALFA-2023",
+   "entity_id": "FORGE-TEST-GI01-ALFA",
+   "period_start": "2023-01-01",
+   "period_end": "2023-12-31",
+   "blocked": false,
+   "current_snapshot_id": "FORGE-TEST-GI01-SNAP-ALFA-2023",
+   "prior_snapshot_id": "FORGE-TEST-GI01-SNAP-ALFA-2022",
+   "formula_set": "fs-1.1.0",
+   "formula_set_digest": "1fbb1c84be6c23c9ee82f308166e9308c5aa95ab3218790a3a1ef9bf7d189dbf",
+   "parameters": {
+    "pfn_variant": "pfn_bank_practice",
+    "c3_readily_liquid": false,
+    "ebitda_variant": "ebitda_reported",
+    "ebitda_adjustments": [],
+    "dscr_variant": "dscr_historical",
+    "vat_rate": "0.22",
+    "nopat_tax_rate": "0.24",
+    "debt_service": {
+     "principal": "30000.00",
+     "interest": "10000.00"
+    }
+   },
+   "results": {
+    "ASSET_TURNOVER": {
+     "status": "ok",
+     "value_exact": "1.724137931034482758620689655",
+     "unit": "multiple",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1000000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "600000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "560000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "CASH": {
+     "status": "ok",
+     "value_exact": "30000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "30000.00"
+      }
+     ]
+    },
+    "CASH_RUNWAY": {
+     "status": "ok",
+     "value_exact": "7.199999999999999999999999999",
+     "unit": "months",
+     "variants": {
+      "runway": "historical_burn"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "LIQ_IMMEDIATE",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "CF_OPERATING",
+       "period": "current",
+       "value": "-20000.00"
+      },
+      {
+       "ref": "CF_INVESTING",
+       "period": "current",
+       "value": "-30000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "CF_INVESTING": {
+     "status": "ok",
+     "value_exact": "-30000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CF_OPERATING": {
+     "status": "ok",
+     "value_exact": "-20000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CIN": {
+     "status": "ok",
+     "value_exact": "600000.00",
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_ASSETS": {
+     "status": "ok",
+     "value_exact": "270000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_LIABILITIES": {
+     "status": "ok",
+     "value_exact": "280000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_RATIO": {
+     "status": "ok",
+     "value_exact": "0.9642857142857142857142857143",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CURRENT_ASSETS",
+       "period": "current",
+       "value": "270000.00"
+      },
+      {
+       "ref": "CURRENT_LIABILITIES",
+       "period": "current",
+       "value": "280000.00"
+      }
+     ]
+    },
+    "DIO": {
+     "status": "ok",
+     "value_exact": "102.9487179487179487179487180",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "INVENTORIES",
+       "period": "current",
+       "value": "110000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "400000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "-10000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DPO": {
+     "status": "ok",
+     "value_exact": "82.84993694829760403530895335",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "TRADE_PAYABLES",
+       "period": "current",
+       "value": "180000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "400000.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "200000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "50000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DSCR": {
+     "status": "ok",
+     "value_exact": "-1.25",
+     "unit": "multiple",
+     "variants": {
+      "dscr": "dscr_historical",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CF_OPERATING",
+       "period": "current",
+       "value": "-20000.00"
+      },
+      {
+       "ref": "CF_INVESTING",
+       "period": "current",
+       "value": "-30000.00"
+      },
+      {
+       "ref": "param:debt_service.principal",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "param:debt_service.interest",
+       "period": "current",
+       "value": "10000.00"
+      }
+     ]
+    },
+    "DSO": {
+     "status": "ok",
+     "value_exact": "68.81147540983606557377049180",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "TRADE_RECEIVABLES",
+       "period": "current",
+       "value": "230000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1000000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "D_AND_A": {
+     "status": "ok",
+     "value_exact": "85000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.10",
+       "period": "current",
+       "value": "85000.00"
+      }
+     ]
+    },
+    "EBIT": {
+     "status": "ok",
+     "value_exact": "125000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.AB",
+       "period": "current",
+       "value": "125000.00"
+      }
+     ]
+    },
+    "EBITDA": {
+     "status": "ok",
+     "value_exact": "210000.00",
+     "unit": "eur",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "VALUE_ADDED",
+       "period": "current",
+       "value": "370000.00"
+      },
+      {
+       "ref": "CE.B.9",
+       "period": "current",
+       "value": "160000.00"
+      }
+     ]
+    },
+    "EBITDA_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.21",
+     "unit": "ratio",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "210000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1000000.00"
+      }
+     ]
+    },
+    "EBIT_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.125",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "125000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1000000.00"
+      }
+     ]
+    },
+    "EQUITY": {
+     "status": "ok",
+     "value_exact": "380000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.P.A",
+       "period": "current",
+       "value": "380000.00"
+      }
+     ]
+    },
+    "EQUITY_RATIO": {
+     "status": "ok",
+     "value_exact": "0.4222222222222222222222222222",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "380000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "900000.00"
+      }
+     ]
+    },
+    "EXTERNAL_COSTS": {
+     "status": "ok",
+     "value_exact": "640000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "400000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "-10000.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "200000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "50000.00"
+      }
+     ]
+    },
+    "FIN_DEBT": {
+     "status": "ok",
+     "value_exact": "500000.00",
+     "unit": "eur",
+     "variants": {
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": []
+    },
+    "ICR": {
+     "status": "ok",
+     "value_exact": "5",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "125000.00"
+      },
+      {
+       "ref": "INTEREST_EXPENSE",
+       "period": "current",
+       "value": "25000.00"
+      }
+     ]
+    },
+    "INTEREST_EXPENSE": {
+     "status": "ok",
+     "value_exact": "25000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.C.17",
+       "period": "current",
+       "value": "25000.00"
+      }
+     ]
+    },
+    "INVENTORIES": {
+     "status": "ok",
+     "value_exact": "110000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.I",
+       "period": "current",
+       "value": "110000.00"
+      }
+     ]
+    },
+    "LIQ_IMMEDIATE": {
+     "status": "ok",
+     "value_exact": "30000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "30000.00"
+      }
+     ]
+    },
+    "NET_INCOME": {
+     "status": "ok",
+     "value_exact": "80000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.21",
+       "period": "current",
+       "value": "80000.00"
+      }
+     ]
+    },
+    "NET_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.08",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "80000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1000000.00"
+      }
+     ]
+    },
+    "NOPAT": {
+     "status": "ok",
+     "value_exact": "95000.0000",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "125000.00"
+      },
+      {
+       "ref": "param:nopat_tax_rate",
+       "period": "current",
+       "value": "0.24"
+      }
+     ]
+    },
+    "PFN": {
+     "status": "ok",
+     "value_exact": "470000.00",
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "FIN_DEBT",
+       "period": "current",
+       "value": "500000.00"
+      },
+      {
+       "ref": "CASH",
+       "period": "current",
+       "value": "30000.00"
+      }
+     ]
+    },
+    "PFN_EBITDA": {
+     "status": "ok",
+     "value_exact": "2.238095238095238095238095238",
+     "unit": "multiple",
+     "variants": {
+      "c3": "c3_operating",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PFN",
+       "period": "current",
+       "value": "470000.00"
+      },
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "210000.00"
+      }
+     ]
+    },
+    "PRE_TAX_INCOME": {
+     "status": "ok",
+     "value_exact": "100000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.PRE_TAX",
+       "period": "current",
+       "value": "100000.00"
+      }
+     ]
+    },
+    "PRODUCTION_VALUE_OPERATING": {
+     "status": "ok",
+     "value_exact": "1000000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "1000000.00"
+      },
+      {
+       "ref": "CE.A.2",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.3",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.4",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "REVENUE": {
+     "status": "ok",
+     "value_exact": "1000000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "1000000.00"
+      }
+     ]
+    },
+    "ROA": {
+     "status": "ok",
+     "value_exact": "0.15625",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "125000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "900000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "prior",
+       "value": "700000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROE": {
+     "status": "ok",
+     "value_exact": "0.2",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "80000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "380000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "prior",
+       "value": "420000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROI": {
+     "status": "ok",
+     "value_exact": "0.2155172413793103448275862069",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "125000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "600000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "560000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROIC": {
+     "status": "ok",
+     "value_exact": "0.1637931034482758620689655172",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NOPAT",
+       "period": "current",
+       "value": "95000.0000"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "600000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "560000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROS": {
+     "status": "ok",
+     "value_exact": "0.125",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "125000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1000000.00"
+      }
+     ]
+    },
+    "TOTAL_ASSETS": {
+     "status": "ok",
+     "value_exact": "900000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.TOT_ATTIVO",
+       "period": "current",
+       "value": "900000.00"
+      }
+     ]
+    },
+    "TRADE_PAYABLES": {
+     "status": "ok",
+     "value_exact": "180000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "TRADE_RECEIVABLES": {
+     "status": "ok",
+     "value_exact": "230000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "VALUE_ADDED": {
+     "status": "ok",
+     "value_exact": "370000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PRODUCTION_VALUE_OPERATING",
+       "period": "current",
+       "value": "1000000.00"
+      },
+      {
+       "ref": "CE.A.5",
+       "period": "current",
+       "value": "20000.00"
+      },
+      {
+       "ref": "EXTERNAL_COSTS",
+       "period": "current",
+       "value": "640000.00"
+      },
+      {
+       "ref": "CE.B.14",
+       "period": "current",
+       "value": "10000.00"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "analysis_id": "FORGE-TEST-GI01-ALFA-2024",
+   "entity_id": "FORGE-TEST-GI01-ALFA",
+   "period_start": "2024-01-01",
+   "period_end": "2024-12-31",
+   "blocked": false,
+   "current_snapshot_id": "FORGE-TEST-GI01-SNAP-ALFA-2024",
+   "prior_snapshot_id": "FORGE-TEST-GI01-SNAP-ALFA-2023",
+   "formula_set": "fs-1.1.0",
+   "formula_set_digest": "1fbb1c84be6c23c9ee82f308166e9308c5aa95ab3218790a3a1ef9bf7d189dbf",
+   "parameters": {
+    "pfn_variant": "pfn_bank_practice",
+    "c3_readily_liquid": false,
+    "ebitda_variant": "ebitda_reported",
+    "ebitda_adjustments": [],
+    "dscr_variant": "dscr_historical",
+    "vat_rate": "0.22",
+    "nopat_tax_rate": "0.24",
+    "debt_service": {
+     "principal": "45000.00",
+     "interest": "15000.00"
+    }
+   },
+   "results": {
+    "ASSET_TURNOVER": {
+     "status": "ok",
+     "value_exact": "1.935483870967741935483870968",
+     "unit": "multiple",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1200000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "640000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "600000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "CASH": {
+     "status": "ok",
+     "value_exact": "40000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "40000.00"
+      }
+     ]
+    },
+    "CASH_RUNWAY": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "months",
+     "variants": {
+      "runway": "historical_burn"
+     },
+     "reasons": [
+      {
+       "code": "not_burning_cash",
+       "message": "Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "LIQ_IMMEDIATE",
+       "period": "current",
+       "value": "40000.00"
+      },
+      {
+       "ref": "CF_OPERATING",
+       "period": "current",
+       "value": "180000.00"
+      },
+      {
+       "ref": "CF_INVESTING",
+       "period": "current",
+       "value": "-90000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "CF_INVESTING": {
+     "status": "ok",
+     "value_exact": "-90000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CF_OPERATING": {
+     "status": "ok",
+     "value_exact": "180000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CIN": {
+     "status": "ok",
+     "value_exact": "640000.00",
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_ASSETS": {
+     "status": "ok",
+     "value_exact": "330000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_LIABILITIES": {
+     "status": "ok",
+     "value_exact": "300000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_RATIO": {
+     "status": "ok",
+     "value_exact": "1.1",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CURRENT_ASSETS",
+       "period": "current",
+       "value": "330000.00"
+      },
+      {
+       "ref": "CURRENT_LIABILITIES",
+       "period": "current",
+       "value": "300000.00"
+      }
+     ]
+    },
+    "DIO": {
+     "status": "ok",
+     "value_exact": "86.73267326732673267326732672",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "INVENTORIES",
+       "period": "current",
+       "value": "120000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "500000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "5000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "DPO": {
+     "status": "ok",
+     "value_exact": "76.71290458175704077343421605",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "TRADE_PAYABLES",
+       "period": "current",
+       "value": "200000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "500000.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "230000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "50000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "DSCR": {
+     "status": "ok",
+     "value_exact": "1.5",
+     "unit": "multiple",
+     "variants": {
+      "dscr": "dscr_historical",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CF_OPERATING",
+       "period": "current",
+       "value": "180000.00"
+      },
+      {
+       "ref": "CF_INVESTING",
+       "period": "current",
+       "value": "-90000.00"
+      },
+      {
+       "ref": "param:debt_service.principal",
+       "period": "current",
+       "value": "45000.00"
+      },
+      {
+       "ref": "param:debt_service.interest",
+       "period": "current",
+       "value": "15000.00"
+      }
+     ]
+    },
+    "DSO": {
+     "status": "ok",
+     "value_exact": "62.32923497267759562841530056",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "TRADE_RECEIVABLES",
+       "period": "current",
+       "value": "250000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1200000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "D_AND_A": {
+     "status": "ok",
+     "value_exact": "55000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.10",
+       "period": "current",
+       "value": "55000.00"
+      }
+     ]
+    },
+    "EBIT": {
+     "status": "ok",
+     "value_exact": "150000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.AB",
+       "period": "current",
+       "value": "150000.00"
+      }
+     ]
+    },
+    "EBITDA": {
+     "status": "ok",
+     "value_exact": "205000.00",
+     "unit": "eur",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "VALUE_ADDED",
+       "period": "current",
+       "value": "428000.00"
+      },
+      {
+       "ref": "CE.B.9",
+       "period": "current",
+       "value": "223000.00"
+      }
+     ]
+    },
+    "EBITDA_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.1708333333333333333333333333",
+     "unit": "ratio",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "205000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1200000.00"
+      }
+     ]
+    },
+    "EBIT_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.125",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "150000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1200000.00"
+      }
+     ]
+    },
+    "EQUITY": {
+     "status": "ok",
+     "value_exact": "420000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.P.A",
+       "period": "current",
+       "value": "420000.00"
+      }
+     ]
+    },
+    "EQUITY_RATIO": {
+     "status": "ok",
+     "value_exact": "0.3818181818181818181818181818",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "420000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "1100000.00"
+      }
+     ]
+    },
+    "EXTERNAL_COSTS": {
+     "status": "ok",
+     "value_exact": "785000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "500000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "5000.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "230000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "50000.00"
+      }
+     ]
+    },
+    "FIN_DEBT": {
+     "status": "ok",
+     "value_exact": "900000.00",
+     "unit": "eur",
+     "variants": {
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": []
+    },
+    "ICR": {
+     "status": "ok",
+     "value_exact": "4",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "150000.00"
+      },
+      {
+       "ref": "INTEREST_EXPENSE",
+       "period": "current",
+       "value": "37500.00"
+      }
+     ]
+    },
+    "INTEREST_EXPENSE": {
+     "status": "ok",
+     "value_exact": "37500.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.C.17",
+       "period": "current",
+       "value": "37500.00"
+      }
+     ]
+    },
+    "INVENTORIES": {
+     "status": "ok",
+     "value_exact": "120000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.I",
+       "period": "current",
+       "value": "120000.00"
+      }
+     ]
+    },
+    "LIQ_IMMEDIATE": {
+     "status": "ok",
+     "value_exact": "40000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "40000.00"
+      }
+     ]
+    },
+    "NET_INCOME": {
+     "status": "ok",
+     "value_exact": "90000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.21",
+       "period": "current",
+       "value": "90000.00"
+      }
+     ]
+    },
+    "NET_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.075",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "90000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1200000.00"
+      }
+     ]
+    },
+    "NOPAT": {
+     "status": "ok",
+     "value_exact": "114000.0000",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "150000.00"
+      },
+      {
+       "ref": "param:nopat_tax_rate",
+       "period": "current",
+       "value": "0.24"
+      }
+     ]
+    },
+    "PFN": {
+     "status": "ok",
+     "value_exact": "860000.00",
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "FIN_DEBT",
+       "period": "current",
+       "value": "900000.00"
+      },
+      {
+       "ref": "CASH",
+       "period": "current",
+       "value": "40000.00"
+      }
+     ]
+    },
+    "PFN_EBITDA": {
+     "status": "ok",
+     "value_exact": "4.195121951219512195121951220",
+     "unit": "multiple",
+     "variants": {
+      "c3": "c3_operating",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PFN",
+       "period": "current",
+       "value": "860000.00"
+      },
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "205000.00"
+      }
+     ]
+    },
+    "PRE_TAX_INCOME": {
+     "status": "ok",
+     "value_exact": "112500.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.PRE_TAX",
+       "period": "current",
+       "value": "112500.00"
+      }
+     ]
+    },
+    "PRODUCTION_VALUE_OPERATING": {
+     "status": "ok",
+     "value_exact": "1210000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "1200000.00"
+      },
+      {
+       "ref": "CE.A.2",
+       "period": "current",
+       "value": "10000.00"
+      },
+      {
+       "ref": "CE.A.3",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.4",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "REVENUE": {
+     "status": "ok",
+     "value_exact": "1200000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "1200000.00"
+      }
+     ]
+    },
+    "ROA": {
+     "status": "ok",
+     "value_exact": "0.15",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "150000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "1100000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "prior",
+       "value": "900000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "ROE": {
+     "status": "ok",
+     "value_exact": "0.225",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "90000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "420000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "prior",
+       "value": "380000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "ROI": {
+     "status": "ok",
+     "value_exact": "0.2419354838709677419354838710",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "150000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "640000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "600000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "ROIC": {
+     "status": "ok",
+     "value_exact": "0.1838709677419354838709677419",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NOPAT",
+       "period": "current",
+       "value": "114000.0000"
+      },
+      {
+       "ref": "CIN",
+       "period": "current",
+       "value": "640000.00"
+      },
+      {
+       "ref": "CIN",
+       "period": "prior",
+       "value": "600000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "ROS": {
+     "status": "ok",
+     "value_exact": "0.125",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "150000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "1200000.00"
+      }
+     ]
+    },
+    "TOTAL_ASSETS": {
+     "status": "ok",
+     "value_exact": "1100000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.TOT_ATTIVO",
+       "period": "current",
+       "value": "1100000.00"
+      }
+     ]
+    },
+    "TRADE_PAYABLES": {
+     "status": "ok",
+     "value_exact": "200000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "TRADE_RECEIVABLES": {
+     "status": "ok",
+     "value_exact": "250000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "VALUE_ADDED": {
+     "status": "ok",
+     "value_exact": "428000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PRODUCTION_VALUE_OPERATING",
+       "period": "current",
+       "value": "1210000.00"
+      },
+      {
+       "ref": "CE.A.5",
+       "period": "current",
+       "value": "15000.00"
+      },
+      {
+       "ref": "EXTERNAL_COSTS",
+       "period": "current",
+       "value": "785000.00"
+      },
+      {
+       "ref": "CE.B.14",
+       "period": "current",
+       "value": "12000.00"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "requests": [
+  {
+   "request_id": "GI01-TREND",
+   "kind": "trend",
+   "analysis_ids": [
+    "FORGE-TEST-GI01-ALFA-2021",
+    "FORGE-TEST-GI01-ALFA-2022",
+    "FORGE-TEST-GI01-ALFA-2023",
+    "FORGE-TEST-GI01-ALFA-2024"
+   ],
+   "metrics": [
+    "ROE",
+    "EBITDA_MARGIN",
+    "REVENUE",
+    "CURRENT_RATIO",
+    "DSO",
+    "PFN_EBITDA"
+   ]
+  },
+  {
+   "request_id": "GI01-TREND-2Y",
+   "kind": "trend",
+   "analysis_ids": [
+    "FORGE-TEST-GI01-ALFA-2023",
+    "FORGE-TEST-GI01-ALFA-2024"
+   ],
+   "metrics": [
+    "ROE"
+   ]
+  },
+  {
+   "request_id": "GI01-DECOMP",
+   "kind": "decomposition",
+   "analysis_ids": [
+    "FORGE-TEST-GI01-ALFA-2021",
+    "FORGE-TEST-GI01-ALFA-2022",
+    "FORGE-TEST-GI01-ALFA-2023",
+    "FORGE-TEST-GI01-ALFA-2024"
+   ],
+   "decompositions": [
+    "DUPONT3",
+    "DUPONT5",
+    "ROI2",
+    "BRIDGE",
+    "VOLMARGIN"
+   ]
+  },
+  {
+   "request_id": "GI01-DECOMP-1Y",
+   "kind": "decomposition",
+   "analysis_ids": [
+    "FORGE-TEST-GI01-ALFA-2024"
+   ],
+   "decompositions": [
+    "DUPONT3",
+    "DUPONT5",
+    "ROI2",
+    "BRIDGE",
+    "VOLMARGIN"
+   ]
+  },
+  {
+   "request_id": "GI01-ALERTS",
+   "kind": "alert_evaluation",
+   "analysis_ids": [
+    "FORGE-TEST-GI01-ALFA-2021",
+    "FORGE-TEST-GI01-ALFA-2022",
+    "FORGE-TEST-GI01-ALFA-2023",
+    "FORGE-TEST-GI01-ALFA-2024"
+   ],
+   "policy": {
+    "key": "forge-illustrative@rs-1.0.0"
+   }
+  }
+ ],
+ "policies": []
+}

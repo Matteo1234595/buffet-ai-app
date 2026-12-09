@@ -4,6 +4,13 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 
 ## [Non rilasciato] — M3 Ingestione XBRL/Excel (in corso)
 
+### Aggiunto (M2b.1 e M2b.3, 2026-12-09)
+- Pacchetto puro `forge.finance.intelligence` (RULES rs-1.0.0 §2–§11, §15.1, §16): `AnalysisView`, comparabilità, confronti tra esercizi, trend, confronto tra aziende con mediana, DuPont a 3 e 5 fattori, ROI, ponte dell'EBITDA per voce, ponte volume/margine, attribuzione di Shapley; richieste canoniche e `results_hash`. Nessun float, nessun I/O, contratti import-linter, copertura 100%.
+- Golden GI-01…GI-08 con riferimento indipendente in `Fraction`, scritto solo dalla specifica (`tests/finance/golden_intelligence/`), e confronto con il pacchetto: 1.232 valori uguali.
+- Test di purezza ad allowlist per il motore e per il pacchetto.
+- Specifica `RULES_rs-1.0.0.md` v1.3: §21 con i chiarimenti C-01…C-13 emersi dal confronto e dalla review.
+- Review indipendenti `docs/security-reviews/M2b1-package-review-2026-12-09.md` e `M2b1-package-fixes-2026-12-09.md`.
+
 ### Aggiunto (chiusura M3 e design v2, 2026-12-08)
 - Pagina delle analisi: esecuzione su uno snapshot confermato, indicatori di sintesi, tabelle per famiglia, scheda "Origine" che risale da ogni indicatore agli input, fino alla voce del prospetto e al concetto XBRL o alla cella Excel da cui proviene, con link al documento. Nessun calcolo nel browser.
 - E2E-01b in CI: upload di un XBRL sintetico → revisione → correzione → conferma → analisi → lineage fino al concetto; il job E2E avvia anche il worker con storage temporaneo sul runner.

@@ -279,3 +279,34 @@ API: `GET /metrics/{fact_id}/lineage` restituisce il grafo; il report PDF includ
 - Revisione delle definizioni `fs-1.1.0` da parte di un dottore commercialista/revisore legale **esterno** prima del rilascio beta (costo in BUSINESS_MODEL §5).
 - Golden dataset sintetici costruiti a mano con risultati attesi calcolati indipendentemente (foglio di calcolo di riferimento revisionato), vedi TEST_PLAN §3.
 - Ogni modifica a una formula: PR dedicata, changelog, aggiornamento golden test motivato, approvazione del fondatore.
+
+## 11. Financial Intelligence Engine (`rs-1.0.0`, M2b)
+
+La fonte normativa è [`RULES_rs-1.0.0.md`](RULES_rs-1.0.0.md) (v1.3), che prevale su questa sintesi. Il pacchetto `backend/src/forge/finance/intelligence/` (incremento M2b.1) lavora **solo sopra analisi già salvate** di `fs-1.1.0`: non legge prospetti e non ricalcola indicatori del motore.
+
+**Purezza.** Stesse regole del motore: solo `Decimal` nel contesto del motore (precisione 28, `ROUND_HALF_EVEN`), nessun `float`, nessun I/O, rete, DB od orologio. Due contratti import-linter in `backend/pyproject.toml` ("Financial intelligence is pure…" e "…reads the engine only through its public types"): il pacchetto importa dal motore solo `model`, `registry` e `_decimal`. Il test di purezza (`tests/finance/unit/test_purity.py`) copre entrambi i pacchetti con un **elenco ammesso** di import (stdlib pura, il pacchetto stesso e, per l'intelligence, i tre moduli pubblici del motore) e vieta `float`, `open`, `print`, `input`, `eval`, `exec`, `compile`, `__import__`, `getcontext`/`setcontext` e gli attributi `now`, `today`, `utcnow`, `fromtimestamp`.
+
+**Moduli.**
+
+| Modulo | Contenuto (sezione RULES) |
+|---|---|
+| `view.py` | `AnalysisView` immutabile da un `Analysis` in memoria o dalle righe di `metric_value` (`value_exact` letto con `Decimal(testo)`); compatibilità del formula set con digest registrato (§3.1, §3.3) |
+| `lineage.py` | Contratto del lineage: basi medie di ROE/ROA, voci del ponte dell'EBITDA (§3.4); violazione → `InvariantViolation` |
+| `reasons.py` | Codici, messaggi, `ref` canonici, filtro di precedenza, regola unica di ordinamento e deduplicazione (§4.3–§4.7) |
+| `comparability.py`, `tables.py` | Classi `flow`/`stock`/`normalized`, durata equivalente, varianti, chiusura transitiva dei parametri di metodo, versione del precedente, direzioni di lettura (§5.2–§5.4, §11) |
+| `request.py`, `errors.py` | Schema canonico della richiesta, `request_hash`, serie e gruppi, codici di errore tipizzati con lo stato RFC 9457 dichiarato (§5.1, §5.5, §5.6) |
+| `deltas.py`, `trend.py`, `comparison.py` | Variazioni (§6), pendenza OLS e peggioramenti consecutivi (§7), confronto tra entity senza punteggi né graduatorie (§8) |
+| `decomposition.py`, `shapley.py` | DuPont 3 e 5 fattori, ROI, ponte per voce con residuo esattamente zero, ponte volume/margine, attribuzione di Shapley con residuo verificato (§9–§10) |
+| `output.py`, `run.py`, `registry.py` | Schema di `intelligence_value`, ordine canonico e `results_hash` (§15.1, §16.6); punto d'ingresso `execute`; `RULE_SET_DIGEST` (§16.1) |
+
+**Impronta.** `FINGERPRINTS.json` del pacchetto contiene lo SHA-256 dei sorgenti e `RULE_SET_DIGEST`, verificati da `tests/finance/intelligence/test_fingerprint.py` con lo stesso algoritmo di FE-13. In M2b.1 il digest copre le parti del registry già implementate (codici e messaggi, formato dei `ref`, classi, direzioni, `METHOD_PARAMS`, input dichiarati, formula set compatibili, tolleranza, famiglie di risultati); M2b.2 aggiunge regole, template, nomi, policy illustrativa, formattazione e termini vietati, e quindi cambia il digest (`rs-1.0.0` non è ancora rilasciato).
+
+**Validazione della richiesta** (review M2b.1, P-01, P-03). `parse_request` accetta un corpo JSON di qualunque tipo e non solleva mai eccezioni non gestite: un corpo che non è un oggetto, o senza `kind` testuale, dà 422 `unknown_kind`. Gli identificativi (`analysis_ids`, `reference_entity_id`, `policy.key`) sono non vuoti, lunghi al massimo 128 code point e senza caratteri di controllo, di formato o bidirezionali (categorie Unicode C*, U+2028, U+2029), come i testi liberi di RULES §12.2; `policy.id` è un UUID e `policy.version` un intero in 1…2³¹−1. Le liste sono limitate prima di esaminarne gli elementi (10 o 20 analisi, 72 indicatori, 5 scomposizioni) e i loro elementi devono essere stringhe, quindi strutture annidate sono rifiutate. Gli errori di forma sono sempre 422; il 404 resta per le risorse ben formate ma inesistenti o invisibili. `AnalysisView` rifiuta un'analisi bloccata con risultati diversi da `not_computable` (P-04).
+
+**Letture della specifica.** L'unico elenco normativo è RULES §21 (C-01…C-13); le letture non scritte lì non sono normative e vanno aggiunte a §21 prima del codice (review M2b.1, P-02).
+
+**Non ancora disponibile.** `alert_evaluation` (regole, policy, template, termini vietati: M2b.2) è validata come richiesta ma non eseguita (`NotImplementedError` dichiarato); golden GI-01…GI-08 (M2b.3); persistenza, API e audit (M2b.4); UI (M2b.5).
+
+**Limiti noti (review `M2b1-package-fixes`).**
+- `_exact` usa `Decimal(text)`, che accetta anche `_` e spazi: non cambiano il valore, e `value_exact` è scritto dal motore con `format(value, "f")`.
+- La coerenza tra la chiave di `lookup` e `view.analysis_id` va verificata nel loader di M2b.4, insieme alla presenza di tutti i 72 indicatori.

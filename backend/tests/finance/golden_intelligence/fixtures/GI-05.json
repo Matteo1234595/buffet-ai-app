@@ -1,0 +1,2542 @@
+{
+ "fixture": "GI-05",
+ "title": "Schema abbreviato: indicatori del motore non calcolabili",
+ "coverage": [
+  "debiti aggregati: CIN, FIN_DEBT, PFN, TRADE_RECEIVABLES, ROI, ROIC, DSO, PFN_EBITDA non calcolabili (missing_input) e propagati",
+  "CF_OPERATING: requires_prior_period (2022), missing_input (2023-2024)",
+  "DSCR: missing_parameter (2022), dscr_forward_12m_budget requires_forecast_module (2023), missing_input (2024)",
+  "ICR con oneri finanziari nulli (2023): zero_denominator",
+  "DPO con acquisti nulli (2024): messaggio del motore «gli acquisti»; DIO nullo"
+ ],
+ "formula_set": "fs-1.1.0",
+ "synthetic_view": true,
+ "analyses": [
+  {
+   "analysis_id": "FORGE-TEST-GI05-EPSILON-2022",
+   "entity_id": "FORGE-TEST-GI05-EPSILON",
+   "period_start": "2022-01-01",
+   "period_end": "2022-12-31",
+   "blocked": false,
+   "current_snapshot_id": "FORGE-TEST-GI05-SNAP-EPSILON-2022",
+   "prior_snapshot_id": null,
+   "formula_set": "fs-1.1.0",
+   "formula_set_digest": "1fbb1c84be6c23c9ee82f308166e9308c5aa95ab3218790a3a1ef9bf7d189dbf",
+   "parameters": {
+    "pfn_variant": "pfn_bank_practice",
+    "c3_readily_liquid": false,
+    "ebitda_variant": "ebitda_reported",
+    "ebitda_adjustments": [],
+    "dscr_variant": "dscr_historical",
+    "vat_rate": "0.22",
+    "nopat_tax_rate": "0.24",
+    "debt_service": null
+   },
+   "results": {
+    "ASSET_TURNOVER": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "ratio",
+     "variants": {
+      "average": "closing_only",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CIN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CASH": {
+     "status": "ok",
+     "value_exact": "30000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "30000.00"
+      }
+     ]
+    },
+    "CASH_RUNWAY": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "months",
+     "variants": {
+      "runway": "historical_burn"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CF_OPERATING (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CF_INVESTING": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "requires_prior_period",
+       "message": "Il calcolo richiede il bilancio dell'esercizio precedente."
+      }
+     ],
+     "inputs": []
+    },
+    "CF_OPERATING": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "requires_prior_period",
+       "message": "Il calcolo richiede il bilancio dell'esercizio precedente."
+      }
+     ],
+     "inputs": []
+    },
+    "CIN": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.P.D.7 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CURRENT_ASSETS": {
+     "status": "ok",
+     "value_exact": "250000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_LIABILITIES": {
+     "status": "ok",
+     "value_exact": "180000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_RATIO": {
+     "status": "ok",
+     "value_exact": "1.388888888888888888888888889",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CURRENT_ASSETS",
+       "period": "current",
+       "value": "250000.00"
+      },
+      {
+       "ref": "CURRENT_LIABILITIES",
+       "period": "current",
+       "value": "180000.00"
+      }
+     ]
+    },
+    "DIO": {
+     "status": "ok",
+     "value_exact": "109.5",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "INVENTORIES",
+       "period": "current",
+       "value": "60000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "200000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DPO": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "days",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: TRADE_PAYABLES (esercizio corrente)."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "TRADE_PAYABLES",
+       "period": "current",
+       "value": null
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "200000.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "100000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "20000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DSCR": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "multiple",
+     "variants": {
+      "dscr": "dscr_historical",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_parameter",
+       "message": "Parametro richiesto non fornito: debt_service."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "param:debt_service.principal",
+       "period": "current",
+       "value": null
+      },
+      {
+       "ref": "param:debt_service.interest",
+       "period": "current",
+       "value": null
+      }
+     ]
+    },
+    "DSO": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "days",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: TRADE_RECEIVABLES (esercizio corrente)."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "TRADE_RECEIVABLES",
+       "period": "current",
+       "value": null
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "500000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "D_AND_A": {
+     "status": "ok",
+     "value_exact": "20000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.10",
+       "period": "current",
+       "value": "20000.00"
+      }
+     ]
+    },
+    "EBIT": {
+     "status": "ok",
+     "value_exact": "50000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.AB",
+       "period": "current",
+       "value": "50000.00"
+      }
+     ]
+    },
+    "EBITDA": {
+     "status": "ok",
+     "value_exact": "70000.00",
+     "unit": "eur",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "VALUE_ADDED",
+       "period": "current",
+       "value": "180000.00"
+      },
+      {
+       "ref": "CE.B.9",
+       "period": "current",
+       "value": "110000.00"
+      }
+     ]
+    },
+    "EBITDA_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.14",
+     "unit": "ratio",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "70000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "500000.00"
+      }
+     ]
+    },
+    "EBIT_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.1",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "50000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "500000.00"
+      }
+     ]
+    },
+    "EQUITY": {
+     "status": "ok",
+     "value_exact": "150000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.P.A",
+       "period": "current",
+       "value": "150000.00"
+      }
+     ]
+    },
+    "EQUITY_RATIO": {
+     "status": "ok",
+     "value_exact": "0.375",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "150000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "400000.00"
+      }
+     ]
+    },
+    "EXTERNAL_COSTS": {
+     "status": "ok",
+     "value_exact": "320000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "200000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "100000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "20000.00"
+      }
+     ]
+    },
+    "FIN_DEBT": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.P.D.4 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "ICR": {
+     "status": "ok",
+     "value_exact": "10",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "50000.00"
+      },
+      {
+       "ref": "INTEREST_EXPENSE",
+       "period": "current",
+       "value": "5000.00"
+      }
+     ]
+    },
+    "INTEREST_EXPENSE": {
+     "status": "ok",
+     "value_exact": "5000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.C.17",
+       "period": "current",
+       "value": "5000.00"
+      }
+     ]
+    },
+    "INVENTORIES": {
+     "status": "ok",
+     "value_exact": "60000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.I",
+       "period": "current",
+       "value": "60000.00"
+      }
+     ]
+    },
+    "LIQ_IMMEDIATE": {
+     "status": "ok",
+     "value_exact": "30000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "30000.00"
+      }
+     ]
+    },
+    "NET_INCOME": {
+     "status": "ok",
+     "value_exact": "32000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.21",
+       "period": "current",
+       "value": "32000.00"
+      }
+     ]
+    },
+    "NET_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.064",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "32000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "500000.00"
+      }
+     ]
+    },
+    "NOPAT": {
+     "status": "ok",
+     "value_exact": "38000.0000",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "50000.00"
+      },
+      {
+       "ref": "param:nopat_tax_rate",
+       "period": "current",
+       "value": "0.24"
+      }
+     ]
+    },
+    "PFN": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: FIN_DEBT (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "PFN_EBITDA": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "multiple",
+     "variants": {
+      "c3": "c3_operating",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: PFN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "PRE_TAX_INCOME": {
+     "status": "ok",
+     "value_exact": "45000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.PRE_TAX",
+       "period": "current",
+       "value": "45000.00"
+      }
+     ]
+    },
+    "PRODUCTION_VALUE_OPERATING": {
+     "status": "ok",
+     "value_exact": "500000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "500000.00"
+      },
+      {
+       "ref": "CE.A.2",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.3",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.4",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "REVENUE": {
+     "status": "ok",
+     "value_exact": "500000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "500000.00"
+      }
+     ]
+    },
+    "ROA": {
+     "status": "ok",
+     "value_exact": "0.125",
+     "unit": "ratio",
+     "variants": {
+      "average": "closing_only"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "50000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "400000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROE": {
+     "status": "ok",
+     "value_exact": "0.2133333333333333333333333333",
+     "unit": "ratio",
+     "variants": {
+      "average": "closing_only"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "32000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "150000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROI": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "ratio",
+     "variants": {
+      "average": "closing_only",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CIN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "ROIC": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "ratio",
+     "variants": {
+      "average": "closing_only",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CIN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "ROS": {
+     "status": "ok",
+     "value_exact": "0.1",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "50000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "500000.00"
+      }
+     ]
+    },
+    "TOTAL_ASSETS": {
+     "status": "ok",
+     "value_exact": "400000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.TOT_ATTIVO",
+       "period": "current",
+       "value": "400000.00"
+      }
+     ]
+    },
+    "TRADE_PAYABLES": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.P.D.7 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "TRADE_RECEIVABLES": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.C.II.1 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "VALUE_ADDED": {
+     "status": "ok",
+     "value_exact": "180000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PRODUCTION_VALUE_OPERATING",
+       "period": "current",
+       "value": "500000.00"
+      },
+      {
+       "ref": "CE.A.5",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "EXTERNAL_COSTS",
+       "period": "current",
+       "value": "320000.00"
+      },
+      {
+       "ref": "CE.B.14",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "analysis_id": "FORGE-TEST-GI05-EPSILON-2023",
+   "entity_id": "FORGE-TEST-GI05-EPSILON",
+   "period_start": "2023-01-01",
+   "period_end": "2023-12-31",
+   "blocked": false,
+   "current_snapshot_id": "FORGE-TEST-GI05-SNAP-EPSILON-2023",
+   "prior_snapshot_id": "FORGE-TEST-GI05-SNAP-EPSILON-2022",
+   "formula_set": "fs-1.1.0",
+   "formula_set_digest": "1fbb1c84be6c23c9ee82f308166e9308c5aa95ab3218790a3a1ef9bf7d189dbf",
+   "parameters": {
+    "pfn_variant": "pfn_bank_practice",
+    "c3_readily_liquid": false,
+    "ebitda_variant": "ebitda_reported",
+    "ebitda_adjustments": [],
+    "dscr_variant": "dscr_forward_12m_budget",
+    "vat_rate": "0.22",
+    "nopat_tax_rate": "0.24",
+    "debt_service": null
+   },
+   "results": {
+    "ASSET_TURNOVER": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CIN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CASH": {
+     "status": "ok",
+     "value_exact": "32000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "32000.00"
+      }
+     ]
+    },
+    "CASH_RUNWAY": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "months",
+     "variants": {
+      "runway": "historical_burn"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CF_OPERATING (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CF_INVESTING": {
+     "status": "ok",
+     "value_exact": "-16000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CF_OPERATING": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.P.D.1 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CIN": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.P.D.7 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CURRENT_ASSETS": {
+     "status": "ok",
+     "value_exact": "260000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_LIABILITIES": {
+     "status": "ok",
+     "value_exact": "185000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_RATIO": {
+     "status": "ok",
+     "value_exact": "1.405405405405405405405405405",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CURRENT_ASSETS",
+       "period": "current",
+       "value": "260000.00"
+      },
+      {
+       "ref": "CURRENT_LIABILITIES",
+       "period": "current",
+       "value": "185000.00"
+      }
+     ]
+    },
+    "DIO": {
+     "status": "ok",
+     "value_exact": "107.7619047619047619047619047",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "INVENTORIES",
+       "period": "current",
+       "value": "62000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "210000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DPO": {
+     "status": "ok",
+     "value_exact": "62.51529239050648397357474920",
+     "unit": "days",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "TRADE_PAYABLES",
+       "period": "current",
+       "value": "70000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "210000.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "105000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "20000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "DSCR": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "multiple",
+     "variants": {
+      "dscr": "dscr_forward_12m_budget",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "requires_forecast_module",
+       "message": "La variante previsionale richiede il budget di tesoreria, non ancora disponibile in questo formula set."
+      }
+     ],
+     "inputs": []
+    },
+    "DSO": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "days",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: TRADE_RECEIVABLES (esercizio corrente)."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "TRADE_RECEIVABLES",
+       "period": "current",
+       "value": null
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "520000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "D_AND_A": {
+     "status": "ok",
+     "value_exact": "21000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.10",
+       "period": "current",
+       "value": "21000.00"
+      }
+     ]
+    },
+    "EBIT": {
+     "status": "ok",
+     "value_exact": "52000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.AB",
+       "period": "current",
+       "value": "52000.00"
+      }
+     ]
+    },
+    "EBITDA": {
+     "status": "ok",
+     "value_exact": "73000.00",
+     "unit": "eur",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "VALUE_ADDED",
+       "period": "current",
+       "value": "185000.00"
+      },
+      {
+       "ref": "CE.B.9",
+       "period": "current",
+       "value": "112000.00"
+      }
+     ]
+    },
+    "EBITDA_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.1403846153846153846153846154",
+     "unit": "ratio",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "73000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "520000.00"
+      }
+     ]
+    },
+    "EBIT_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.1",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "52000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "520000.00"
+      }
+     ]
+    },
+    "EQUITY": {
+     "status": "ok",
+     "value_exact": "170000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.P.A",
+       "period": "current",
+       "value": "170000.00"
+      }
+     ]
+    },
+    "EQUITY_RATIO": {
+     "status": "ok",
+     "value_exact": "0.4047619047619047619047619048",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "170000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "420000.00"
+      }
+     ]
+    },
+    "EXTERNAL_COSTS": {
+     "status": "ok",
+     "value_exact": "335000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "210000.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "105000.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "20000.00"
+      }
+     ]
+    },
+    "FIN_DEBT": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.P.D.4 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "ICR": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "message": "Indicatore non calcolabile: gli oneri finanziari è pari a zero."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "52000.00"
+      },
+      {
+       "ref": "INTEREST_EXPENSE",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "INTEREST_EXPENSE": {
+     "status": "ok",
+     "value_exact": "0.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.C.17",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "INVENTORIES": {
+     "status": "ok",
+     "value_exact": "62000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.I",
+       "period": "current",
+       "value": "62000.00"
+      }
+     ]
+    },
+    "LIQ_IMMEDIATE": {
+     "status": "ok",
+     "value_exact": "32000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "32000.00"
+      }
+     ]
+    },
+    "NET_INCOME": {
+     "status": "ok",
+     "value_exact": "37000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.21",
+       "period": "current",
+       "value": "37000.00"
+      }
+     ]
+    },
+    "NET_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.07115384615384615384615384615",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "37000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "520000.00"
+      }
+     ]
+    },
+    "NOPAT": {
+     "status": "ok",
+     "value_exact": "39520.0000",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "52000.00"
+      },
+      {
+       "ref": "param:nopat_tax_rate",
+       "period": "current",
+       "value": "0.24"
+      }
+     ]
+    },
+    "PFN": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: FIN_DEBT (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "PFN_EBITDA": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "multiple",
+     "variants": {
+      "c3": "c3_operating",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: PFN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "PRE_TAX_INCOME": {
+     "status": "ok",
+     "value_exact": "52000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.PRE_TAX",
+       "period": "current",
+       "value": "52000.00"
+      }
+     ]
+    },
+    "PRODUCTION_VALUE_OPERATING": {
+     "status": "ok",
+     "value_exact": "520000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "520000.00"
+      },
+      {
+       "ref": "CE.A.2",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.3",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.4",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "REVENUE": {
+     "status": "ok",
+     "value_exact": "520000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "520000.00"
+      }
+     ]
+    },
+    "ROA": {
+     "status": "ok",
+     "value_exact": "0.1268292682926829268292682927",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "52000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "420000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "prior",
+       "value": "400000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROE": {
+     "status": "ok",
+     "value_exact": "0.23125",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "37000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "170000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "prior",
+       "value": "150000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "365"
+      }
+     ]
+    },
+    "ROI": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CIN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "ROIC": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CIN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "ROS": {
+     "status": "ok",
+     "value_exact": "0.1",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "52000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "520000.00"
+      }
+     ]
+    },
+    "TOTAL_ASSETS": {
+     "status": "ok",
+     "value_exact": "420000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.TOT_ATTIVO",
+       "period": "current",
+       "value": "420000.00"
+      }
+     ]
+    },
+    "TRADE_PAYABLES": {
+     "status": "ok",
+     "value_exact": "70000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "TRADE_RECEIVABLES": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.C.II.1 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "VALUE_ADDED": {
+     "status": "ok",
+     "value_exact": "185000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PRODUCTION_VALUE_OPERATING",
+       "period": "current",
+       "value": "520000.00"
+      },
+      {
+       "ref": "CE.A.5",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "EXTERNAL_COSTS",
+       "period": "current",
+       "value": "335000.00"
+      },
+      {
+       "ref": "CE.B.14",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "analysis_id": "FORGE-TEST-GI05-EPSILON-2024",
+   "entity_id": "FORGE-TEST-GI05-EPSILON",
+   "period_start": "2024-01-01",
+   "period_end": "2024-12-31",
+   "blocked": false,
+   "current_snapshot_id": "FORGE-TEST-GI05-SNAP-EPSILON-2024",
+   "prior_snapshot_id": "FORGE-TEST-GI05-SNAP-EPSILON-2023",
+   "formula_set": "fs-1.1.0",
+   "formula_set_digest": "1fbb1c84be6c23c9ee82f308166e9308c5aa95ab3218790a3a1ef9bf7d189dbf",
+   "parameters": {
+    "pfn_variant": "pfn_bank_practice",
+    "c3_readily_liquid": false,
+    "ebitda_variant": "ebitda_reported",
+    "ebitda_adjustments": [],
+    "dscr_variant": "dscr_historical",
+    "vat_rate": "0.22",
+    "nopat_tax_rate": "0.24",
+    "debt_service": {
+     "principal": "20000.00",
+     "interest": "4000.00"
+    }
+   },
+   "results": {
+    "ASSET_TURNOVER": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CIN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CASH": {
+     "status": "ok",
+     "value_exact": "35000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "35000.00"
+      }
+     ]
+    },
+    "CASH_RUNWAY": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "months",
+     "variants": {
+      "runway": "historical_burn"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CF_OPERATING (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CF_INVESTING": {
+     "status": "ok",
+     "value_exact": "-10000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CF_OPERATING": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.P.D.1 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CIN": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.P.D.7 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "CURRENT_ASSETS": {
+     "status": "ok",
+     "value_exact": "270000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_LIABILITIES": {
+     "status": "ok",
+     "value_exact": "190000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "CURRENT_RATIO": {
+     "status": "ok",
+     "value_exact": "1.421052631578947368421052632",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CURRENT_ASSETS",
+       "period": "current",
+       "value": "270000.00"
+      },
+      {
+       "ref": "CURRENT_LIABILITIES",
+       "period": "current",
+       "value": "190000.00"
+      }
+     ]
+    },
+    "DIO": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "days",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "message": "Indicatore non calcolabile: i consumi di materie è pari a zero."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "INVENTORIES",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "DPO": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "days",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "zero_denominator",
+       "message": "Indicatore non calcolabile: gli acquisti è pari a zero."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "TRADE_PAYABLES",
+       "period": "current",
+       "value": "40000.00"
+      },
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "DSCR": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "multiple",
+     "variants": {
+      "dscr": "dscr_historical",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CF_OPERATING (esercizio corrente)."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "CF_OPERATING",
+       "period": "current",
+       "value": null
+      },
+      {
+       "ref": "CF_INVESTING",
+       "period": "current",
+       "value": "-10000.00"
+      },
+      {
+       "ref": "param:debt_service.principal",
+       "period": "current",
+       "value": "20000.00"
+      },
+      {
+       "ref": "param:debt_service.interest",
+       "period": "current",
+       "value": "4000.00"
+      }
+     ]
+    },
+    "DSO": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "days",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: TRADE_RECEIVABLES (esercizio corrente)."
+      }
+     ],
+     "inputs": [
+      {
+       "ref": "TRADE_RECEIVABLES",
+       "period": "current",
+       "value": null
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "300000.00"
+      },
+      {
+       "ref": "param:vat_rate",
+       "period": "current",
+       "value": "0.22"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "D_AND_A": {
+     "status": "ok",
+     "value_exact": "15000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.10",
+       "period": "current",
+       "value": "15000.00"
+      }
+     ]
+    },
+    "EBIT": {
+     "status": "ok",
+     "value_exact": "45000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.AB",
+       "period": "current",
+       "value": "45000.00"
+      }
+     ]
+    },
+    "EBITDA": {
+     "status": "ok",
+     "value_exact": "60000.00",
+     "unit": "eur",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "VALUE_ADDED",
+       "period": "current",
+       "value": "300000.00"
+      },
+      {
+       "ref": "CE.B.9",
+       "period": "current",
+       "value": "240000.00"
+      }
+     ]
+    },
+    "EBITDA_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.2",
+     "unit": "ratio",
+     "variants": {
+      "ebitda": "ebitda_reported"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBITDA",
+       "period": "current",
+       "value": "60000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "300000.00"
+      }
+     ]
+    },
+    "EBIT_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.15",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "45000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "300000.00"
+      }
+     ]
+    },
+    "EQUITY": {
+     "status": "ok",
+     "value_exact": "185000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.P.A",
+       "period": "current",
+       "value": "185000.00"
+      }
+     ]
+    },
+    "EQUITY_RATIO": {
+     "status": "ok",
+     "value_exact": "0.4302325581395348837209302326",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "185000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "430000.00"
+      }
+     ]
+    },
+    "EXTERNAL_COSTS": {
+     "status": "ok",
+     "value_exact": "0.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.B.6",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.11",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.7",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.8",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "FIN_DEBT": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.P.D.4 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "ICR": {
+     "status": "ok",
+     "value_exact": "11.25",
+     "unit": "multiple",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "45000.00"
+      },
+      {
+       "ref": "INTEREST_EXPENSE",
+       "period": "current",
+       "value": "4000.00"
+      }
+     ]
+    },
+    "INTEREST_EXPENSE": {
+     "status": "ok",
+     "value_exact": "4000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.C.17",
+       "period": "current",
+       "value": "4000.00"
+      }
+     ]
+    },
+    "INVENTORIES": {
+     "status": "ok",
+     "value_exact": "0.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.I",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "LIQ_IMMEDIATE": {
+     "status": "ok",
+     "value_exact": "35000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.C.IV",
+       "period": "current",
+       "value": "35000.00"
+      }
+     ]
+    },
+    "NET_INCOME": {
+     "status": "ok",
+     "value_exact": "30000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.21",
+       "period": "current",
+       "value": "30000.00"
+      }
+     ]
+    },
+    "NET_MARGIN": {
+     "status": "ok",
+     "value_exact": "0.1",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "300000.00"
+      }
+     ]
+    },
+    "NOPAT": {
+     "status": "ok",
+     "value_exact": "34200.0000",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "45000.00"
+      },
+      {
+       "ref": "param:nopat_tax_rate",
+       "period": "current",
+       "value": "0.24"
+      }
+     ]
+    },
+    "PFN": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: FIN_DEBT (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "PFN_EBITDA": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "multiple",
+     "variants": {
+      "c3": "c3_operating",
+      "ebitda": "ebitda_reported",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: PFN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "PRE_TAX_INCOME": {
+     "status": "ok",
+     "value_exact": "41000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.PRE_TAX",
+       "period": "current",
+       "value": "41000.00"
+      }
+     ]
+    },
+    "PRODUCTION_VALUE_OPERATING": {
+     "status": "ok",
+     "value_exact": "300000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "300000.00"
+      },
+      {
+       "ref": "CE.A.2",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.3",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.A.4",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    },
+    "REVENUE": {
+     "status": "ok",
+     "value_exact": "300000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "CE.A.1",
+       "period": "current",
+       "value": "300000.00"
+      }
+     ]
+    },
+    "ROA": {
+     "status": "ok",
+     "value_exact": "0.1058823529411764705882352941",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "45000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "current",
+       "value": "430000.00"
+      },
+      {
+       "ref": "TOTAL_ASSETS",
+       "period": "prior",
+       "value": "420000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "ROE": {
+     "status": "ok",
+     "value_exact": "0.1690140845070422535211267606",
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point"
+     },
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "NET_INCOME",
+       "period": "current",
+       "value": "30000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "current",
+       "value": "185000.00"
+      },
+      {
+       "ref": "EQUITY",
+       "period": "prior",
+       "value": "170000.00"
+      },
+      {
+       "ref": "param:period_days",
+       "period": "current",
+       "value": "366"
+      }
+     ]
+    },
+    "ROI": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CIN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "ROIC": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "ratio",
+     "variants": {
+      "average": "avg_two_point",
+      "c3": "c3_operating",
+      "pfn": "pfn_bank_practice"
+     },
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: CIN (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "ROS": {
+     "status": "ok",
+     "value_exact": "0.15",
+     "unit": "ratio",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "EBIT",
+       "period": "current",
+       "value": "45000.00"
+      },
+      {
+       "ref": "REVENUE",
+       "period": "current",
+       "value": "300000.00"
+      }
+     ]
+    },
+    "TOTAL_ASSETS": {
+     "status": "ok",
+     "value_exact": "430000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "SP.TOT_ATTIVO",
+       "period": "current",
+       "value": "430000.00"
+      }
+     ]
+    },
+    "TRADE_PAYABLES": {
+     "status": "ok",
+     "value_exact": "40000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": []
+    },
+    "TRADE_RECEIVABLES": {
+     "status": "not_computable",
+     "value_exact": null,
+     "unit": "eur",
+     "variants": {},
+     "reasons": [
+      {
+       "code": "missing_input",
+       "message": "Dato di input non disponibile o non calcolabile: SP.C.II.1 (esercizio corrente)."
+      }
+     ],
+     "inputs": []
+    },
+    "VALUE_ADDED": {
+     "status": "ok",
+     "value_exact": "300000.00",
+     "unit": "eur",
+     "variants": {},
+     "reasons": [],
+     "inputs": [
+      {
+       "ref": "PRODUCTION_VALUE_OPERATING",
+       "period": "current",
+       "value": "300000.00"
+      },
+      {
+       "ref": "CE.A.5",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "EXTERNAL_COSTS",
+       "period": "current",
+       "value": "0.00"
+      },
+      {
+       "ref": "CE.B.14",
+       "period": "current",
+       "value": "0.00"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "requests": [
+  {
+   "request_id": "GI05-TREND",
+   "kind": "trend",
+   "analysis_ids": [
+    "FORGE-TEST-GI05-EPSILON-2022",
+    "FORGE-TEST-GI05-EPSILON-2023",
+    "FORGE-TEST-GI05-EPSILON-2024"
+   ],
+   "metrics": [
+    "ROE",
+    "DSCR",
+    "ICR",
+    "DPO",
+    "CF_OPERATING",
+    "REVENUE"
+   ]
+  },
+  {
+   "request_id": "GI05-DECOMP",
+   "kind": "decomposition",
+   "analysis_ids": [
+    "FORGE-TEST-GI05-EPSILON-2022",
+    "FORGE-TEST-GI05-EPSILON-2023",
+    "FORGE-TEST-GI05-EPSILON-2024"
+   ],
+   "decompositions": [
+    "DUPONT3",
+    "DUPONT5",
+    "ROI2",
+    "BRIDGE",
+    "VOLMARGIN"
+   ]
+  },
+  {
+   "request_id": "GI05-ALERTS",
+   "kind": "alert_evaluation",
+   "analysis_ids": [
+    "FORGE-TEST-GI05-EPSILON-2022",
+    "FORGE-TEST-GI05-EPSILON-2023",
+    "FORGE-TEST-GI05-EPSILON-2024"
+   ],
+   "policy": {
+    "key": "forge-illustrative@rs-1.0.0"
+   }
+  }
+ ],
+ "policies": []
+}

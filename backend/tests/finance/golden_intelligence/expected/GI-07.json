@@ -1,0 +1,1565 @@
+{
+ "fixture": "GI-07",
+ "rule_set": "rs-1.0.0",
+ "formula_set": "fs-1.1.0",
+ "runs": [
+  {
+   "request_id": "GI07-C1",
+   "kind": "entity_comparison",
+   "values": [
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.1",
+     "value_fraction": "1/10",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.18",
+     "value_fraction": "9/50",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.05",
+     "value_fraction": "1/20",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "non_positive_denominator",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Indicatore non significativo: il patrimonio netto medio è negativo."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.2",
+     "value_fraction": "1/5",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:CURRENT_RATIO@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.2",
+     "value_fraction": "6/5",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:CURRENT_RATIO@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.5",
+     "value_fraction": "3/2",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:CURRENT_RATIO@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.8",
+     "value_fraction": "4/5",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:CURRENT_RATIO@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "ok",
+     "value": "1.1",
+     "value_fraction": "11/10",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:CURRENT_RATIO@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2",
+     "value_fraction": "2/1",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1000000",
+     "value_fraction": "1000000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2000000",
+     "value_fraction": "2000000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "500000",
+     "value_fraction": "500000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "ok",
+     "value": "800000",
+     "value_fraction": "800000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1500000",
+     "value_fraction": "1500000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:EBITDA@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "120000",
+     "value_fraction": "120000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:EBITDA@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "250000",
+     "value_fraction": "250000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:EBITDA@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-30000",
+     "value_fraction": "-30000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:EBITDA@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "ok",
+     "value": "40000",
+     "value_fraction": "40000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:EBITDA@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "200000",
+     "value_fraction": "200000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:PFN_EBITDA@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2.083333333333333333333333333",
+     "value_fraction": "2083333333333333333333333333/1000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:PFN_EBITDA@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2.08",
+     "value_fraction": "52/25",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:PFN_EBITDA@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "-4.333333333333333333333333333",
+     "value_fraction": "-4333333333333333333333333333/1000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "negative_denominator",
+       "source": "engine",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI07-GAMMA-2024"
+       ],
+       "message": "L'EBITDA è negativo: il valore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.VALUE:PFN_EBITDA@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "ok",
+     "value": "11",
+     "value_fraction": "11/1",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:PFN_EBITDA@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.95",
+     "value_fraction": "39/20",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:DSO@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "82.95454545454545454545454546",
+     "value_fraction": "4147727272727272727272727273/50000000000000000000000000",
+     "unit": "days",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:DSO@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "74.79508196721311475409836067",
+     "value_fraction": "7479508196721311475409836067/100000000000000000000000000",
+     "unit": "days",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:DSO@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "71.80327868852459016393442623",
+     "value_fraction": "7180327868852459016393442623/100000000000000000000000000",
+     "unit": "days",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:DSO@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "ok",
+     "value": "74.79508196721311475409836067",
+     "value_fraction": "7479508196721311475409836067/100000000000000000000000000",
+     "unit": "days",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:DSO@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "69.80874316939890710382513662",
+     "value_fraction": "3490437158469945355191256831/50000000000000000000000000",
+     "unit": "days",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.08",
+     "value_fraction": "-2/25",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.13",
+     "value_fraction": "-13/100",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "non_positive_denominator",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Indicatore non significativo: il patrimonio netto medio è negativo."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.02",
+     "value_fraction": "1/50",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:CURRENT_RATIO@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.3",
+     "value_fraction": "-3/10",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:CURRENT_RATIO@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.7",
+     "value_fraction": "-7/10",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:CURRENT_RATIO@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "warning",
+     "value": "-0.4",
+     "value_fraction": "-2/5",
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:CURRENT_RATIO@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.5",
+     "value_fraction": "1/2",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:REVENUE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-1000000",
+     "value_fraction": "-1000000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:REVENUE@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-1500000",
+     "value_fraction": "-1500000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:REVENUE@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "warning",
+     "value": "-1200000",
+     "value_fraction": "-1200000/1",
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:REVENUE@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-500000",
+     "value_fraction": "-500000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:EBITDA@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-130000",
+     "value_fraction": "-130000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:EBITDA@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-280000",
+     "value_fraction": "-280000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:EBITDA@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "warning",
+     "value": "-210000",
+     "value_fraction": "-210000/1",
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:EBITDA@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "variant_mismatch",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBITDA@FORGE-TEST-GI07-BETA-2024",
+        "metric:EBITDA@FORGE-TEST-GI07-EPSILON-2024"
+       ],
+       "message": "Le varianti di calcolo dell'indicatore differiscono tra gli esercizi o le aziende confrontati."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:PFN_EBITDA@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.003333333333333333333333333",
+     "value_fraction": "3333333333333333333333333/1000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:PFN_EBITDA@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI07-GAMMA-2024"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:PFN_EBITDA@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "warning",
+     "value": "8.92",
+     "value_fraction": "223/25",
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:PFN_EBITDA@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "variant_mismatch",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI07-BETA-2024",
+        "metric:PFN_EBITDA@FORGE-TEST-GI07-EPSILON-2024"
+       ],
+       "message": "Le varianti di calcolo dell'indicatore differiscono tra gli esercizi o le aziende confrontati."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:DSO@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "8.15946348733233979135618479",
+     "value_fraction": "815946348733233979135618479/100000000000000000000000000",
+     "unit": "days",
+     "reasons": [
+      {
+       "code": "parameter_differs",
+       "source": "intelligence",
+       "ref": [
+        "metric:DSO@FORGE-TEST-GI07-ALFA-2024",
+        "metric:DSO@FORGE-TEST-GI07-BETA-2024",
+        "param:vat_rate"
+       ],
+       "message": "I parametri di metodo dichiarati per il calcolo differiscono tra le analisi confrontate."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:DSO@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-2.99180327868852459016393444",
+     "value_fraction": "-74795081967213114754098361/25000000000000000000000000",
+     "unit": "days",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:DSO@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "warning",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "days",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:DSO@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-4.98633879781420765027322405",
+     "value_fraction": "-99726775956284153005464481/20000000000000000000000000",
+     "unit": "days",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.MEDIAN:ROE",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "0.14",
+     "value_fraction": "7/50",
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "members_excluded",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Alcune aziende del gruppo non hanno un valore calcolabile e sono escluse dalla mediana."
+      },
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-ALFA",
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-GAMMA",
+        "entity:FORGE-TEST-GI07-DELTA",
+        "entity:FORGE-TEST-GI07-EPSILON"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "1.2",
+     "value_fraction": "6/5",
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-ALFA",
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-GAMMA",
+        "entity:FORGE-TEST-GI07-DELTA",
+        "entity:FORGE-TEST-GI07-EPSILON"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:REVENUE",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "1000000",
+     "value_fraction": "1000000/1",
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-ALFA",
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-GAMMA",
+        "entity:FORGE-TEST-GI07-DELTA",
+        "entity:FORGE-TEST-GI07-EPSILON"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:EBITDA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "variant_mismatch",
+       "source": "intelligence",
+       "ref": [
+        "metric:EBITDA@FORGE-TEST-GI07-BETA-2024",
+        "metric:EBITDA@FORGE-TEST-GI07-EPSILON-2024"
+       ],
+       "message": "Le varianti di calcolo dell'indicatore differiscono tra gli esercizi o le aziende confrontati."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "variant_mismatch",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI07-BETA-2024",
+        "metric:PFN_EBITDA@FORGE-TEST-GI07-EPSILON-2024"
+       ],
+       "message": "Le varianti di calcolo dell'indicatore differiscono tra gli esercizi o le aziende confrontati."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:DSO",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "74.79508196721311475409836067",
+     "value_fraction": "7479508196721311475409836067/100000000000000000000000000",
+     "unit": "days",
+     "reasons": [
+      {
+       "code": "parameter_differs",
+       "source": "intelligence",
+       "ref": [
+        "metric:DSO@FORGE-TEST-GI07-ALFA-2024",
+        "metric:DSO@FORGE-TEST-GI07-BETA-2024",
+        "param:vat_rate"
+       ],
+       "message": "I parametri di metodo dichiarati per il calcolo differiscono tra le analisi confrontate."
+      },
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-ALFA",
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-GAMMA",
+        "entity:FORGE-TEST-GI07-DELTA",
+        "entity:FORGE-TEST-GI07-EPSILON"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "request_id": "GI07-C2",
+   "kind": "entity_comparison",
+   "values": [
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.1",
+     "value_fraction": "1/10",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.18",
+     "value_fraction": "9/50",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.05",
+     "value_fraction": "1/20",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "non_positive_denominator",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Indicatore non significativo: il patrimonio netto medio è negativo."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.2",
+     "value_fraction": "1/5",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1000000",
+     "value_fraction": "1000000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2000000",
+     "value_fraction": "2000000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "500000",
+     "value_fraction": "500000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-DELTA",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "ok",
+     "value": "800000",
+     "value_fraction": "800000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:REVENUE@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1500000",
+     "value_fraction": "1500000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "non_positive_denominator",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Indicatore non significativo: il patrimonio netto medio è negativo."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "non_positive_denominator",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Indicatore non significativo: il patrimonio netto medio è negativo."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "non_positive_denominator",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Indicatore non significativo: il patrimonio netto medio è negativo."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "non_positive_denominator",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-DELTA-20240630"
+       ],
+       "message": "Indicatore non significativo: il patrimonio netto medio è negativo."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:REVENUE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "200000",
+     "value_fraction": "200000/1",
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-ALFA",
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:REVENUE@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "1200000",
+     "value_fraction": "1200000/1",
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:REVENUE@FORGE-TEST-GI07-GAMMA",
+     "entity_id": "FORGE-TEST-GI07-GAMMA",
+     "analysis_id": "FORGE-TEST-GI07-GAMMA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "-300000",
+     "value_fraction": "-300000/1",
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-GAMMA",
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:REVENUE@FORGE-TEST-GI07-EPSILON",
+     "entity_id": "FORGE-TEST-GI07-EPSILON",
+     "analysis_id": "FORGE-TEST-GI07-EPSILON-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "700000",
+     "value_fraction": "700000/1",
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-DELTA",
+        "entity:FORGE-TEST-GI07-EPSILON"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:ROE",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "warning",
+     "value": "0.14",
+     "value_fraction": "7/50",
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "members_excluded",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-DELTA"
+       ],
+       "message": "Alcune aziende del gruppo non hanno un valore calcolabile e sono escluse dalla mediana."
+      },
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-ALFA",
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-GAMMA",
+        "entity:FORGE-TEST-GI07-DELTA",
+        "entity:FORGE-TEST-GI07-EPSILON"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:REVENUE",
+     "entity_id": "FORGE-TEST-GI07-DELTA",
+     "analysis_id": "FORGE-TEST-GI07-DELTA-20240630",
+     "period_end": "2024-06-30",
+     "status": "warning",
+     "value": "1000000",
+     "value_fraction": "1000000/1",
+     "unit": "eur",
+     "reasons": [
+      {
+       "code": "period_differs",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-ALFA",
+        "entity:FORGE-TEST-GI07-BETA",
+        "entity:FORGE-TEST-GI07-GAMMA",
+        "entity:FORGE-TEST-GI07-DELTA",
+        "entity:FORGE-TEST-GI07-EPSILON"
+       ],
+       "message": "Le aziende confrontate hanno esercizi con date di chiusura diverse."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "request_id": "GI07-C3",
+   "kind": "entity_comparison",
+   "values": [
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.1",
+     "value_fraction": "1/10",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.18",
+     "value_fraction": "9/50",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-ZETA",
+     "entity_id": "FORGE-TEST-GI07-ZETA",
+     "analysis_id": "FORGE-TEST-GI07-ZETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "validation_failed",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-ZETA-2024"
+       ],
+       "message": "Le validazioni del bilancio hanno rilevato errori bloccanti: nessun valore è calcolato."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.VALUE:CURRENT_RATIO@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.2",
+     "value_fraction": "6/5",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:CURRENT_RATIO@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1.5",
+     "value_fraction": "3/2",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:CURRENT_RATIO@FORGE-TEST-GI07-ZETA",
+     "entity_id": "FORGE-TEST-GI07-ZETA",
+     "analysis_id": "FORGE-TEST-GI07-ZETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "validation_failed",
+       "source": "engine",
+       "ref": [
+        "metric:CURRENT_RATIO@FORGE-TEST-GI07-ZETA-2024"
+       ],
+       "message": "Le validazioni del bilancio hanno rilevato errori bloccanti: nessun valore è calcolato."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.08",
+     "value_fraction": "-2/25",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-ZETA",
+     "entity_id": "FORGE-TEST-GI07-ZETA",
+     "analysis_id": "FORGE-TEST-GI07-ZETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "analysis_blocked",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI07-ZETA-2024"
+       ],
+       "message": "L'analisi dell'esercizio ha errori bloccanti di validazione: nessun valore è disponibile."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:CURRENT_RATIO@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.3",
+     "value_fraction": "-3/10",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:CURRENT_RATIO@FORGE-TEST-GI07-ZETA",
+     "entity_id": "FORGE-TEST-GI07-ZETA",
+     "analysis_id": "FORGE-TEST-GI07-ZETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "analysis_blocked",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI07-ZETA-2024"
+       ],
+       "message": "L'analisi dell'esercizio ha errori bloccanti di validazione: nessun valore è disponibile."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:ROE",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "0.14",
+     "value_fraction": "7/50",
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "members_excluded",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-ZETA"
+       ],
+       "message": "Alcune aziende del gruppo non hanno un valore calcolabile e sono escluse dalla mediana."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "warning",
+     "value": "1.35",
+     "value_fraction": "27/20",
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "members_excluded",
+       "source": "intelligence",
+       "ref": [
+        "entity:FORGE-TEST-GI07-ZETA"
+       ],
+       "message": "Alcune aziende del gruppo non hanno un valore calcolabile e sono escluse dalla mediana."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "request_id": "GI07-C4",
+   "kind": "entity_comparison",
+   "values": [
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-ZETA",
+     "entity_id": "FORGE-TEST-GI07-ZETA",
+     "analysis_id": "FORGE-TEST-GI07-ZETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "validation_failed",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI07-ZETA-2024"
+       ],
+       "message": "Le validazioni del bilancio hanno rilevato errori bloccanti: nessun valore è calcolato."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.1",
+     "value_fraction": "1/10",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.VALUE:ROE@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.18",
+     "value_fraction": "9/50",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-ALFA",
+     "entity_id": "FORGE-TEST-GI07-ALFA",
+     "analysis_id": "FORGE-TEST-GI07-ALFA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "analysis_blocked",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI07-ZETA-2024"
+       ],
+       "message": "L'analisi dell'esercizio ha errori bloccanti di validazione: nessun valore è disponibile."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.DIFF_REF:ROE@FORGE-TEST-GI07-BETA",
+     "entity_id": "FORGE-TEST-GI07-BETA",
+     "analysis_id": "FORGE-TEST-GI07-BETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "analysis_blocked",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI07-ZETA-2024"
+       ],
+       "message": "L'analisi dell'esercizio ha errori bloccanti di validazione: nessun valore è disponibile."
+      }
+     ]
+    },
+    {
+     "result_id": "CMP.MEDIAN:ROE",
+     "entity_id": "FORGE-TEST-GI07-ZETA",
+     "analysis_id": "FORGE-TEST-GI07-ZETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "analysis_blocked",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI07-ZETA-2024"
+       ],
+       "message": "L'analisi dell'esercizio ha errori bloccanti di validazione: nessun valore è disponibile."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

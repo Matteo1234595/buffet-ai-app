@@ -1,11 +1,11 @@
 # RULES rs-1.0.0 — Specifica normativa del Financial Intelligence Engine
 
-| Versione spec | 1.2 | Data | 2026-12-08 |
+| Versione spec | 1.3 | Data | 2026-12-09 |
 |---|---|---|---|
 | Rule set | `rs-1.0.0` | Stato | Normativa per M2b; review indipendente `docs/security-reviews/M2b0-rules-spec-review-2026-12-08.md` (§19) e verifica `docs/security-reviews/M2b0-rules-spec-recheck-2026-12-08.md` (§20) recepite; **non validata** da un professionista abilitato (D-M2b-5) |
 | Formula set compatibili | `fs-1.1.0` | Pacchetto | `backend/src/forge/finance/intelligence/` (da scrivere **dopo** questo documento) |
 
-**Storia.** Versione 1.0 (bozza M2b.0, 2026-12-08), mai implementata. La versione 1.1 recepisce la review indipendente R-01…R-30 e le raccomandazioni sulle ambiguità AR-01…AR-19. La versione 1.2 recepisce la verifica indipendente della 1.1 (V-01…V-18). Il rule set resta `rs-1.0.0`, perché non è mai stato rilasciato. Mappa rilievo → sezione in §19 (review) e §20 (verifica).
+**Storia.** Versione 1.0 (bozza M2b.0, 2026-12-08), mai implementata. La versione 1.1 recepisce la review indipendente R-01…R-30 e le raccomandazioni sulle ambiguità AR-01…AR-19. La versione 1.2 recepisce la verifica indipendente della 1.1 (V-01…V-18). La versione 1.3 chiarisce i punti emersi dal confronto tra il pacchetto (M2b.1) e il riferimento indipendente dei golden (M2b.3), §21. Il rule set resta `rs-1.0.0`, perché non è mai stato rilasciato. Mappa rilievo → sezione in §19 (review) e §20 (verifica).
 
 **Origine.** Questo documento attua `docs/M2B_PROPOSAL.md` (approvata il 2026-12-08, D-M2b-1…D-M2b-5) e copre i requisiti FR-INT-01…FR-INT-08 di PRODUCT_SPEC §5.8:
 - confronti tra esercizi (FR-INT-01), trend (FR-INT-02) e confronto tra entity (FR-INT-03);
@@ -254,6 +254,8 @@ Notazione: `m(x)` = `metric:M@<x>`; `a_i` è la posizione nella serie; `e`, `r` 
 | | `prior_snapshot_differs` | una | `[analysis:a_t]` |
 | `TREND.SLOPE:M`, `TREND.WORSENING_RUN:M` | `insufficient_history` (`T = 2`) | una | `[analysis:a_{T−1}]` |
 | | tutti gli altri | unione delle motivazioni di `DELTA_ABS:M` di **tutte** le coppie `t = 1…T−1` (con le motivazioni del motore), filtrata con §4.4.2–4 (solo `analysis_blocked`, oppure solo bloccanti, oppure solo avvisi; §7), deduplicata (§4.4.6) e ordinata (§4.4.5) | come in `DELTA_*` |
+| `VOLMARGIN.*` (coppia `a_{t−1}`, `a_t`) | `variant_mismatch`, `period_length_differs`, `parameter_differs` | una **per ogni input dichiarato** (§4.6: `EBITDA`, `REVENUE`, `EBITDA_MARGIN`) per cui il controllo di §5.3–§5.4 fallisce; `period_length_differs` riguarda i flussi (`EBITDA`, `REVENUE`), `variant_mismatch` gli input con chiave `ebitda` (`EBITDA`, `EBITDA_MARGIN`) (§21, C-05) | `[m(a_{t−1}), m(a_t)]` dell'input, come in `DELTA_*` |
+| | le altre | come in `DELTA_*`, per ogni input dichiarato | come in `DELTA_*` |
 | `CMP.VALUE:M@e` | motivazioni del motore | le stesse del `metric_value`, nello stesso ordine, copiate senza motivazione `rs` che le introduca (unica eccezione a §4.4.5) | `[m(e)]` |
 | `CMP.DIFF_REF:M@e` | `analysis_blocked` | una per analisi bloccata (`e`, `r`) | `[analysis:x]` |
 | | `variant_mismatch`, `period_length_differs` | una | `[m(e), m(r)]` in ordine di richiesta |
@@ -1281,7 +1283,7 @@ Lineage completo: `rule_evaluation.inputs` → `metric_value (analysis_id, metri
    - **PATCH**: non si usa per il registry.
 
    Per ogni bump: prima questo documento (nuovo file `RULES_rs-<x>.md`), poi il codice; CHANGELOG; golden rigenerati dal riferimento indipendente, con motivazione.
-4. **Fixture dei golden** (review R-12). Ogni GI-xx è un file JSON congelato e versionato in `backend/tests/finance/intelligence/golden/fixtures/GI-xx.json`, con:
+4. **Fixture dei golden** (review R-12). Ogni GI-xx è un file JSON congelato e versionato in `backend/tests/finance/golden_intelligence/fixtures/GI-xx.json` (accanto ai golden del motore; gli attesi in `expected/`), con:
    - `fixture`, `formula_set`;
    - `analyses[]`: ognuna con `analysis_id`, `entity_id`, `period_start`, `period_end`, `blocked`, `current_snapshot_id`, `prior_snapshot_id`, `parameters` (forma canonica di `analysis_run.parameters`, §5.5) e `results`; ogni risultato ha `status`, `value_exact`, `unit`, `variants`, `reasons` (`code`, `message`) e `inputs` (`ref`, `period`, `value`), come in `metric_value`;
    - `requests[]`: le richieste di esecuzione, nella forma canonica di §5.5, ognuna con un `request_id` del fixture;
@@ -1425,6 +1427,28 @@ La verifica della revisione 1.1 (`docs/security-reviews/M2b0-rules-spec-recheck-
 | V-18 | Info | Divieto di aggregati esteso alla UI; criterio di accettazione di M2b.5 | §15.2, §17; TEST_PLAN FI-12 |
 
 ---
+
+## 21. Chiarimenti dal confronto con il riferimento indipendente (2026-12-09)
+
+Il pacchetto (M2b.1) e il riferimento in `Fraction` dei golden (M2b.3) sono stati scritti da agenti distinti, ciascuno solo da questa specifica. Sui dataset GI-01…GI-08 coincidono su 1.223 righe di `intelligence_value` su 1.232 (stesso stato, valore entro `1e-9`, stessa sequenza di motivazioni). Le 9 righe divergenti nascono tutte da C-05. I chiarimenti seguenti sono normativi; C-01…C-04 e C-06…C-13 fissano letture su cui le due implementazioni già coincidono o che la review indipendente del pacchetto (`docs/security-reviews/M2b1-package-review-2026-12-09.md`, P-02) ha chiesto di rendere esplicite.
+
+| ID | Sezione | Chiarimento |
+|---|---|---|
+| C-01 | §5.4, §4.7 | `variant_mismatch` si verifica quando nessuna delle due analisi è bloccata, anche se il valore dell'indicatore non è calcolabile in una di esse: una coppia può avere sia `variant_mismatch` sia `input_not_computable`. |
+| C-02 | §8, §4.7 | `period_differs` della mediana considera tutti i membri, esclusi e bloccati compresi; il `ref` li elenca tutti in ordine di richiesta. |
+| C-03 | §9.2 | `NET_INCOME`, usato in `TAX_BURDEN`, è letto solo come valore e non è un input dichiarato: non porta motivazioni proprie. Se non è disponibile, `ROE` non è calcolabile e `DUPONT5.*` è già `not_computable` con `input_not_computable` su `ROE`. |
+| C-04 | §9.4 | Con `variant_mismatch` sulla coppia, le righe `BRIDGE:<voce>` sono quelle della variante `ebitda` dell'esercizio più recente `a_t`, tutte `not_computable`. |
+| C-05 | §9.5, §4.6, §4.7 | Nei ponti volume/margine i controlli di comparabilità della coppia si applicano a **ogni input dichiarato** (§4.6), con una motivazione per input (riga `VOLMARGIN.*` di §4.7). Esempio: con durate diverse, `period_length_differs` compare due volte, su `EBITDA` e su `REVENUE`, ordinate secondo §4.4.5. |
+| C-06 | §16.6.3 | La posizione delle righe `BRIDGE:<voce>` segue l'ordine della tabella della variante `ebitda_reported` (le voci delle altre varianti ne sono una sottosequenza), poi `BRIDGE:ADJUSTMENTS`, poi `BRIDGE.RESIDUAL`. |
+| C-07 | §8, §4.7 | Nella mediana la classe di durata si confronta per ogni membro `x ≠ r`, **esclusi e bloccati compresi**, come dice la riga `CMP.MEDIAN:M` di §4.7: la durata è nota anche per un'analisi bloccata, che è soltanto senza valori. Un membro di durata diversa rende quindi la mediana `not_computable` (`period_length_differs`) anche se è escluso: il gruppo richiesto non è omogeneo e l'utente deve correggere la richiesta. Le `variants` dei membri bloccati invece non si confrontano. |
+| C-08 | §9.2 | Se `PRE_TAX_INCOME` o `EBIT` è zero, i fattori `INTEREST_BURDEN` o `TAX_BURDEN` non sono definiti: tutti i `DUPONT5.*`, compreso `DUPONT5.CHECK`, e gli `SHAPLEY.DUPONT5.*` sono `not_computable` con `zero_denominator` (§9.2, §4.3), con `ref` sull'input a zero. |
+| C-09 | §9.4, §9.5, §4.6 | `BRIDGE:*`, `BRIDGE.RESIDUAL` e `VOLMARGIN.*` portano anche gli avvisi della coppia, come `DELTA_*`: `prior_snapshot_differs` [`analysis:a_t`] e `input_warning` per ogni input dichiarato con avviso del motore. |
+| C-10 | §5.5, §5.6 | Richieste malformate, con i codici di §5.6, **mai** con 404:<br>• corpo che non è un oggetto, `kind` assente o non testuale → `unknown_kind`;<br>• elemento di `analysis_ids` non valido (C-11) → `missing_field`;<br>• `reference_entity_id` non valido → `reference_entity_invalid`;<br>• `policy` nulla, non oggetto o con `key`, `id` o `version` non validi → `policy_required`; `policy` senza `id` o `version` → `missing_field`;<br>• oltre 72 `metrics` → `metric_not_allowed`; oltre 5 `decompositions` → `decomposition_not_allowed`.<br>Soltanto una `key` ben formata ma sconosciuta dà 404 `policy_not_found`. I controlli vanno in quest'ordine:<br>1. il numero **massimo** di elementi, prima dei singoli elementi: 11 identificativi non validi danno `too_many_analyses`;<br>2. la validità dei singoli elementi;<br>3. il numero **minimo** di analisi (`insufficient_periods`): `trend` con un solo identificativo non valido dà `missing_field`;<br>4. i campi nell'ordine di §5.5;<br>5. per ultimi i controlli sui dati delle analisi (§5.6). |
+| C-11 | §5.5 | Identificativi (`analysis_ids`, `reference_entity_id`, `policy.key`): testo non vuoto, al massimo 128 code point, senza caratteri Unicode di categoria C (controllo, formato e bidi compresi) né U+2028 e U+2029, senza normalizzazione. `policy.id` è un UUID; `policy.version` è un intero (non booleano) tra 1 e 2³¹−1. Gli elementi delle liste devono essere testi, quindi le strutture annidate sono rifiutate. |
+| C-12 | §15.1 | `inputs` di un risultato elenca, in ordine di lettura, ogni valore del motore o valore derivato che il risultato legge, con `value_exact` nullo se non disponibile. |
+| C-13 | §16 | Fino a M2b.2, `RULE_SET_DIGEST` copre solo le parti implementate in M2b.1. Cambierà quando entreranno regole, template, nomi, policy illustrativa, formattazione e termini vietati: `rs-1.0.0` non è ancora rilasciato. |
+
+**Elenco unico delle letture.** Le letture dell'implementazione non scritte qui non sono normative. Ogni nuova lettura va aggiunta a questa tabella prima del codice (review M2b.1, P-02).
 
 ## Appendice A — Nomi (normativa)
 

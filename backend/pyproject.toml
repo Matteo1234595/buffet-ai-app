@@ -35,6 +35,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "forge.finance.engine" = ["FINGERPRINTS.json"]
+"forge.finance.intelligence" = ["FINGERPRINTS.json"]
 
 [tool.ruff]
 line-length = 100
@@ -100,4 +101,25 @@ source_modules = ["forge.finance.engine"]
 forbidden_modules = [
     "forge.platform", "forge.api", "forge.devtools", "sqlalchemy", "psycopg", "fastapi",
     "httpx", "jwt", "os", "socket", "subprocess", "pathlib", "io", "time", "random",
+]
+
+[[tool.importlinter.contracts]]
+name = "Financial intelligence is pure: no platform, api, devtools or I/O libraries"
+type = "forbidden"
+source_modules = ["forge.finance.intelligence"]
+forbidden_modules = [
+    "forge.platform", "forge.api", "forge.devtools", "forge.finance.persistence",
+    "forge.ingestion", "sqlalchemy", "psycopg", "fastapi", "httpx", "jwt", "os", "socket",
+    "subprocess", "pathlib", "io", "time", "random",
+]
+
+[[tool.importlinter.contracts]]
+name = "Financial intelligence reads the engine only through its public types"
+type = "forbidden"
+source_modules = ["forge.finance.intelligence"]
+forbidden_modules = [
+    "forge.finance.engine.analysis", "forge.finance.engine._calc",
+    "forge.finance.engine.aggregates", "forge.finance.engine.indicators",
+    "forge.finance.engine.cashflow", "forge.finance.engine.validation",
+    "forge.finance.engine.resolve", "forge.finance.engine.reasons",
 ]

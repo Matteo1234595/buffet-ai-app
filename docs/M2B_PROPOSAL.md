@@ -165,10 +165,10 @@ Totale stimato **3–4 settimane**.
 - [ ] Riproducibilità: rieseguire un'esecuzione salvata (stesse analisi, stessa versione di policy) dà lo stesso `results_hash`; una nuova versione della policy non altera le esecuzioni precedenti.
 - [ ] Ogni valutazione salvata ha regola e versione, digest, parametri con provenienza, severità e template; il lineage di ogni input raggiunge un `metric_value` esistente e da lì `line_item_value` (test sul 100% delle valutazioni golden).
 - [ ] Nessuna soglia universale: nessun valore di soglia nei sorgenti delle regole (test AST); valutazione senza policy → 422; alert da policy illustrativa marcati.
-- [ ] Additività: residuo Shapley ≤ 1e-20 (property-based); ponte per voce con residuo zero esatto.
+- [x] Additività: residuo Shapley ≤ 1e-20 (property-based); ponte per voce con residuo zero esatto. (M2b.1, `tests/finance/intelligence/test_properties.py`)
 - [ ] Nessun giudizio di insolvenza, rating o raccomandazione: test dei termini vietati verde; nessun punteggio, conteggio per severità né graduatoria nell'API e nella UI (M2b.5; RULES §15.2).
 - [ ] Isolamento verde per ogni nuova tabella; ISO-05 e ISO-09 sulle nuove route; confronto tra entity negato senza accesso a tutte.
-- [ ] Copertura ≥ 95% sul pacchetto; nessun `float`; test dell'impronta verde.
+- [x] Copertura ≥ 95% sul pacchetto; nessun `float`; test dell'impronta verde. (M2b.1: copertura 100% di righe e rami; test di purezza ad allowlist; `FINGERPRINTS.json`)
 - [ ] E2E: analisi di 3 esercizi → trend → policy → alert → "perché" → lineage fino alla cella.
 - [ ] Security review indipendente con checklist §10.
 

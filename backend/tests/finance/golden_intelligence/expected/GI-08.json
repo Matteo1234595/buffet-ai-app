@@ -1,0 +1,5831 @@
+{
+ "fixture": "GI-08",
+ "rule_set": "rs-1.0.0",
+ "formula_set": "fs-1.1.0",
+ "runs": [
+  {
+   "request_id": "GI08-ALERTS-ILLUSTRATIVE",
+   "kind": "alert_evaluation",
+   "disabled_rules": [],
+   "evaluations": [
+    {
+     "rule_id": "LIV-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.9999"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.00",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-01.triggered.v1",
+     "message_it": "[LIV-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Indice di disponibilità (current ratio): 0,9999x, inferiore al minimo di 1,0000x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.00",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-01.not_triggered.v1",
+     "message_it": "[LIV-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Indice di disponibilità (current ratio): 1,00x, non inferiore al minimo di 1,00x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "0.9473684210526315789473684211"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.00",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-01.triggered.v1",
+     "message_it": "[LIV-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Indice di disponibilità (current ratio): 0,95x, inferiore al minimo di 1,00x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EQUITY_RATIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.15"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "0.10",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-02.not_triggered.v1",
+     "message_it": "[LIV-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Indice di autonomia finanziaria: 15,00%, non inferiore al minimo di 10,00%. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EQUITY_RATIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.1"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "0.10",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-02.not_triggered.v1",
+     "message_it": "[LIV-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Indice di autonomia finanziaria: 10,00%, non inferiore al minimo di 10,00%. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EQUITY_RATIO",
+       "period_end": "2024-12-31",
+       "status": "warning",
+       "value_exact": "-0.1222222222222222222222222222"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "0.10",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_warning",
+       "source": "intelligence",
+       "ref": [
+        "metric:EQUITY_RATIO@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "L'indicatore di input ha un avviso del motore."
+      },
+      {
+       "code": "negative_equity",
+       "source": "engine",
+       "ref": [
+        "metric:EQUITY_RATIO@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Il patrimonio netto è negativo."
+      },
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-02.triggered.v1",
+     "message_it": "[LIV-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Indice di autonomia finanziaria: -12,22%, inferiore al minimo di 10,00%. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "ICR",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "1.4999"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.50",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-03.triggered.v1",
+     "message_it": "[LIV-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Copertura degli oneri finanziari (ICR): 1,4999x, inferiore al minimo di 1,5000x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "ICR",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1.5"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.50",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-03.not_triggered.v1",
+     "message_it": "[LIV-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Copertura degli oneri finanziari (ICR): 1,50x, non inferiore al minimo di 1,50x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "ICR",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-1"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.50",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-03.triggered.v1",
+     "message_it": "[LIV-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Copertura degli oneri finanziari (ICR): -1,00x, inferiore al minimo di 1,50x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "DSCR",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "1"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.00",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-04.not_triggered.v1",
+     "message_it": "[LIV-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Indice di copertura del servizio del debito (DSCR), variante dscr_historical: 1,00x, non inferiore al minimo di 1,00x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DSCR",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.5"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.00",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-04.triggered.v1",
+     "message_it": "[LIV-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Indice di copertura del servizio del debito (DSCR), variante dscr_historical: 0,50x, inferiore al minimo di 1,00x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "DSCR",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-1.75"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.00",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-04.triggered.v1",
+     "message_it": "[LIV-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Indice di copertura del servizio del debito (DSCR), variante dscr_historical: -1,75x, inferiore al minimo di 1,00x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-05",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "PFN_EBITDA",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "2.133333333333333333333333333"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "max",
+       "value": "4.00",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-05.not_triggered.v1",
+     "message_it": "[LIV-05 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. PFN / EBITDA: 2,13x, non superiore al massimo di 4,00x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-05",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "PFN_EBITDA",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "4"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "max",
+       "value": "4.00",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-05.not_triggered.v1",
+     "message_it": "[LIV-05 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. PFN / EBITDA: 4,00x, non superiore al massimo di 4,00x. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "LIV-05",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "PFN_EBITDA",
+       "period_end": "2024-12-31",
+       "status": "warning",
+       "value_exact": "-10.4"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "max",
+       "value": "4.00",
+       "unit": "multiple",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[LIV-05 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. La regola «PFN / EBITDA sopra il massimo» non è valutabile. Motivi: Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+    },
+    {
+     "rule_id": "LIV-06",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CASH_RUNWAY",
+       "period_end": "2022-12-31",
+       "status": "not_computable",
+       "value_exact": null
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min_months",
+       "value": "12",
+       "unit": "months",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:CASH_RUNWAY@FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "not_burning_cash",
+       "source": "engine",
+       "ref": [
+        "metric:CASH_RUNWAY@FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[LIV-06 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Autonomia di cassa sotto il minimo» non è valutabile. Motivi: Dato di input non calcolabile dal motore. Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+    },
+    {
+     "rule_id": "LIV-06",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CASH_RUNWAY",
+       "period_end": "2023-12-31",
+       "status": "not_computable",
+       "value_exact": null
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min_months",
+       "value": "12",
+       "unit": "months",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:CASH_RUNWAY@FORGE-TEST-GI08-THETA-2023"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "not_burning_cash",
+       "source": "engine",
+       "ref": [
+        "metric:CASH_RUNWAY@FORGE-TEST-GI08-THETA-2023"
+       ],
+       "message": "Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[LIV-06 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. La regola «Autonomia di cassa sotto il minimo» non è valutabile. Motivi: Dato di input non calcolabile dal motore. Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+    },
+    {
+     "rule_id": "LIV-06",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "CASH_RUNWAY",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "13.75185909980430528375733855"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min_months",
+       "value": "12",
+       "unit": "months",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "LIV-06.not_triggered.v1",
+     "message_it": "[LIV-06 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Autonomia di cassa: 13,8 mesi, non inferiore al minimo di 12,0 mesi. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EQUITY",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "150000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-01.not_triggered.v1",
+     "message_it": "[FAT-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Patrimonio netto: 150.000 €, valore non negativo. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EQUITY",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "100000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-01.not_triggered.v1",
+     "message_it": "[FAT-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Patrimonio netto: 100.000 €, valore non negativo. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "significant",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EQUITY",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-110000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-01.triggered.v1",
+     "message_it": "[FAT-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Patrimonio netto: -110.000 €, valore negativo. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EBITDA",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "187500.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-02.not_triggered.v1",
+     "message_it": "[FAT-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Margine operativo lordo (EBITDA), variante ebitda_reported: 187.500 €, valore positivo. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "120000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-02.not_triggered.v1",
+     "message_it": "[FAT-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Margine operativo lordo (EBITDA), variante ebitda_reported: 120.000 €, valore positivo. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EBITDA",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-50000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-02.triggered.v1",
+     "message_it": "[FAT-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Margine operativo lordo (EBITDA), variante ebitda_reported: -50.000 €, valore non positivo. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CF_OPERATING",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "100000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-03.not_triggered.v1",
+     "message_it": "[FAT-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Flusso di cassa della gestione operativa (rendiconto ricostruito, OIC 10, metodo indiretto): 100.000 €, valore non negativo. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CF_OPERATING",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "60000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-03.not_triggered.v1",
+     "message_it": "[FAT-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Flusso di cassa della gestione operativa (rendiconto ricostruito, OIC 10, metodo indiretto): 60.000 €, valore non negativo. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "CF_OPERATING",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-40000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-03.triggered.v1",
+     "message_it": "[FAT-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Flusso di cassa della gestione operativa (rendiconto ricostruito, OIC 10, metodo indiretto): -40.000 €, valore negativo. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "NET_INCOME",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "35000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CF_OPERATING",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "100000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-04.not_triggered.v1",
+     "message_it": "[FAT-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Utile (perdita) dell'esercizio: 35.000 €; Flusso di cassa della gestione operativa (rendiconto ricostruito): 100.000 €. La combinazione di utile positivo e flusso negativo non si verifica. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "NET_INCOME",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "28000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CF_OPERATING",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "60000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-04.not_triggered.v1",
+     "message_it": "[FAT-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Utile (perdita) dell'esercizio: 28.000 €; Flusso di cassa della gestione operativa (rendiconto ricostruito): 60.000 €. La combinazione di utile positivo e flusso negativo non si verifica. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "FAT-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "NET_INCOME",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-210000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "CF_OPERATING",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-40000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "FAT-04.not_triggered.v1",
+     "message_it": "[FAT-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Utile (perdita) dell'esercizio: -210.000 €; Flusso di cassa della gestione operativa (rendiconto ricostruito): -40.000 €. La combinazione di utile positivo e flusso negativo non si verifica. Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "NET_INCOME",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "35000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-01.RUN",
+       "value": "0",
+       "value_fraction": "0/1"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-01.not_triggered.v1",
+     "message_it": "[DET-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Utile (perdita) dell'esercizio: non risultano 2 esercizi consecutivi in perdita fino a questo esercizio; l'esercizio chiuso il 31/12/2022 non è in perdita (35.000 €). Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "NET_INCOME",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "28000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-01.RUN",
+       "value": "0",
+       "value_fraction": "0/1"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-01.not_triggered.v1",
+     "message_it": "[DET-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Utile (perdita) dell'esercizio: non risultano 2 esercizi consecutivi in perdita fino a questo esercizio; l'esercizio chiuso il 31/12/2023 non è in perdita (28.000 €). Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "NET_INCOME",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "28000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "NET_INCOME",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-210000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-01.RUN",
+       "value": "1",
+       "value_fraction": "1/1"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-01.not_triggered.v1",
+     "message_it": "[DET-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Utile (perdita) dell'esercizio: non risultano 2 esercizi consecutivi in perdita fino a questo esercizio; l'esercizio chiuso il 31/12/2023 non è in perdita (28.000 €). Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "ROE",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "3",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "ROE",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "ROE",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.2413793103448275862068965517"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "ROE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.224"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "3",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2023"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "ROE",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "3",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "non_positive_denominator",
+       "source": "engine",
+       "ref": [
+        "metric:ROE@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Indicatore non significativo: il patrimonio netto medio è negativo."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: Dato di input non calcolabile dal motore. Indicatore non significativo: il patrimonio netto medio è negativo."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "EBITDA_MARGIN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "3",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "EBITDA_MARGIN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.15"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.12"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "3",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2023"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "EBITDA_MARGIN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.15"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.12"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-0.05555555555555555555555555556"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "3",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "3",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.9999"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:CURRENT_RATIO",
+       "value": "0.0001",
+       "value_fraction": "1/10000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "3",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-02.not_triggered.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Indice di disponibilità (current ratio): le ultime 3 variazioni non sono tutte peggiorative; la variazione dal 31/12/2022 al 31/12/2023 non lo è (1,00x → 1,00x). Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.9999"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "0.9473684210526315789473684211"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:CURRENT_RATIO",
+       "value": "0.0001",
+       "value_fraction": "1/10000"
+      },
+      {
+       "id": "DELTA_ABS:CURRENT_RATIO",
+       "value": "-0.0526315789473684210526315789",
+       "value_fraction": "-526315789473684210526315789/10000000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "3",
+       "unit": "count",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-02.not_triggered.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Indice di disponibilità (current ratio): le ultime 3 variazioni non sono tutte peggiorative; la variazione dal 31/12/2022 al 31/12/2023 non lo è (1,00x → 1,00x). Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "REVENUE",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione relativa sfavorevole oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "REVENUE",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "REVENUE",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "1250000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:REVENUE",
+       "value": "-0.2",
+       "value_fraction": "-1/5"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-03.not_triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Ricavi delle vendite e delle prestazioni: variazione del -20,00% rispetto all'esercizio precedente (1.250.000 € → 1.000.000 €); la variazione non supera, nel verso sfavorevole, il limite di 20,00%. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "REVENUE",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "REVENUE",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "900000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:REVENUE",
+       "value": "-0.1",
+       "value_fraction": "-1/10"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-03.not_triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Ricavi delle vendite e delle prestazioni: variazione del -10,00% rispetto all'esercizio precedente (1.000.000 € → 900.000 €); la variazione non supera, nel verso sfavorevole, il limite di 20,00%. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.30",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione relativa sfavorevole oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EBITDA",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "187500.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "120000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:EBITDA",
+       "value": "-0.36",
+       "value_fraction": "-9/25"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.30",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-03.triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Margine operativo lordo (EBITDA): variazione del -36,00% rispetto all'esercizio precedente (187.500 € → 120.000 €); la variazione sfavorevole supera il limite di 30,00%. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "120000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EBITDA",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-50000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:EBITDA",
+       "value": "-1.4166666666666666666666666666666666666667",
+       "value_fraction": "-17/12"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.30",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-03.triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Margine operativo lordo (EBITDA): variazione del -141,67% rispetto all'esercizio precedente (120.000 € → -50.000 €); la variazione sfavorevole supera il limite di 30,00%. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.03",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Calo dell'EBITDA margin oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.15"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.12"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-04.DECLINE",
+       "value": "0.03",
+       "value_fraction": "3/100"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.03",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-04.not_triggered.v1",
+     "message_it": "[DET-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. EBITDA margin: variazione di -3,00 punti percentuali (15,00% → 12,00%), entro il limite di 3,00 punti di calo. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "DET-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "info",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.12"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-0.05555555555555555555555555556"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-04.DECLINE",
+       "value": "0.17555555555555555555555555556",
+       "value_fraction": "4388888888888888888888888889/25000000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.03",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "DET-04.triggered.v1",
+     "message_it": "[DET-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. EBITDA margin: calo di 17,56 punti percentuali (12,00% → -5,56%), oltre il limite di 3,00 punti. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[COE-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Crediti commerciali in crescita più dei ricavi» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "COE-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "TRADE_RECEIVABLES",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "200000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "TRADE_RECEIVABLES",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "190000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "REVENUE",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "1250000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "g_TRADE_RECEIVABLES",
+       "value": "-0.05",
+       "value_fraction": "-1/20"
+      },
+      {
+       "id": "g_REVENUE",
+       "value": "-0.2",
+       "value_fraction": "-1/5"
+      },
+      {
+       "id": "COE-01.GAP",
+       "value": "0.15",
+       "value_fraction": "3/20"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-01.not_triggered.v1",
+     "message_it": "[COE-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Crediti commerciali: -5,00%; Ricavi delle vendite e delle prestazioni: -20,00%. La differenza di +15,00 punti percentuali non supera il limite di 20,00 punti. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "TRADE_RECEIVABLES",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "190000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "TRADE_RECEIVABLES",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "170000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "REVENUE",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "900000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "g_TRADE_RECEIVABLES",
+       "value": "-0.1052631578947368421052631578947368421053",
+       "value_fraction": "-2/19"
+      },
+      {
+       "id": "g_REVENUE",
+       "value": "-0.1",
+       "value_fraction": "-1/10"
+      },
+      {
+       "id": "COE-01.GAP",
+       "value": "-0.0052631578947368421052631578947368421053",
+       "value_fraction": "-1/190"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-01.not_triggered.v1",
+     "message_it": "[COE-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Crediti commerciali: -10,53%; Ricavi delle vendite e delle prestazioni: -10,00%. La differenza di -0,53 punti percentuali non supera il limite di 20,00 punti. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[COE-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Rimanenze in crescita più dei ricavi» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "COE-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "triggered",
+     "severity": "info",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "INVENTORIES",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "73000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "INVENTORIES",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "103000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "REVENUE",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "1250000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "g_INVENTORIES",
+       "value": "0.410958904109589041095890410958904109589",
+       "value_fraction": "30/73"
+      },
+      {
+       "id": "g_REVENUE",
+       "value": "-0.2",
+       "value_fraction": "-1/5"
+      },
+      {
+       "id": "COE-02.GAP",
+       "value": "0.610958904109589041095890410958904109589",
+       "value_fraction": "223/365"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-02.triggered.v1",
+     "message_it": "[COE-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Rimanenze: +41,10%; Ricavi delle vendite e delle prestazioni: -20,00%. La differenza di +61,10 punti percentuali supera il limite di 20,00 punti. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "INVENTORIES",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "103000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "INVENTORIES",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "90000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "REVENUE",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "900000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "g_INVENTORIES",
+       "value": "-0.1262135922330097087378640776699029126214",
+       "value_fraction": "-13/103"
+      },
+      {
+       "id": "g_REVENUE",
+       "value": "-0.1",
+       "value_fraction": "-1/10"
+      },
+      {
+       "id": "COE-02.GAP",
+       "value": "-0.0262135922330097087378640776699029126214",
+       "value_fraction": "-27/1030"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-02.not_triggered.v1",
+     "message_it": "[COE-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Rimanenze: -12,62%; Ricavi delle vendite e delle prestazioni: -10,00%. La differenza di -2,62 punti percentuali non supera il limite di 20,00 punti. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[COE-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione dei giorni medi di incasso oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "COE-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "DSO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "47.86885245901639344262295081"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DSO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "56.84426229508196721311475408"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DSO",
+       "value": "8.97540983606557377049180327",
+       "value_fraction": "897540983606557377049180327/100000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-03.not_triggered.v1",
+     "message_it": "[COE-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Giorni medi di incasso dai clienti (DSO): da 47,9 giorni a 56,8 giorni (+9,0 giorni), variazione non superiore a 30,0 giorni. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DSO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "56.84426229508196721311475408"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "DSO",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "56.51183970856102003642987249"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DSO",
+       "value": "-0.33242258652094717668488159",
+       "value_fraction": "-33242258652094717668488159/100000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-03.not_triggered.v1",
+     "message_it": "[COE-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Giorni medi di incasso dai clienti (DSO): da 56,8 giorni a 56,5 giorni (-0,3 giorni), variazione non superiore a 30,0 giorni. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[COE-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione dei giorni medi di giacenza oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "COE-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "DIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "73.0"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "103.0000000000000000000000000"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DIO",
+       "value": "30",
+       "value_fraction": "30/1"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-04.not_triggered.v1",
+     "message_it": "[COE-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Giorni medi di giacenza delle rimanenze (DIO): da 73,0 giorni a 103,0 giorni (+30,0 giorni), variazione non superiore a 30,0 giorni. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "103.0000000000000000000000000"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "DIO",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "90.00000000000000000000000001"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DIO",
+       "value": "-12.99999999999999999999999999",
+       "value_fraction": "-1299999999999999999999999999/100000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-04.not_triggered.v1",
+     "message_it": "[COE-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Giorni medi di giacenza delle rimanenze (DIO): da 103,0 giorni a 90,0 giorni (-13,0 giorni), variazione non superiore a 30,0 giorni. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-05",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[COE-05 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione dei giorni medi di pagamento oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "COE-05",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "DPO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "39.23676431066917495296963184"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DPO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "41.92335804531690508509971808"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DPO",
+       "value": "2.68659373464773013213008624",
+       "value_fraction": "16791210841548313325813039/6250000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-05.not_triggered.v1",
+     "message_it": "[COE-05 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Giorni medi di pagamento ai fornitori (DPO): da 39,2 giorni a 41,9 giorni (+2,7 giorni), variazione non superiore a 30,0 giorni. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    },
+    {
+     "rule_id": "COE-05",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DPO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "41.92335804531690508509971808"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "DPO",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "36.93584294677190852054240032"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DPO",
+       "value": "-4.98751509854499656455731776",
+       "value_fraction": "-7792992341476557132120809/1562500000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": true,
+       "provenance": {
+        "kind": "forge_illustrative",
+        "source": "Valore illustrativo Forge per test e dimostrazione; non deriva da norme, principi contabili o studi."
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "illustrative_policy",
+       "source": "intelligence",
+       "ref": [],
+       "message": "Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+      }
+     ],
+     "template_id": "COE-05.not_triggered.v1",
+     "message_it": "[COE-05 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Giorni medi di pagamento ai fornitori (DPO): da 41,9 giorni a 36,9 giorni (-5,0 giorni), variazione non superiore a 30,0 giorni. Parametro dalla policy forge-illustrative@rs-1.0.0 (valore illustrativo Forge). Policy illustrativa Forge: soglie e severità non derivano da norme, principi contabili o studi."
+    }
+   ]
+  },
+  {
+   "request_id": "GI08-ALERTS-CLIENT",
+   "kind": "alert_evaluation",
+   "disabled_rules": [
+    "FAT-04",
+    "COE-02",
+    "COE-05"
+   ],
+   "evaluations": [
+    {
+     "rule_id": "LIV-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "triggered",
+     "severity": "significant",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.9999"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.20",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-01.triggered.v1",
+     "message_it": "[LIV-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Indice di disponibilità (current ratio): 1,00x, inferiore al minimo di 1,20x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "LIV-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "triggered",
+     "severity": "significant",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.20",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-01.triggered.v1",
+     "message_it": "[LIV-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Indice di disponibilità (current ratio): 1,00x, inferiore al minimo di 1,20x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "LIV-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "significant",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "0.9473684210526315789473684211"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.20",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-01.triggered.v1",
+     "message_it": "[LIV-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Indice di disponibilità (current ratio): 0,95x, inferiore al minimo di 1,20x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "LIV-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EQUITY_RATIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.15"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "0.10",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "sector_reference",
+        "source": "Riferimento di settore dichiarato da FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-02.not_triggered.v1",
+     "message_it": "[LIV-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Indice di autonomia finanziaria: 15,00%, non inferiore al minimo di 10,00%. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (riferimento di settore dichiarato dal cliente)."
+    },
+    {
+     "rule_id": "LIV-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EQUITY_RATIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.1"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "0.10",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "sector_reference",
+        "source": "Riferimento di settore dichiarato da FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-02.not_triggered.v1",
+     "message_it": "[LIV-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Indice di autonomia finanziaria: 10,00%, non inferiore al minimo di 10,00%. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (riferimento di settore dichiarato dal cliente)."
+    },
+    {
+     "rule_id": "LIV-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EQUITY_RATIO",
+       "period_end": "2024-12-31",
+       "status": "warning",
+       "value_exact": "-0.1222222222222222222222222222"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "0.10",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "sector_reference",
+        "source": "Riferimento di settore dichiarato da FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_warning",
+       "source": "intelligence",
+       "ref": [
+        "metric:EQUITY_RATIO@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "L'indicatore di input ha un avviso del motore."
+      },
+      {
+       "code": "negative_equity",
+       "source": "engine",
+       "ref": [
+        "metric:EQUITY_RATIO@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Il patrimonio netto è negativo."
+      }
+     ],
+     "template_id": "LIV-02.triggered.v1",
+     "message_it": "[LIV-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Indice di autonomia finanziaria: -12,22%, inferiore al minimo di 10,00%. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (riferimento di settore dichiarato dal cliente)."
+    },
+    {
+     "rule_id": "LIV-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "ICR",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "1.4999"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.50",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "professional_judgement",
+        "source": "Indicazione del revisore dello studio FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-03.triggered.v1",
+     "message_it": "[LIV-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Copertura degli oneri finanziari (ICR): 1,4999x, inferiore al minimo di 1,5000x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (giudizio professionale)."
+    },
+    {
+     "rule_id": "LIV-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "ICR",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1.5"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.50",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "professional_judgement",
+        "source": "Indicazione del revisore dello studio FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-03.not_triggered.v1",
+     "message_it": "[LIV-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Copertura degli oneri finanziari (ICR): 1,50x, non inferiore al minimo di 1,50x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (giudizio professionale)."
+    },
+    {
+     "rule_id": "LIV-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "ICR",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-1"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.50",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "professional_judgement",
+        "source": "Indicazione del revisore dello studio FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-03.triggered.v1",
+     "message_it": "[LIV-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Copertura degli oneri finanziari (ICR): -1,00x, inferiore al minimo di 1,50x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (giudizio professionale)."
+    },
+    {
+     "rule_id": "LIV-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "DSCR",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "1"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.10",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-04.triggered.v1",
+     "message_it": "[LIV-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Indice di copertura del servizio del debito (DSCR), variante dscr_historical: 1,00x, inferiore al minimo di 1,10x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "LIV-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DSCR",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.5"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.10",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-04.triggered.v1",
+     "message_it": "[LIV-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Indice di copertura del servizio del debito (DSCR), variante dscr_historical: 0,50x, inferiore al minimo di 1,10x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "LIV-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "DSCR",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-1.75"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min",
+       "value": "1.10",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-04.triggered.v1",
+     "message_it": "[LIV-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Indice di copertura del servizio del debito (DSCR), variante dscr_historical: -1,75x, inferiore al minimo di 1,10x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "LIV-05",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "PFN_EBITDA",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "2.133333333333333333333333333"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "max",
+       "value": "4.00",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-05.not_triggered.v1",
+     "message_it": "[LIV-05 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. PFN / EBITDA: 2,13x, non superiore al massimo di 4,00x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "LIV-05",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "PFN_EBITDA",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "4"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "max",
+       "value": "4.00",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-05.not_triggered.v1",
+     "message_it": "[LIV-05 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. PFN / EBITDA: 4,00x, non superiore al massimo di 4,00x. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "LIV-05",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "PFN_EBITDA",
+       "period_end": "2024-12-31",
+       "status": "warning",
+       "value_exact": "-10.4"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "max",
+       "value": "4.00",
+       "unit": "multiple",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[LIV-05 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. La regola «PFN / EBITDA sopra il massimo» non è valutabile. Motivi: Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+    },
+    {
+     "rule_id": "LIV-06",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CASH_RUNWAY",
+       "period_end": "2022-12-31",
+       "status": "not_computable",
+       "value_exact": null
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min_months",
+       "value": "6",
+       "unit": "months",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:CASH_RUNWAY@FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "not_burning_cash",
+       "source": "engine",
+       "ref": [
+        "metric:CASH_RUNWAY@FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[LIV-06 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Autonomia di cassa sotto il minimo» non è valutabile. Motivi: Dato di input non calcolabile dal motore. Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+    },
+    {
+     "rule_id": "LIV-06",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CASH_RUNWAY",
+       "period_end": "2023-12-31",
+       "status": "not_computable",
+       "value_exact": null
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min_months",
+       "value": "6",
+       "unit": "months",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_not_computable",
+       "source": "intelligence",
+       "ref": [
+        "metric:CASH_RUNWAY@FORGE-TEST-GI08-THETA-2023"
+       ],
+       "message": "Dato di input non calcolabile dal motore."
+      },
+      {
+       "code": "not_burning_cash",
+       "source": "engine",
+       "ref": [
+        "metric:CASH_RUNWAY@FORGE-TEST-GI08-THETA-2023"
+       ],
+       "message": "Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[LIV-06 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. La regola «Autonomia di cassa sotto il minimo» non è valutabile. Motivi: Dato di input non calcolabile dal motore. Nel periodo i flussi operativi al netto degli investimenti non sono negativi: l'autonomia di cassa non è definita."
+    },
+    {
+     "rule_id": "LIV-06",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "CASH_RUNWAY",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "13.75185909980430528375733855"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "min_months",
+       "value": "6",
+       "unit": "months",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "LIV-06.not_triggered.v1",
+     "message_it": "[LIV-06 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Autonomia di cassa: 13,8 mesi, non inferiore al minimo di 6,0 mesi. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "FAT-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EQUITY",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "150000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [],
+     "template_id": "FAT-01.not_triggered.v1",
+     "message_it": "[FAT-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Patrimonio netto: 150.000 €, valore non negativo."
+    },
+    {
+     "rule_id": "FAT-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EQUITY",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "100000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [],
+     "template_id": "FAT-01.not_triggered.v1",
+     "message_it": "[FAT-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Patrimonio netto: 100.000 €, valore non negativo."
+    },
+    {
+     "rule_id": "FAT-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "significant",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EQUITY",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-110000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [],
+     "template_id": "FAT-01.triggered.v1",
+     "message_it": "[FAT-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Patrimonio netto: -110.000 €, valore negativo."
+    },
+    {
+     "rule_id": "FAT-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EBITDA",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "187500.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [],
+     "template_id": "FAT-02.not_triggered.v1",
+     "message_it": "[FAT-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Margine operativo lordo (EBITDA), variante ebitda_reported: 187.500 €, valore positivo."
+    },
+    {
+     "rule_id": "FAT-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "120000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [],
+     "template_id": "FAT-02.not_triggered.v1",
+     "message_it": "[FAT-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Margine operativo lordo (EBITDA), variante ebitda_reported: 120.000 €, valore positivo."
+    },
+    {
+     "rule_id": "FAT-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EBITDA",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-50000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [],
+     "template_id": "FAT-02.triggered.v1",
+     "message_it": "[FAT-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Margine operativo lordo (EBITDA), variante ebitda_reported: -50.000 €, valore non positivo."
+    },
+    {
+     "rule_id": "FAT-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CF_OPERATING",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "100000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [],
+     "template_id": "FAT-03.not_triggered.v1",
+     "message_it": "[FAT-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Flusso di cassa della gestione operativa (rendiconto ricostruito, OIC 10, metodo indiretto): 100.000 €, valore non negativo."
+    },
+    {
+     "rule_id": "FAT-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CF_OPERATING",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "60000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [],
+     "template_id": "FAT-03.not_triggered.v1",
+     "message_it": "[FAT-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Flusso di cassa della gestione operativa (rendiconto ricostruito, OIC 10, metodo indiretto): 60.000 €, valore non negativo."
+    },
+    {
+     "rule_id": "FAT-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "info",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "CF_OPERATING",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-40000.00"
+      }
+     ],
+     "derived": [],
+     "parameters": [],
+     "reasons": [],
+     "template_id": "FAT-03.triggered.v1",
+     "message_it": "[FAT-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Flusso di cassa della gestione operativa (rendiconto ricostruito, OIC 10, metodo indiretto): -40.000 €, valore negativo."
+    },
+    {
+     "rule_id": "DET-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "NET_INCOME",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "35000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-01.RUN",
+       "value": "0",
+       "value_fraction": "0/1"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-01.not_triggered.v1",
+     "message_it": "[DET-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. Utile (perdita) dell'esercizio: non risultano 2 esercizi consecutivi in perdita fino a questo esercizio; l'esercizio chiuso il 31/12/2022 non è in perdita (35.000 €). Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "DET-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "NET_INCOME",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "28000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-01.RUN",
+       "value": "0",
+       "value_fraction": "0/1"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-01.not_triggered.v1",
+     "message_it": "[DET-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Utile (perdita) dell'esercizio: non risultano 2 esercizi consecutivi in perdita fino a questo esercizio; l'esercizio chiuso il 31/12/2023 non è in perdita (28.000 €). Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "DET-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "NET_INCOME",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "28000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "NET_INCOME",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-210000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-01.RUN",
+       "value": "1",
+       "value_fraction": "1/1"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-01.not_triggered.v1",
+     "message_it": "[DET-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Utile (perdita) dell'esercizio: non risultano 2 esercizi consecutivi in perdita fino a questo esercizio; l'esercizio chiuso il 31/12/2023 non è in perdita (28.000 €). Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "PFN_EBITDA",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "2.133333333333333333333333333"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "PFN_EBITDA",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "4"
+      }
+     ],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2023"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": false,
+       "provenance": {
+        "kind": "sector_reference",
+        "source": "Riferimento di settore dichiarato da FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Peggioramento in variazioni consecutive» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.9999"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:CURRENT_RATIO",
+       "value": "0.0001",
+       "value_fraction": "1/10000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": false,
+       "provenance": {
+        "kind": "sector_reference",
+        "source": "Riferimento di settore dichiarato da FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-02.not_triggered.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Indice di disponibilità (current ratio): le ultime 2 variazioni non sono tutte peggiorative; la variazione dal 31/12/2022 al 31/12/2023 non lo è (1,00x → 1,00x). Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (riferimento di settore dichiarato dal cliente)."
+    },
+    {
+     "rule_id": "DET-02",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.9999"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "CURRENT_RATIO",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "0.9473684210526315789473684211"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:CURRENT_RATIO",
+       "value": "0.0001",
+       "value_fraction": "1/10000"
+      },
+      {
+       "id": "DELTA_ABS:CURRENT_RATIO",
+       "value": "-0.0526315789473684210526315789",
+       "value_fraction": "-526315789473684210526315789/10000000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "k",
+       "value": "2",
+       "unit": "count",
+       "illustrative": false,
+       "provenance": {
+        "kind": "sector_reference",
+        "source": "Riferimento di settore dichiarato da FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-02.not_triggered.v1",
+     "message_it": "[DET-02 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Indice di disponibilità (current ratio): le ultime 2 variazioni non sono tutte peggiorative; la variazione dal 31/12/2022 al 31/12/2023 non lo è (1,00x → 1,00x). Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (riferimento di settore dichiarato dal cliente)."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "PFN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione relativa sfavorevole oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "PFN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "PFN",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "400000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "PFN",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "480000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:PFN",
+       "value": "0.2",
+       "value_fraction": "1/5"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-03.not_triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Posizione finanziaria netta: variazione del +20,00% rispetto all'esercizio precedente (400.000 € → 480.000 €); la variazione non supera, nel verso sfavorevole, il limite di 20,00%. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "PFN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "PFN",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "480000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "PFN",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "520000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:PFN",
+       "value": "0.0833333333333333333333333333333333333333",
+       "value_fraction": "1/12"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-03.not_triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Posizione finanziaria netta: variazione del +8,33% rispetto all'esercizio precedente (480.000 € → 520.000 €); la variazione non supera, nel verso sfavorevole, il limite di 20,00%. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "FIN_DEBT",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.25",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione relativa sfavorevole oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "FIN_DEBT",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "triggered",
+     "severity": "attention",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "FIN_DEBT",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "500000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "FIN_DEBT",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "650000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:FIN_DEBT",
+       "value": "0.3",
+       "value_fraction": "3/10"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.25",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-03.triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Debiti finanziari: variazione del +30,00% rispetto all'esercizio precedente (500.000 € → 650.000 €); la variazione sfavorevole supera il limite di 25,00%. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "FIN_DEBT",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "FIN_DEBT",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "650000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "FIN_DEBT",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "600000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:FIN_DEBT",
+       "value": "-0.0769230769230769230769230769230769230769",
+       "value_fraction": "-1/13"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.25",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-03.not_triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Debiti finanziari: variazione del -7,69% rispetto all'esercizio precedente (650.000 € → 600.000 €); la variazione non supera, nel verso sfavorevole, il limite di 25,00%. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "REVENUE",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "professional_judgement",
+        "source": "Indicazione del revisore dello studio FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione relativa sfavorevole oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "REVENUE",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "REVENUE",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "1250000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:REVENUE",
+       "value": "-0.2",
+       "value_fraction": "-1/5"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "professional_judgement",
+        "source": "Indicazione del revisore dello studio FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-03.not_triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Ricavi delle vendite e delle prestazioni: variazione del -20,00% rispetto all'esercizio precedente (1.250.000 € → 1.000.000 €); la variazione non supera, nel verso sfavorevole, il limite di 20,00%. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (giudizio professionale)."
+    },
+    {
+     "rule_id": "DET-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": "REVENUE",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "REVENUE",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "900000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_REL:REVENUE",
+       "value": "-0.1",
+       "value_fraction": "-1/10"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.20",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "professional_judgement",
+        "source": "Indicazione del revisore dello studio FORGE-TEST"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-03.not_triggered.v1",
+     "message_it": "[DET-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Ricavi delle vendite e delle prestazioni: variazione del -10,00% rispetto all'esercizio precedente (1.000.000 € → 900.000 €); la variazione non supera, nel verso sfavorevole, il limite di 20,00%. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (giudizio professionale)."
+    },
+    {
+     "rule_id": "DET-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.03",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[DET-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Calo dell'EBITDA margin oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "DET-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "0.15"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.12"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-04.DECLINE",
+       "value": "0.03",
+       "value_fraction": "3/100"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.03",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-04.not_triggered.v1",
+     "message_it": "[DET-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. EBITDA margin: variazione di -3,00 punti percentuali (15,00% → 12,00%), entro il limite di 3,00 punti di calo. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "DET-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "triggered",
+     "severity": "info",
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "0.12"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "EBITDA_MARGIN",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "-0.05555555555555555555555555556"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DET-04.DECLINE",
+       "value": "0.17555555555555555555555555556",
+       "value_fraction": "4388888888888888888888888889/25000000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.03",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "DET-04.triggered.v1",
+     "message_it": "[DET-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. EBITDA margin: calo di 17,56 punti percentuali (12,00% → -5,56%), oltre il limite di 3,00 punti. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "COE-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.15",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[COE-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Crediti commerciali in crescita più dei ricavi» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "COE-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "TRADE_RECEIVABLES",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "200000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "TRADE_RECEIVABLES",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "190000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "REVENUE",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "1250000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "g_TRADE_RECEIVABLES",
+       "value": "-0.05",
+       "value_fraction": "-1/20"
+      },
+      {
+       "id": "g_REVENUE",
+       "value": "-0.2",
+       "value_fraction": "-1/5"
+      },
+      {
+       "id": "COE-01.GAP",
+       "value": "0.15",
+       "value_fraction": "3/20"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.15",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "COE-01.not_triggered.v1",
+     "message_it": "[COE-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Crediti commerciali: -5,00%; Ricavi delle vendite e delle prestazioni: -20,00%. La differenza di +15,00 punti percentuali non supera il limite di 15,00 punti. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "COE-01",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "TRADE_RECEIVABLES",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "190000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "TRADE_RECEIVABLES",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "170000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "REVENUE",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "1000000.00"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "REVENUE",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "900000.00"
+      }
+     ],
+     "derived": [
+      {
+       "id": "g_TRADE_RECEIVABLES",
+       "value": "-0.1052631578947368421052631578947368421053",
+       "value_fraction": "-2/19"
+      },
+      {
+       "id": "g_REVENUE",
+       "value": "-0.1",
+       "value_fraction": "-1/10"
+      },
+      {
+       "id": "COE-01.GAP",
+       "value": "-0.0052631578947368421052631578947368421053",
+       "value_fraction": "-1/190"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "p",
+       "value": "0.15",
+       "unit": "ratio",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "COE-01.not_triggered.v1",
+     "message_it": "[COE-01 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Crediti commerciali: -10,53%; Ricavi delle vendite e delle prestazioni: -10,00%. La differenza di -0,53 punti percentuali non supera il limite di 15,00 punti. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "COE-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "20",
+       "unit": "days",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[COE-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione dei giorni medi di incasso oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "COE-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "DSO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "47.86885245901639344262295081"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DSO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "56.84426229508196721311475408"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DSO",
+       "value": "8.97540983606557377049180327",
+       "value_fraction": "897540983606557377049180327/100000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "20",
+       "unit": "days",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "COE-03.not_triggered.v1",
+     "message_it": "[COE-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Giorni medi di incasso dai clienti (DSO): da 47,9 giorni a 56,8 giorni (+9,0 giorni), variazione non superiore a 20,0 giorni. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "COE-03",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DSO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "56.84426229508196721311475408"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "DSO",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "56.51183970856102003642987249"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DSO",
+       "value": "-0.33242258652094717668488159",
+       "value_fraction": "-33242258652094717668488159/100000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "20",
+       "unit": "days",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "COE-03.not_triggered.v1",
+     "message_it": "[COE-03 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Giorni medi di incasso dai clienti (DSO): da 56,8 giorni a 56,5 giorni (-0,3 giorni), variazione non superiore a 20,0 giorni. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "COE-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+     "period_end": "2022-12-31",
+     "outcome": "not_evaluable",
+     "severity": null,
+     "inputs": [],
+     "derived": [],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [
+      {
+       "code": "insufficient_history",
+       "source": "intelligence",
+       "ref": [
+        "analysis:FORGE-TEST-GI08-THETA-2022"
+       ],
+       "message": "La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+      }
+     ],
+     "template_id": "common.not_evaluable.v1",
+     "message_it": "[COE-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2022. La regola «Variazione dei giorni medi di giacenza oltre il limite» non è valutabile. Motivi: La serie richiesta non contiene abbastanza esercizi precedenti consecutivi."
+    },
+    {
+     "rule_id": "COE-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2022",
+       "metric_id": "DIO",
+       "period_end": "2022-12-31",
+       "status": "ok",
+       "value_exact": "73.0"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "103.0000000000000000000000000"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DIO",
+       "value": "30",
+       "value_fraction": "30/1"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "COE-04.not_triggered.v1",
+     "message_it": "[COE-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2023. Giorni medi di giacenza delle rimanenze (DIO): da 73,0 giorni a 103,0 giorni (+30,0 giorni), variazione non superiore a 30,0 giorni. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    },
+    {
+     "rule_id": "COE-04",
+     "rule_version": 1,
+     "rule_set": "rs-1.0.0",
+     "subject": null,
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "outcome": "not_triggered",
+     "severity": null,
+     "inputs": [
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+       "metric_id": "DIO",
+       "period_end": "2023-12-31",
+       "status": "ok",
+       "value_exact": "103.0000000000000000000000000"
+      },
+      {
+       "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+       "metric_id": "DIO",
+       "period_end": "2024-12-31",
+       "status": "ok",
+       "value_exact": "90.00000000000000000000000001"
+      }
+     ],
+     "derived": [
+      {
+       "id": "DELTA_ABS:DIO",
+       "value": "-12.99999999999999999999999999",
+       "value_fraction": "-1299999999999999999999999999/100000000000000000000000000"
+      }
+     ],
+     "parameters": [
+      {
+       "name": "n",
+       "value": "30",
+       "unit": "days",
+       "illustrative": false,
+       "provenance": {
+        "kind": "client_policy",
+        "source": "Delibera interna FORGE-TEST del 2026"
+       }
+      }
+     ],
+     "reasons": [],
+     "template_id": "COE-04.not_triggered.v1",
+     "message_it": "[COE-04 v1 · rs-1.0.0] Esercizio chiuso il 31/12/2024. Giorni medi di giacenza delle rimanenze (DIO): da 103,0 giorni a 90,0 giorni (-13,0 giorni), variazione non superiore a 30,0 giorni. Parametro dalla policy «Policy FORGE-TEST Theta» versione 2 (policy del cliente)."
+    }
+   ]
+  },
+  {
+   "request_id": "GI08-TREND",
+   "kind": "trend",
+   "values": [
+    {
+     "result_id": "DELTA_ABS:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "1.866666666666666666666666667",
+     "value_fraction": "1866666666666666666666666667/1000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "DELTA_ABS:CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.0001",
+     "value_fraction": "1/10000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0526315789473684210526315789",
+     "value_fraction": "-526315789473684210526315789/10000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:PFN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "80000",
+     "value_fraction": "80000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:PFN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "40000",
+     "value_fraction": "40000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:FIN_DEBT",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "150000",
+     "value_fraction": "150000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:FIN_DEBT",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-50000",
+     "value_fraction": "-50000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:EBITDA_MARGIN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.03",
+     "value_fraction": "-3/100",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_ABS:EBITDA_MARGIN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.17555555555555555555555555556",
+     "value_fraction": "-4388888888888888888888888889/25000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.87500000000000000000000000029296875",
+     "value_fraction": "1866666666666666666666666667/2133333333333333333333333333",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "ratio",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "DELTA_REL:CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.0001000100010001000100010001000100010001",
+     "value_fraction": "1/9999",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0526315789473684210526315789",
+     "value_fraction": "-526315789473684210526315789/10000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:PFN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.2",
+     "value_fraction": "1/5",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:PFN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0.0833333333333333333333333333333333333333",
+     "value_fraction": "1/12",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:FIN_DEBT",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "0.3",
+     "value_fraction": "3/10",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:FIN_DEBT",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.0769230769230769230769230769230769230769",
+     "value_fraction": "-1/13",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:EBITDA_MARGIN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2023",
+     "period_end": "2023-12-31",
+     "status": "ok",
+     "value": "-0.2",
+     "value_fraction": "-1/5",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "DELTA_REL:EBITDA_MARGIN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-1.462962962962962962962962963",
+     "value_fraction": "-1462962962962962962962962963/1000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.SLOPE:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "multiple",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "TREND.SLOPE:CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.02626578947368421052631578945",
+     "value_fraction": "-525315789473684210526315789/20000000000000000000000000000",
+     "unit": "multiple",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.SLOPE:PFN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "60000",
+     "value_fraction": "60000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.SLOPE:FIN_DEBT",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "50000",
+     "value_fraction": "50000/1",
+     "unit": "eur",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.SLOPE:EBITDA_MARGIN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "-0.10277777777777777777777777778",
+     "value_fraction": "-5138888888888888888888888889/50000000000000000000000000000",
+     "unit": "ratio",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.WORSENING_RUN:PFN_EBITDA",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "not_computable",
+     "value": null,
+     "value_fraction": null,
+     "unit": "count",
+     "reasons": [
+      {
+       "code": "input_not_interpretable",
+       "source": "intelligence",
+       "ref": [
+        "metric:PFN_EBITDA@FORGE-TEST-GI08-THETA-2024"
+       ],
+       "message": "Il valore dell'indicatore è calcolato ma non è interpretabile come multiplo."
+      }
+     ]
+    },
+    {
+     "result_id": "TREND.WORSENING_RUN:CURRENT_RATIO",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "1",
+     "value_fraction": "1/1",
+     "unit": "count",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.WORSENING_RUN:PFN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2",
+     "value_fraction": "2/1",
+     "unit": "count",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.WORSENING_RUN:FIN_DEBT",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "0",
+     "value_fraction": "0/1",
+     "unit": "count",
+     "reasons": []
+    },
+    {
+     "result_id": "TREND.WORSENING_RUN:EBITDA_MARGIN",
+     "entity_id": "FORGE-TEST-GI08-THETA",
+     "analysis_id": "FORGE-TEST-GI08-THETA-2024",
+     "period_end": "2024-12-31",
+     "status": "ok",
+     "value": "2",
+     "value_fraction": "2/1",
+     "unit": "count",
+     "reasons": []
+    }
+   ]
+  }
+ ]
+}
