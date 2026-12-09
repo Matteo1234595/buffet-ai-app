@@ -130,7 +130,8 @@ Python e npm pinnate, con scheda in `docs/dependencies.md`, approvate il 2026-12
 | Prerequisito per un pilota pagante | Stato |
 |---|---|
 | Analisi di un bilancio caricato dall'utente | ✅ in sviluppo locale: upload, revisione, conferma, analisi e lineage nell'interfaccia (E2E-01b) |
-| Interfaccia per le analisi | 🟡 indicatori e origine; mancano segnali (M2b), confronti e report (M5) |
+| Interfaccia per le analisi | 🟡 indicatori, origine e **report di check-up stampabile in PDF**; mancano segnali e confronti (M2b) |
+| Sito pubblico per presentare l'offerta | 🟡 pronto in locale (`/`, brand Forge, movimento); mancano email reale, privacy, dominio, hosting e prezzi 🔒 |
 | IdP reale e MFA in produzione | ⏳ 🔒 |
 | Ambiente cloud UE con backup e DR | ⏳ 🔒 |
 | Definizioni validate da un professionista | ⏳ 🔒 |

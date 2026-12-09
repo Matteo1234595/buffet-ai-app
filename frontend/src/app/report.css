@@ -1,0 +1,291 @@
+/* The printable "Check-up finanziario" (analysis/report/page.tsx). Every selector is scoped
+   under .report; the print page box is a named page (forge-report) so its size, margins and
+   page numbers apply only to the report, even if this sheet stays loaded after navigation.
+   Tokens from DESIGN.md §3; the sheet is paper, so it always uses the light tokens. */
+
+.report {
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 14px/20px var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Screen: toolbar ---------- */
+.report .report-toolbar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s3) max(var(--s4), calc((100% - 210mm) / 2));
+  background: var(--surface); border-bottom: 1px solid var(--rule);
+}
+.report .report-toolbar-hint { margin: 0 0 0 auto; color: var(--ink-2); font-size: 13px; line-height: 18px; }
+
+/* ---------- Screen: the A4 sheet on the canvas ---------- */
+.report .report-canvas { padding: var(--s6) var(--s4) var(--s7); }
+
+.report .report-sheet {
+  /* Paper: light tokens in both themes (DESIGN.md §3, chiaro). */
+  --surface: #ffffff; --surface-2: #f8f9fb; --rule: #e2e5ea; --rule-strong: #c7ccd4;
+  --ink: #0f1729; --ink-2: #475161; --ink-3: #687080;
+  --accent: #2847d0; --accent-hover: #1f39ab; --on-accent: #ffffff; --seal: #2847d0;
+  --ok: #0b7350; --warn: #8f5200; --danger: #b42318; --danger-bg: #fdecea;
+  --corrected-bg: #fff6e5;
+  page: forge-report;
+  width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto;
+  padding: 18mm 16mm 20mm;
+  background: var(--surface); color: var(--ink);
+  border-radius: var(--r-xs); box-shadow: var(--shadow-panel), 0 0 0 1px var(--rule);
+}
+.report .report-sheet-message { min-height: 0; color: var(--ink-2); }
+.report .report-sheet-message p { margin-bottom: var(--s2); }
+
+.report .report-sheet a { color: var(--accent); }
+.report .report-sheet a:hover { color: var(--accent-hover); }
+.report .report-sheet :focus-visible { outline-color: var(--accent); }
+
+/* ---------- Cover ---------- */
+.report .report-cover { padding-bottom: var(--s5); border-bottom: 3px double var(--rule-strong); }
+.report .report-brand {
+  display: flex; align-items: center; gap: var(--s2);
+  font-weight: 650; font-size: 15px; letter-spacing: -0.01em;
+}
+.report .report-brand-sub { font-weight: 500; color: var(--ink-2); font-size: 13px; }
+.report .report-mark {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm);
+  background: var(--accent); color: var(--on-accent);
+}
+.report .report-cover-main {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s5);
+  margin-top: var(--s7);
+}
+.report .report-cover h1 {
+  font: 650 36px/42px var(--font-text); letter-spacing: -0.025em; margin: 0; color: var(--ink);
+}
+.report .report-company {
+  margin: var(--s3) 0 0; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.report .report-company-ids {
+  display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: var(--s1) 0 0;
+  font-size: 13px; line-height: 18px; color: var(--ink-2);
+}
+.report .report-seal { flex: none; }
+.report .report-seal .seal { background: var(--surface); }
+
+.report .report-meta {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: var(--s6) 0 0;
+}
+.report .report-meta > div { padding: 0 var(--s3); border-left: 1px solid var(--rule); }
+.report .report-meta > div:first-child { padding-left: 0; border-left: 0; }
+.report .report-meta dt { font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.report .report-meta dd { margin: 2px 0 0; font-size: 13px; line-height: 18px; font-weight: 550; }
+
+/* ---------- Sections ---------- */
+.report .report-section { margin-top: var(--s6); }
+.report .report-section h2 {
+  font: 600 18px/24px var(--font-text); letter-spacing: -0.01em; margin: 0 0 var(--s4);
+  padding-bottom: var(--s2); border-bottom: 1px solid var(--ink);
+}
+.report .report-section h3 {
+  font: 600 14px/20px var(--font-text); margin: var(--s5) 0 var(--s2); color: var(--ink);
+}
+.report .report-muted { color: var(--ink-2); font-size: 13px; line-height: 18px; margin: var(--s2) 0 0; }
+.report .report-notice {
+  margin: var(--s5) 0 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--danger);
+  background: var(--danger-bg); color: var(--danger); font-weight: 550;
+}
+
+/* ---------- Summary strip (DESIGN.md §5: one strip with dividers, not cards) ---------- */
+.report .report-kpis {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0;
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+}
+.report .report-kpi { padding: var(--s3) var(--s3) var(--s4); border-left: 1px solid var(--rule); }
+.report .report-kpi:nth-child(4n + 1) { border-left: 0; padding-left: 0; }
+.report .report-kpi:nth-child(n + 5) { border-top: 1px solid var(--rule); }
+.report .report-kpi dt { font-size: 12px; line-height: 16px; color: var(--ink-2); min-height: 32px; }
+.report .report-kpi dd { margin: 0; }
+.report .report-kpi-value {
+  font: 600 22px/28px var(--font-text); letter-spacing: -0.015em; margin-top: var(--s1);
+  white-space: nowrap;
+}
+.report .report-kpi-reason { font-size: 12px; line-height: 16px; color: var(--warn); margin-top: var(--s1); }
+
+/* ---------- Tables ---------- */
+.report .report-table {
+  width: 100%; border-collapse: collapse; font-size: 12px; line-height: 16px; margin: 0;
+}
+.report .report-table th,
+.report .report-table td {
+  padding: 6px var(--s2); border-bottom: 1px solid var(--rule); vertical-align: top;
+  height: auto; text-align: left; background: none;
+}
+.report .report-table thead th {
+  font-weight: 600; color: var(--ink-2); background: var(--surface-2);
+  border-bottom: 1px solid var(--rule-strong);
+}
+.report .report-table tbody th { font-weight: 400; color: var(--ink); }
+.report .report-table tbody tr:hover td,
+.report .report-table tbody tr:hover th { background: none; }
+.report .report-table tbody tr:last-child td,
+.report .report-table tbody tr:last-child th { border-bottom: 1px solid var(--rule); }
+.report .report-table .report-num {
+  text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%;
+}
+.report .report-table td.report-num { font-weight: 550; }
+.report .report-col-status { width: 28%; }
+.report .report-table-origin td:last-child { width: 45%; }
+.report .report-table tbody tr.report-row-corrected td,
+.report .report-table tbody tr.report-row-corrected th { background: var(--corrected-bg); }
+
+.report .report-metric-name { display: block; font-weight: 550; }
+.report .report-formula {
+  display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 10.5px; line-height: 14px;
+  color: var(--ink-2); overflow-wrap: anywhere;
+}
+.report .report-formula-block { margin: 0 0 var(--s2); font-size: 11px; }
+.report .report-code {
+  font-family: var(--font-mono); font-size: 10.5px; line-height: 14px; background: none; border: 0;
+  padding: 0; color: var(--ink-2); white-space: normal; overflow-wrap: anywhere;
+}
+.report th .report-code { display: block; }
+.report .report-period { display: block; font-size: 11px; color: var(--ink-2); }
+
+/* Status by text and shape, never colour alone (DESIGN.md §8). */
+.report .report-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 550; }
+.report .report-status::before { content: ""; flex: none; width: 7px; height: 7px; }
+.report .report-status-ok { color: var(--ok); }
+.report .report-status-ok::before { background: currentColor; border-radius: 50%; }
+.report .report-status-nc { color: var(--warn); }
+.report .report-status-nc::before { border: 1.5px solid currentColor; border-radius: 1px; }
+.report .report-reason { display: block; margin-top: 2px; color: var(--ink-2); font-size: 11.5px; line-height: 15px; }
+.report p.report-reason { margin: 0 0 var(--s2); color: var(--warn); }
+.report .report-row-nc td.report-num { color: var(--ink-3); font-weight: 400; }
+
+/* ---------- Facts (statement and reproducibility) ---------- */
+.report .report-facts { margin: 0; display: grid; gap: 0; }
+.report .report-facts > div {
+  display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--s3);
+  padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 13px; line-height: 18px;
+}
+.report .report-facts dt { color: var(--ink-2); }
+.report .report-facts dd { margin: 0; overflow-wrap: anywhere; }
+.report .report-facts code {
+  font-size: 11px; background: none; border: 0; padding: 0; white-space: normal; overflow-wrap: anywhere;
+}
+.report .report-facts-small > div { font-size: 12px; line-height: 16px; }
+
+/* ---------- Lineage appendix ---------- */
+.report .report-origin { margin-top: var(--s5); }
+.report .report-origin-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4);
+  margin-bottom: var(--s1);
+}
+.report .report-origin-head h3 { margin: 0; }
+.report .report-origin-value { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.report .report-origin:target .report-origin-head h3 { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Disclaimer ---------- */
+.report .report-disclaimer {
+  padding: var(--s4) var(--s5) var(--s5); border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--ink); border-radius: var(--r-xs); background: var(--surface-2);
+}
+.report .report-disclaimer h2 { border-bottom: 0; padding-bottom: 0; margin-bottom: var(--s2); }
+.report .report-disclaimer p { margin: 0 0 var(--s2); max-width: 78ch; }
+.report .report-disclaimer .report-facts { margin-top: var(--s4); }
+.report .report-disclaimer .report-facts > div:last-child { border-bottom: 0; }
+.report .report-cover-note { margin: var(--s4) 0 0; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+
+/* ---------- Narrow screens: the sheet becomes the page ---------- */
+@media screen and (max-width: 860px) {
+  .report .report-canvas { padding: 0; }
+  .report .report-sheet {
+    min-height: 0; padding: var(--s5) var(--s4) var(--s6); border-radius: 0; box-shadow: none;
+  }
+  .report .report-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s3); }
+  .report .report-meta > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .report .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report .report-kpi:nth-child(n) { border-left: 1px solid var(--rule); padding-left: var(--s3); }
+  .report .report-kpi:nth-child(2n + 1) { border-left: 0; padding-left: 0; }
+  .report .report-kpi:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+}
+@media screen and (max-width: 560px) {
+  .report .report-toolbar { flex-wrap: wrap; }
+  .report .report-toolbar-hint { order: 3; flex-basis: 100%; margin: 0; }
+  .report .report-toolbar button { margin-left: auto; }
+  .report .report-cover-main { flex-direction: column; margin-top: var(--s6); }
+  .report .report-cover h1 { font-size: 30px; line-height: 36px; }
+  .report .report-kpi-value { font-size: 19px; line-height: 24px; white-space: normal; }
+  .report .report-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .report .report-col-status { width: 34%; }
+  .report .report-table { font-size: 11.5px; line-height: 15px; }
+  .report .report-table th,
+  .report .report-table td { padding: 6px 4px; }
+  .report .report-table thead th.report-num { white-space: normal; }
+  .report .report-disclaimer { padding: var(--s4); }
+}
+
+/* ---------- Print: A4, no app chrome ---------- */
+@page forge-report {
+  size: A4;
+  margin: 16mm 15mm 18mm;
+  @bottom-left {
+    content: "Forge AI CFO, check-up finanziario";
+    font: 8pt/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #687080;
+  }
+  @bottom-right {
+    content: "Pagina " counter(page) " di " counter(pages);
+    font: 8pt/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #687080;
+  }
+}
+
+@media print {
+  .report {
+    min-height: 0; background: #ffffff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* The toolbar, and the app's rail and top bar should the report ever sit in the Shell. */
+  .report .report-toolbar,
+  .report .rail,
+  .report .topbar { display: none !important; }
+  .report .report-canvas { padding: 0; }
+  .report .report-sheet {
+    max-width: none; min-height: 0; padding: 0; margin: 0;
+    border-radius: 0; box-shadow: none;
+  }
+  .report .report-sheet a { color: inherit; text-decoration: none; }
+
+  /* The page behind the report is paper too (only while the report is in the document). */
+  :root:has(.report),
+  :root:has(.report) body { background: #ffffff; color-scheme: light; }
+
+  .report .report-cover-main { margin-top: 16mm; }
+  .report .report-table { font-size: 11px; line-height: 14px; }
+  .report .report-table th,
+  .report .report-table td { padding: 4px 6px; }
+  .report .report-formula,
+  .report .report-code { font-size: 9.5px; line-height: 12px; }
+  .report .report-reason { font-size: 10.5px; line-height: 13px; }
+  .report .report-family h3,
+  .report .report-section h3 { margin: 5mm 0 2mm; }
+  .report .report-origin { margin-top: 5mm; }
+  .report .report-origin .report-origin-head h3 { margin: 0; }
+  .report .report-cover { padding-bottom: 8mm; }
+  .report .report-section { margin-top: 8mm; }
+  .report .report-section h2,
+  .report .report-section h3,
+  .report .report-origin-head { break-after: avoid; page-break-after: avoid; }
+  /* Each family starts its table with its heading; rows never split; headers repeat. */
+  .report .report-table thead { display: table-header-group; }
+  .report .report-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .report .report-kpis,
+  .report .report-facts > div,
+  .report .report-origin,
+  .report .report-disclaimer { break-inside: avoid; page-break-inside: avoid; }
+  /* The appendix starts on its own page. */
+  .report .report-appendix { break-before: page; page-break-before: always; margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report .seal.stamp { animation: none; }
+}

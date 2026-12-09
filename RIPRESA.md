@@ -203,7 +203,28 @@
    - il rischio principale è la distribuzione;
    - per arrivare a "milioni" servono indicativamente 200–500 studi o 600–1.200 PMI paganti.
 
+## Sessione 2026-12-09 (seconda parte): pronto da presentare
+1. **Il fondatore vuole guadagnare subito.** Valutazione onesta data: nessun prodotto garantisce guadagni rapidi e certi. Proposta: vendere subito il **check-up finanziario come servizio** e far crescere la piattaforma con i primi clienti.
+2. **Report di check-up stampabile** (`…/analysis/report`, "Crea il report", "Scarica il PDF" con la stampa del browser):
+   - copertina con sigillo, sintesi, indicatori per famiglia, verifica del prospetto, appendice sull'origine, avvertenze;
+   - 11 pagine A4 sull'azienda di prova;
+   - E2E-01b lo apre e ne controlla titolo e avvertenze.
+3. **Sito pubblico su `/`** (brand Forge, `DESIGN.md` §10):
+   - hero con l'interfaccia vera;
+   - tracciato dell'origine come momento firma;
+   - offerta di check-up con l'anteprima del report;
+   - domande, `/privacy` segnaposto.
+   Nessuna dipendenza, font o immagine esterna; nessun cliente, testimonianza o certificazione inventati.
+4. **Verifiche.** Controlli di layout del kit taste a 1440, 1024, 768 e 390 senza rilievi; copy-lint pulito; review del movimento approvata. E2E locali 3/3; `make check` verde.
+
 ## Decisioni pendenti
+- **Per presentare e vendere il check-up** (fondatore):
+  - email di contatto reale (`NEXT_PUBLIC_CONTACT_EMAIL`, oggi `contatti@forge.example`);
+  - prezzi;
+  - informativa privacy e testo delle avvertenze verificati da un legale o da un commercialista;
+  - dominio e hosting per pubblicare il sito (spesa, deployment pubblico);
+  - autorizzazione a trattare in locale i bilanci reali dei clienti che li forniscono, con lettera d'incarico;
+  - 5–10 contatti a cui proporre il check-up.
 - **Pilota minimo** (proposto il 2026-12-09, in attesa di risposta): cambiare l'ordine delle milestone per arrivare prima a un pilota pagante.
   - M2b completa, report esportabile, M7 ridotto all'indispensabile per i dati reali; M4, M5b e M6 dopo il pilota.
   - In parallelo, a carico del fondatore: revisione professionale, IdP, cloud UE, contratti e DPA, 3–5 studi pilota.

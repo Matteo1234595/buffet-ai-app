@@ -4,6 +4,17 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Le 
 
 ## [Non rilasciato] — M3 Ingestione XBRL/Excel (in corso)
 
+### Aggiunto (sito pubblico e report di check-up, 2026-12-09)
+- Sito pubblico su `/` con il brand Forge:
+  - anteprima della revisione nell'hero, tracciato dell'origine dei numeri come momento firma, offerta di check-up, domande, `/privacy` segnaposto;
+  - movimento in CSS e IntersectionObserver, con riduzione del movimento rispettata;
+  - nessuna dipendenza, font o immagine esterna.
+- Report di check-up stampabile (`…/analysis/report`, "Crea il report"):
+  - copertina con sigillo, sintesi, indicatori per famiglia, verifica del prospetto, appendice sull'origine, avvertenze;
+  - "Scarica il PDF" con la stampa del browser.
+- E2E-01b apre il report e ne controlla titolo e avvertenze.
+- `DESIGN.md` §7.5 e §10.
+
 ### Aggiunto (M2b.1 e M2b.3, 2026-12-09)
 - Pacchetto puro `forge.finance.intelligence` (RULES rs-1.0.0 §2–§11, §15.1, §16): `AnalysisView`, comparabilità, confronti tra esercizi, trend, confronto tra aziende con mediana, DuPont a 3 e 5 fattori, ROI, ponte dell'EBITDA per voce, ponte volume/margine, attribuzione di Shapley; richieste canoniche e `results_hash`. Nessun float, nessun I/O, contratti import-linter, copertura 100%.
 - Golden GI-01…GI-08 con riferimento indipendente in `Fraction`, scritto solo dalla specifica (`tests/finance/golden_intelligence/`), e confronto con il pacchetto: 1.232 valori uguali.

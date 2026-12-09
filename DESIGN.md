@@ -51,8 +51,74 @@ Solo in risposta a un'azione: comparsa della palette e del pannello laterale (16
 3. **Documento**: barra di verifica, report anomalie con "Vai alla voce", prospetto con segni a margine e schede per esercizio, pannello di revisione fisso a destra (≥ 1100 px), sigillo quando confermato.
 4. **Analisi**: scelta dello snapshot corrente e del precedente, esecuzione, indicatori per famiglia (redditività, liquidità, solidità, efficienza, flussi, valore) con valore, unità e stato; non calcolabili con il motivo; ogni indicatore apre l'esploratore dell'origine. I valori sono quelli del motore: il frontend li formatta, non li calcola.
 
+5. **Report di check-up** (`/t/<org>/entities/<azienda>/analysis/report?analysis=<id>`, aperto con "Crea il report" dalla pagina delle analisi): documento stampabile su foglio A4, senza Shell. A schermo ha una barra con "Torna alle analisi" e "Scarica il PDF" (`window.print()`, poi "Salva come PDF"; nessuna libreria PDF). Contenuto, solo fatti:
+   - copertina con marchio, titolo, ragione sociale, esercizio, data dell'analisi, set di formule, indicatori calcolati e sigillo dello snapshot;
+   - sintesi in un'unica striscia con divisori: ricavi, EBITDA e margine, utile, PFN e PFN/EBITDA, current ratio, ROE; i valori non calcolabili con il motivo;
+   - indicatori per famiglia con formula, valore e stato in testo e forma;
+   - verifica del prospetto: controlli all'estrazione, correzioni (valore estratto, valore registrato e motivazione), controlli aperti e avvisi del motore;
+   - appendice sull'origine degli indicatori di sintesi, fino alla voce, al concetto XBRL, alla cella o alla correzione;
+   - avvertenze obbligatorie, con le impronte di riproducibilità: analisi descrittiva e deterministica del motore Forge con `fs-1.1.0`; non è consulenza finanziaria o di investimento, né giudizio sul merito di credito, né attestazione; definizioni in attesa di validazione professionale.
+
+   Il foglio usa sempre i token chiari. In stampa:
+   - pagina nominata `forge-report`, margini 16/15/18 mm, numeri di pagina;
+   - intestazioni delle tabelle ripetute, righe e blocchi mai spezzati;
+   - appendice su pagina nuova.
+
+   Stili in `report.css`, tutti sotto `.report`. I valori sono quelli del motore: il report li formatta, non li calcola.
+
 ## 8. Da evitare
 Etichette maiuscole spaziate, badge a pillola, stringhe unite da " · ", sfumature e vetro decorativi, schede identiche con la stessa ombra, monospazio fuori dagli identificatori, emoji come icone, colore come unico portatore di significato, verde o blu come decorazione, numeri calcolati nel browser.
 
 ## 9. Riferimenti
 WCAG 2.2 AA; regole UX della libreria UI/UX Pro Max (focus, bersagli ≥ 24 px e 44 px su mobile, movimento ridotto, nessuno scorrimento orizzontale a 375 px).
+
+## 10. Sito pubblico
+
+Richiesta del fondatore del 2026-12-09: un sito "moderno con motion graphics". Sul sito pubblico vale questa sezione e non il §6: il movimento non risponde solo alle azioni dell'utente.
+
+**Percorsi.** `/` è la landing (server component); `/privacy` è un segnaposto `noindex`. Gli stili stanno solo in `frontend/src/app/site.css`, sotto `.site`; i componenti in `frontend/src/app/_site/`. Il sito non importa nulla da `/t/...` e non modifica `globals.css`.
+
+**Token.** Gli stessi del §3: accento #2847d0 (scuro #8ea7ff), inchiostro #0f1729, fascia navy #0f1729 (scuro #070c14), `system-ui`. Nessun font esterno, nessuna immagine, nessuna risorsa di terze parti.
+
+**Sezioni.**
+1. Hero con l'anteprima della revisione.
+2. Come funziona, in 4 passi.
+3. Origine dei numeri, su fascia navy.
+4. Indicatori.
+5. Studio.
+6. Check-up, con l'anteprima del report.
+7. Domande.
+8. Chiusura e footer.
+
+**Contenuti.**
+- Solo dati sintetici FORGE-TEST, dichiarati nel footer; la fase pilota è dichiarata in apertura.
+- Trend, confronti, DuPont, ponte dell'EBITDA e Shapley compaiono solo come "In arrivo". Prezzo "su richiesta".
+- Non compaiono clienti, loghi, testimonianze, numeri di utenti o risparmi.
+- Nessuna certificazione (ISO, SOC 2, GDPR) e nessuna affermazione "dati in UE".
+- Nessun giudizio su insolvenza o merito di credito, nessun consiglio di investimento.
+
+**Contatto.** Indirizzo da `NEXT_PUBLIC_CONTACT_EMAIL`, in mancanza `contatti@forge.example`, con un mailto con oggetto precompilato. "Accedi" porta a `/login`.
+
+**Movimento.**
+- Entrata dell'hero, una sola volta:
+  - parole, lead e pulsanti;
+  - assestamento dell'anteprima e crescita delle tacche;
+  - lampo delle righe aggiunte.
+- Un momento firma: il tracciato dell'origine. Parte una volta per IntersectionObserver e si ripete veloce al cambio di indicatore.
+- Micro-interazioni: pressione a 0,985, colori in 150 ms, sottolineature solo con puntatore fine.
+- Si animano solo transform, opacity e colori, con curve personalizzate. I keyframe hanno riempimento `backwards`: lo stato di riposo è quello finale.
+- Con la riduzione del movimento non c'è né animazione né spostamento; restano i cambi di colore.
+
+**Accessibilità.**
+- Link "Vai al contenuto", un solo h1, titoli in ordine.
+- Focus visibile, target di almeno 44 px, contrasto AA, forced-colors.
+- Anteprime come `role="img"` con descrizione.
+- Schede accessibili da tastiera.
+- Nessuno scorrimento orizzontale da 320 a 1440 px.
+
+**Da completare prima della pubblicazione** (fondatore):
+- email di contatto reale e informativa privacy;
+- dominio, canonical, og:image e favicon;
+- logo;
+- hosting e luogo dei dati;
+- prezzi.

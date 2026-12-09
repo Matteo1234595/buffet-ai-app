@@ -223,8 +223,20 @@ export default function AnalysisPage() {
         title="Analisi"
         lede="Indicatori del motore finanziario su un prospetto confermato. Apri un indicatore per vedere formula, input e origine di ogni numero."
         actions={
-          currentSnapshot && (
-            <Seal snapshotId={currentSnapshot.id} version={currentSnapshot.version} small />
+          (currentSnapshot || analysis) && (
+            <>
+              {currentSnapshot && (
+                <Seal snapshotId={currentSnapshot.id} version={currentSnapshot.version} small />
+              )}
+              {analysis && (
+                <Link
+                  className="button secondary"
+                  href={`/t/${tenantId}/entities/${entityId}/analysis/report?analysis=${analysis.id}`}
+                >
+                  Crea il report
+                </Link>
+              )}
+            </>
           )
         }
         meta={

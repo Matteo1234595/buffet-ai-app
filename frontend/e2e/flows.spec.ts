@@ -130,4 +130,21 @@ test("E2E-01b: upload, review, correct, confirm, analyse, trace a number to its 
   await sheet.getByRole("link", { name: "Apri il documento" }).click();
   await expect(page).toHaveURL(/\/documents\//);
   await expect(page.getByRole("heading", { name: "ordinario-full.xbrl" })).toBeVisible();
+
+  // The printable check-up of the same analysis, with its mandatory disclaimer.
+  await page.goBack();
+  await page.getByRole("link", { name: "Crea il report", exact: true }).click();
+  await expect(page).toHaveURL(/\/analysis\/report\?analysis=/);
+  await expect(
+    page.getByRole("heading", { name: "Check-up finanziario", exact: true, level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Avvertenze", exact: true })).toBeVisible();
+  await expect(
+    page.getByText(
+      "Il report non costituisce consulenza finanziaria o di investimento, non è un giudizio sul merito di credito o sulla solvibilità dell’azienda e non è un’attestazione o una certificazione del bilancio.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Scarica il PDF", exact: true })).toBeVisible();
+  await shot(page, "10-report");
 });
